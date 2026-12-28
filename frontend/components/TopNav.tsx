@@ -19,7 +19,15 @@ const LINKS = [
 
 export default function TopNav() {
   const path = usePathname();
-  const { year, scope, focus } = useAppState();
+  const app = useAppState();
+  // Persisted state can arrive before this Suspense boundary hydrates; render the
+  // server defaults until mounted so the hydrated markup matches.
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time mount flag
+  useEffect(() => setMounted(true), []);
+  const year = mounted ? app.year : 2024;
+  const scope = mounted ? app.scope : { type: "all" as const, values: [] };
+  const focus = mounted ? app.focus : null;
   const [fresh, setFresh] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   useEffect(() => {

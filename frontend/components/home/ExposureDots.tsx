@@ -61,10 +61,14 @@ function layout(alloc: ReturnType<typeof allocateDots>): { dots: Dot[]; starts: 
 function Grid({ dots, stage, label, starts, counts }: { dots: Dot[]; stage: number; label: string; starts: number[]; counts: number[] }) {
   const names = ["clean fuels", "polluting fuels", "no estimate"];
   return (
+    <>
     <svg viewBox={`0 0 ${VBW} ${ROWS * GAP + 30}`} className="block h-auto w-full" role="img" aria-label={label}>
-      {stage >= 2 && counts.map((c, i) => c > 0 && (
-        <text key={i} x={starts[i] + 4} y={ROWS * GAP + 22} fontSize="13" fill="var(--ink-2)">{names[i]} · {c}</text>
-      ))}
+      {stage >= 2 && counts.map((c, i) => {
+        if (c <= 0) return null;
+        const last = i === counts.length - 1 || counts.slice(i + 1).every((x) => x <= 0);
+        // the last group can be a single column: anchor its label to the right edge so it stays inside
+        return <text key={i} className="hidden md:block" x={last ? VBW - 4 : starts[i] + 4} textAnchor={last ? "end" : "start"} y={ROWS * GAP + 22} fontSize="13" fill="var(--ink-2)">{names[i]} · {c}</text>;
+      })}
       {dots.map((d, i) => {
         const [x, y] = stage >= 2 ? d.s : d.g;
         const lit = stage >= 1;
@@ -77,6 +81,12 @@ function Grid({ dots, stage, label, starts, counts }: { dots: Dot[]; stage: numb
         );
       })}
     </svg>
+    {stage >= 2 && (
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-2 md:hidden" aria-hidden="true">
+        {counts.map((c, i) => c > 0 && <li key={i}>{names[i]} · <span className="tnum text-ink">{c}</span></li>)}
+      </ul>
+    )}
+    </>
   );
 }
 

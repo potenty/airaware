@@ -6,7 +6,8 @@
   <id>__low / <id>__high   published uncertainty bounds where they exist
 
 Look-back rules (documented in the methodology page):
-  * WHO household-energy series are annual model outputs: exact year only.
+  * WHO household-energy series are annual model outputs: exact year only, except the
+    fuel-type breakdown (a vintage ending 2023), which may use the previous year.
   * Annual WB/UN estimates: up to 2 years back.
   * UHC index: up to 3 years back.
   * Poverty headcount (survey years only): up to 10 years back.
@@ -30,6 +31,8 @@ from airaware import catalog
 from airaware.config import COUNTRIES_PATH, OBSERVATIONS_PATH, PROCESSED_DIR
 
 LOOKBACK = {
+    # fuel-type vintage ends a year before the clean-fuel series; descriptive use only
+    **{f"fuel_{f}_{a}": 1 for f, _, _ in catalog.FUELS for a in ("total", "urban", "rural")},
     "poverty_300": 10,
     "uhc_index": 3,
     "hap_death_rate": None,  # special: nearest, context only

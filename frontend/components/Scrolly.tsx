@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Pinned scrollytelling. On ≥768px with motion allowed, the section sticks for
@@ -9,7 +9,8 @@ import { useEffect, useRef, useState } from "react";
  * caller renders every stage stacked in its final state.
  */
 export function useScrolly() {
-  const ref = useRef<HTMLDivElement>(null);
+  // element held in state (callback ref) so render never reads a ref object
+  const [el, attach] = useState<HTMLElement | null>(null);
   const [pinned, setPinned] = useState(false);
   const [progress, setProgress] = useState(0);
   useEffect(() => {
@@ -20,13 +21,11 @@ export function useScrolly() {
     return () => mq.removeEventListener("change", upd);
   }, []);
   useEffect(() => {
-    if (!pinned) return;
+    if (!pinned || !el) return;
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const el = ref.current;
-        if (!el) return;
         const r = el.getBoundingClientRect();
         const span = r.height - window.innerHeight;
         setProgress(Math.max(0, Math.min(1, -r.top / Math.max(1, span))));
@@ -40,8 +39,8 @@ export function useScrolly() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [pinned]);
-  return { ref, pinned, progress };
+  }, [pinned, el]);
+  return { attach, pinned, progress };
 }
 
 export function stageOf(progress: number, n: number) {
@@ -49,9 +48,10 @@ export function stageOf(progress: number, n: number) {
 }
 
 export function Pinned({ scrolly, children, label }: { scrolly: ReturnType<typeof useScrolly>; children: React.ReactNode; label: string }) {
-  if (!scrolly.pinned) return <section aria-label={label} ref={scrolly.ref}>{children}</section>;
+  const { attach, pinned } = scrolly;
+  if (!pinned) return <section aria-label={label} ref={attach}>{children}</section>;
   return (
-    <section aria-label={label} ref={scrolly.ref} style={{ height: "200vh" }} className="relative">
+    <section aria-label={label} ref={attach} style={{ height: "200vh" }} className="relative">
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">{children}</div>
     </section>
   );

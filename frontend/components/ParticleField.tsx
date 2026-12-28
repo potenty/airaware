@@ -89,7 +89,7 @@ export default function ParticleField() {
   const glowRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const heroRef = useRef(pathname === "/");
-  heroRef.current = pathname === "/";
+  useEffect(() => { heroRef.current = pathname === "/"; }, [pathname]);
 
   useEffect(() => {
     const glowEl = glowRef.current!;

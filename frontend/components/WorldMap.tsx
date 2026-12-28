@@ -18,7 +18,7 @@ export interface MapValue {
  */
 export default function WorldMap({
   colors, selected, highlight, onSelect, onHover, projection = "globe", className = "", interactive = true,
-  initialView, ariaLabel,
+  initialView, ariaLabel, flyTo, unlistedColor, scrollZoom = false,
 }: {
   colors: Record<string, string | null>;
   selected?: string | null;
@@ -29,7 +29,12 @@ export default function WorldMap({
   className?: string;
   interactive?: boolean;
   initialView?: { center: [number, number]; zoom: number };
+  /** Fill for countries absent from `colors` when absence means "not selected", not missing data. */
+  unlistedColor?: string;
+  /** Wheel zoom. Off by default so embedded maps never capture page scrolling. */
+  scrollZoom?: boolean;
   ariaLabel: string;
+  flyTo?: { lon: number; lat: number; key: string } | null;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -37,7 +42,7 @@ export default function WorldMap({
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const cb = useRef({ onSelect, onHover });
-  cb.current = { onSelect, onHover };
+  useEffect(() => { cb.current = { onSelect, onHover }; });
 
   useEffect(() => {
     let disposed = false;
@@ -67,6 +72,7 @@ export default function WorldMap({
           renderWorldCopies: false,
           canvasContextAttributes: { antialias: true },
           cooperativeGestures: small,
+          scrollZoom,
           dragRotate: false,
           pitchWithRotate: false,
         });
@@ -147,17 +153,25 @@ export default function WorldMap({
       features: geo.features.map((f) => {
         const iso = f.properties?.iso3 as string | null;
         const c = iso ? colors[iso] : undefined;
-        return { ...f, properties: { ...f.properties, c: c ?? "#000", m: !iso ? 2 : c ? 0 : 1 } };
+        const cc = c ?? (iso && unlistedColor ? unlistedColor : undefined);
+        return { ...f, properties: { ...f.properties, c: cc ?? "#000", m: !iso ? 2 : cc ? 0 : 1 } };
       }),
     };
     (map.getSource("c") as GeoJSONSource).setData(data);
-  }, [colors, ready]);
+  }, [colors, ready, unlistedColor]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
     map.setFilter("sel", ["==", ["get", "iso3"], selected ?? ""]);
   }, [selected, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !flyTo) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    map.flyTo({ center: [flyTo.lon, flyTo.lat], zoom: Math.max(map.getZoom(), 2.6), animate: !reduced, duration: 1600 });
+  }, [flyTo, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -175,13 +189,4 @@ export default function WorldMap({
   );
 }
 
-/** Build a step colour function from breaks and a ramp (ramp has breaks.length + 1 colours). */
-export function stepColor(breaks: number[], ramp: string[]) {
-  const r = breaks.length + 1 <= ramp.length ? ramp.slice(ramp.length - breaks.length - 1) : ramp;
-  return (v: number | null | undefined) => {
-    if (v === null || v === undefined || !Number.isFinite(v)) return null;
-    let i = 0;
-    while (i < breaks.length && v >= breaks[i]) i++;
-    return r[Math.min(i, r.length - 1)];
-  };
-}
+export { stepColor } from "@/lib/scale";

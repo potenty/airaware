@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Unbounded } from "next/font/google";
 import ParticleField from "@/components/ParticleField";
 import TopNav from "@/components/TopNav";
@@ -22,8 +23,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body className="antialiased">
         <AppStateProvider>
-          <ParticleField />
-          <TopNav />
+          <Suspense fallback={null}>
+            <ParticleField />
+          </Suspense>
+          <Suspense fallback={<div className="fixed inset-x-0 top-0 z-40 flex h-12 items-center px-4 font-display text-[15px] lowercase sm:px-6">air<span className="text-ember">·</span>aware</div>}>
+            <TopNav />
+          </Suspense>
           <main id="main">{children}</main>
         </AppStateProvider>
       </body>

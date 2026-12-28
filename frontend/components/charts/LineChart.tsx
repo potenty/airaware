@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { useInView } from "../ui";
+import { useMemo, useState } from "react";
+import { useInView, useWidth } from "../ui";
 import { Tip } from "./Tooltip";
 
 export interface LineSeries {
@@ -20,7 +20,7 @@ export default function LineChart({
   band?: boolean; ariaLabel: string; xDomain?: [number, number];
 }) {
   const [ref, inView] = useInView<HTMLDivElement>();
-  const wrap = useRef<HTMLDivElement>(null);
+  const [wrap, wrapW] = useWidth<HTMLDivElement>(640);
   const [hover, setHover] = useState<number | null>(null);
   const W = 720, H = height, m = { l: 44, r: 120, t: 12, b: 26 };
   const all = series.flatMap((s) => s.points.filter((p) => p.value !== null));
@@ -95,7 +95,7 @@ export default function LineChart({
           <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} fill="transparent" />
         </svg>
         {hover !== null && (
-          <Tip x={(hx / W) * (wrap.current?.clientWidth ?? W)} y={12} w={240}>
+          <Tip x={(hx / W) * wrapW} y={12} w={240}>
             <p className="tnum mb-1 text-ink">{hover}</p>
             {series.map((s) => {
               const p = s.points.find((q) => q.year === hover);

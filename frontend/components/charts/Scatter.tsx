@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { useWidth } from "../ui";
 import { Tip } from "./Tooltip";
 
 export interface Pt { id: string; label: string; x: number; y: number; r?: number; color?: string; note?: string }
@@ -10,13 +11,13 @@ export default function Scatter({ points, xLabel, yLabel, ariaLabel, xMax = 100,
   points: Pt[]; xLabel: string; yLabel: string; ariaLabel: string; xMax?: number; yMax?: number; height?: number; hrefBase?: string;
 }) {
   const router = useRouter();
-  const wrap = useRef<HTMLDivElement>(null);
+  const [wrap, wrapW] = useWidth<HTMLDivElement>(640);
   const [hover, setHover] = useState<Pt | null>(null);
   const W = 640, H = height, m = { l: 44, r: 16, t: 14, b: 40 };
   const sx = (x: number) => m.l + (x / xMax) * (W - m.l - m.r);
   const sy = (y: number) => H - m.b - (y / yMax) * (H - m.t - m.b);
   const ticks = [0, 25, 50, 75, 100];
-  const scale = (wrap.current?.clientWidth ?? W) / W;
+  const scale = wrapW / W;
   return (
     <div ref={wrap} className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={ariaLabel}>
