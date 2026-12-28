@@ -1,0 +1,187 @@
+"use client";
+
+import type { Map as MLMap, GeoJSONSource, MapGeoJSONFeature } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
+
+export interface MapValue {
+  color: string | null; // null = missing data
+}
+
+/**
+ * Choropleth on a globe. No basemap tiles or glyphs are fetched — only country
+ * polygons from the AirAware API — so the particulate field shows through.
+ *
+ *  - missing data are hatched, never coloured as a low value
+ *  - areas with no matching statistical unit (e.g. Somaliland) are hatched lighter
+ */
+export default function WorldMap({
+  colors, selected, highlight, onSelect, onHover, projection = "globe", className = "", interactive = true,
+  initialView, ariaLabel,
+}: {
+  colors: Record<string, string | null>;
+  selected?: string | null;
+  highlight?: string[];
+  onSelect?: (iso3: string, name: string) => void;
+  onHover?: (h: { iso3: string | null; name: string; x: number; y: number } | null) => void;
+  projection?: "globe" | "mercator";
+  className?: string;
+  interactive?: boolean;
+  initialView?: { center: [number, number]; zoom: number };
+  ariaLabel: string;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MLMap | null>(null);
+  const geoRef = useRef<GeoJSON.FeatureCollection | null>(null);
+  const [ready, setReady] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const cb = useRef({ onSelect, onHover });
+  cb.current = { onSelect, onHover };
+
+  useEffect(() => {
+    let disposed = false;
+    let map: MLMap | null = null;
+    (async () => {
+      try {
+        const [ml, geo] = await Promise.all([import("maplibre-gl"), api.boundaries()]);
+        if (disposed || !el.current) return;
+        ml.setWorkerUrl("/maplibre-gl-worker.mjs");
+        geoRef.current = geo;
+        const small = window.innerWidth < 768;
+        map = new ml.Map({
+          container: el.current,
+          style: {
+            version: 8,
+            sources: {},
+            layers: [{ id: "bg", type: "background", paint: { "background-color": "rgba(0,0,0,0)" } }],
+            projection: { type: projection },
+            sky: { "sky-color": "#0e0a08", "horizon-color": "#1a120d", "fog-color": "#0e0a08", "atmosphere-blend": 0.25 },
+          },
+          center: initialView?.center ?? [20, 8],
+          zoom: initialView?.zoom ?? (small ? 0.6 : 1.7),
+          minZoom: 0.2,
+          maxZoom: 6,
+          attributionControl: { compact: true, customAttribution: "Boundaries: Natural Earth · Data: WHO, World Bank" },
+          interactive,
+          renderWorldCopies: false,
+          canvasContextAttributes: { antialias: true },
+          cooperativeGestures: small,
+          dragRotate: false,
+          pitchWithRotate: false,
+        });
+        mapRef.current = map;
+        if (process.env.NODE_ENV !== "production") (window as unknown as { __aaMap?: MLMap }).__aaMap = map;
+        if (interactive) map.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
+        map.on("load", () => {
+          if (!map) return;
+          // hatch for missing data
+          const s = 8, c = document.createElement("canvas");
+          c.width = c.height = s;
+          const g = c.getContext("2d")!;
+          g.strokeStyle = "rgba(196,183,168,0.55)";
+          g.lineWidth = 1;
+          g.beginPath();
+          g.moveTo(0, s); g.lineTo(s, 0); g.moveTo(-s / 2, s / 2); g.lineTo(s / 2, -s / 2); g.moveTo(s / 2, s * 1.5); g.lineTo(s * 1.5, s / 2);
+          g.stroke();
+          map.addImage("hatch", g.getImageData(0, 0, s, s), { pixelRatio: 1 });
+          map.addSource("c", { type: "geojson", data: geo, promoteId: "iso3" });
+          map.addLayer({ id: "fill", type: "fill", source: "c", filter: ["==", ["get", "m"], 0],
+            paint: { "fill-color": ["get", "c"], "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 1, 0.92] } });
+          map.addLayer({ id: "missing", type: "fill", source: "c", filter: ["!=", ["get", "m"], 0],
+            paint: { "fill-color": "#1b1512", "fill-opacity": 0.9 } });
+          map.addLayer({ id: "missing-hatch", type: "fill", source: "c", filter: ["!=", ["get", "m"], 0],
+            paint: { "fill-pattern": "hatch", "fill-opacity": ["case", ["==", ["get", "m"], 2], 0.35, 0.8] } });
+          map.addLayer({ id: "line", type: "line", source: "c", paint: { "line-color": "#0e0a08", "line-width": 0.6 } });
+          map.addLayer({ id: "hl", type: "line", source: "c", filter: ["in", ["get", "iso3"], ["literal", []]],
+            paint: { "line-color": "#93cfd9", "line-width": 1.4 } });
+          map.addLayer({ id: "hover", type: "line", source: "c",
+            paint: { "line-color": "#f0e8de", "line-width": ["case", ["boolean", ["feature-state", "hover"], false], 1.2, 0] } });
+          map.addLayer({ id: "sel", type: "line", source: "c", filter: ["==", ["get", "iso3"], ""],
+            paint: { "line-color": "#ffc27a", "line-width": 2.2 } });
+          let hovered: string | null = null;
+          const setHover = (id: string | null) => {
+            if (hovered) map!.setFeatureState({ source: "c", id: hovered }, { hover: false });
+            hovered = id;
+            if (id) map!.setFeatureState({ source: "c", id }, { hover: true });
+          };
+          const feat = (e: { point: { x: number; y: number } }): MapGeoJSONFeature | undefined =>
+            map!.queryRenderedFeatures([e.point.x, e.point.y], { layers: ["fill", "missing"] })[0];
+          map.on("mousemove", (e) => {
+            const f = feat(e);
+            const iso = (f?.properties?.iso3 as string) || null;
+            setHover(iso);
+            map!.getCanvas().style.cursor = iso ? "pointer" : "";
+            cb.current.onHover?.(f ? { iso3: iso, name: String(f.properties?.name ?? ""), x: e.point.x, y: e.point.y } : null);
+          });
+          map.on("mouseout", () => {
+            setHover(null);
+            cb.current.onHover?.(null);
+          });
+          map.on("click", (e) => {
+            const f = feat(e);
+            const iso = f?.properties?.iso3 as string | undefined;
+            if (iso) cb.current.onSelect?.(iso, String(f?.properties?.name ?? iso));
+          });
+          setReady(true);
+        });
+      } catch (e) {
+        setErr((e as Error).message);
+      }
+    })();
+    return () => {
+      disposed = true;
+      map?.remove();
+      mapRef.current = null;
+      setReady(false);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projection, interactive]);
+
+  // data → feature properties
+  useEffect(() => {
+    const map = mapRef.current, geo = geoRef.current;
+    if (!ready || !map || !geo) return;
+    const data: GeoJSON.FeatureCollection = {
+      type: "FeatureCollection",
+      features: geo.features.map((f) => {
+        const iso = f.properties?.iso3 as string | null;
+        const c = iso ? colors[iso] : undefined;
+        return { ...f, properties: { ...f.properties, c: c ?? "#000", m: !iso ? 2 : c ? 0 : 1 } };
+      }),
+    };
+    (map.getSource("c") as GeoJSONSource).setData(data);
+  }, [colors, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    map.setFilter("sel", ["==", ["get", "iso3"], selected ?? ""]);
+  }, [selected, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    map.setFilter("hl", ["in", ["get", "iso3"], ["literal", highlight ?? []]]);
+  }, [highlight, ready]);
+
+  return (
+    <div className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative"} ${className}`}>
+      {/* MapLibre forces position:relative on its container, so size it by width/height, not insets */}
+      <div ref={el} role="region" aria-label={ariaLabel} style={{ width: "100%", height: "100%" }} />
+      {!ready && !err && <p className="absolute inset-0 grid place-items-center text-sm text-ink-3" role="status">Loading map…</p>}
+      {err && <p className="absolute inset-0 grid place-items-center text-sm text-severe" role="alert">Map unavailable: {err}</p>}
+    </div>
+  );
+}
+
+/** Build a step colour function from breaks and a ramp (ramp has breaks.length + 1 colours). */
+export function stepColor(breaks: number[], ramp: string[]) {
+  const r = breaks.length + 1 <= ramp.length ? ramp.slice(ramp.length - breaks.length - 1) : ramp;
+  return (v: number | null | undefined) => {
+    if (v === null || v === undefined || !Number.isFinite(v)) return null;
+    let i = 0;
+    while (i < breaks.length && v >= breaks[i]) i++;
+    return r[Math.min(i, r.length - 1)];
+  };
+}

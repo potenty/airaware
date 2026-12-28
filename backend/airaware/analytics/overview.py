@@ -88,7 +88,54 @@ def overview(year: int) -> dict:
         "regions": regions, "urban_rural": ur, "poverty_clean": pov,
         "poverty_note": "Most recent poverty survey within 10 years of the selected year; survey years differ.",
         "alerts": alerts_mod.compute(year), "overlooked": over,
+        "dots": dot_population(min(year, 2023)),
     }
+
+
+@lru_cache(maxsize=4)
+def dot_population(year: int = 2023) -> dict:
+    """World population split by primary cooking fuel, built bottom-up from countries.
+
+    * The clean / polluting split uses the canonical series (deficit × UN population).
+    * Within each group, fuel types are the people-weighted mix of countries that publish a
+      fuel-type breakdown (older WHO vintage). People in countries without a breakdown are
+      kept as 'type not reported' rather than assigned a mix.
+    * People in countries without any WHO estimate are shown separately.
+    WHO's global fuel-type aggregate is NOT used: it does not reconcile with the global
+    clean-fuel aggregate (it appears to cover modeled countries only).
+    """
+    p = panel_mod.build_panel(year)
+    pop = p["population"].fillna(0)
+    total = float(pop.sum())
+    has = p["deficit_total"].notna() & p["population"].notna()
+    pol_people = (p["deficit_total"] / 100 * pop).where(has, 0)
+    clean_people = (p["clean_share_total"] / 100 * pop).where(has, 0)
+    pf = [c for c, _, clean in catalog.FUELS if not clean]
+    cf = [c for c, _, clean in catalog.FUELS if clean]
+    cats = []
+    for group, fuels, people in (("polluting", pf, pol_people), ("clean", cf, clean_people)):
+        cols = [f"fuel_{f}_total" for f in fuels]
+        sub = p[cols]
+        breakdown = sub.notna().all(axis=1) & (sub.sum(axis=1) > 0) & has
+        mix = sub[breakdown].div(sub[breakdown].sum(axis=1), axis=0)
+        for f, col in zip(fuels, cols):
+            cats.append({"fuel": f, "clean": group == "clean",
+                         "people": float((mix[col] * people[breakdown]).sum())})
+        cats.append({"fuel": f"{group}_unspecified", "clean": group == "clean",
+                     "people": float(people[~breakdown].sum())})
+    cats.append({"fuel": "no_estimate", "clean": None, "people": float(pop[~has].sum())})
+    labels = {c: l for c, l, _ in catalog.FUELS}
+    labels.update({"polluting_unspecified": "polluting, type not reported",
+                   "clean_unspecified": "clean, type not reported", "no_estimate": "no WHO estimate"})
+    for c in cats:
+        c["label"] = labels[c["fuel"]]
+        c["share"] = c["people"] / total if total else None
+    return {"year": year, "population": total, "categories": cats,
+            "polluting_people": float(pol_people.sum()), "clean_people": float(clean_people.sum()),
+            "evidence": "derived",
+            "note": "Clean/polluting split: WHO clean-fuel series × UN population. Fuel types within each group: "
+                    "people-weighted mix from WHO's fuel-type estimates (a separate model vintage) for countries "
+                    "that publish them."}
 
 
 @lru_cache(maxsize=1)

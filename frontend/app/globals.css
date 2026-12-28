@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens
+   Warm, smoky surface. Ember = elevated concern; muted red = severe;
+   a single cool accent = clean cooking. Contrast of every text token is
+   verified numerically by scripts/contrast.mjs (run in tests). */
+:root {
+  --bg: #0e0a08;
+  --bg-raise: #15100d;
+  --ink: #f0e8de;
+  --ink-2: #c4b7a8;
+  --ink-3: #a09284;
+  --hair: #3a302a;
+  --hair-2: #2a221d;
+  --tint: rgba(255, 220, 180, 0.035);
+  --tint-2: rgba(255, 220, 180, 0.06);
+  --ember: #f29a45;
+  --ember-hi: #ffc27a;
+  --ember-lo: #a8541f;
+  --severe: #e0664b;
+  --cool: #86c9d6;
+  --cool-lo: #3d7480;
+  --missing: #4a3f37;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raise: var(--bg-raise);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-hair: var(--hair);
+  --color-hair-2: var(--hair-2);
+  --color-ember: var(--ember);
+  --color-ember-hi: var(--ember-hi);
+  --color-ember-lo: var(--ember-lo);
+  --color-severe: var(--severe);
+  --color-cool: var(--cool);
+  --color-cool-lo: var(--cool-lo);
+  --font-display: var(--font-unbounded);
+  --font-sans: var(--font-plex);
+  --font-mono: var(--font-plex-mono);
+}
+
+html {
+  /* Backgrounds live on <html> so the fixed particle canvas (z-index −10) paints above them. */
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: var(--ink);
+  font-family: var(--font-plex), system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+html {
+  /* CSS fallback for the particulate field (shown if WebGL is unavailable). */
+  background:
+    radial-gradient(1200px 700px at 70% 10%, rgba(242, 154, 69, 0.05), transparent 60%),
+    radial-gradient(900px 600px at 10% 90%, rgba(134, 201, 214, 0.025), transparent 60%),
+    radial-gradient(rgba(240, 232, 222, 0.05) 1px, transparent 1.4px) 0 0 / 23px 23px,
+    radial-gradient(rgba(240, 232, 222, 0.03) 1px, transparent 1.4px) 11px 13px / 31px 31px,
+    var(--bg);
+  background-attachment: fixed;
+}
+
+::selection { background: rgba(242, 154, 69, 0.35); color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--ember-hi);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.font-display { font-family: var(--font-unbounded), system-ui, sans-serif; letter-spacing: -0.02em; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Text sitting over the animated field keeps a dark halo so lit particles never
+   reduce local contrast (verified in scripts/contrast.mjs). */
+.halo { text-shadow: 0 0 18px rgba(14, 10, 8, 0.95), 0 0 4px rgba(14, 10, 8, 0.9); }
+
+/* hairline rules and barely-there grouping instead of bordered cards */
+.rule { border-top: 1px solid var(--hair); }
+.rule-b { border-bottom: 1px solid var(--hair); }
+.tint { background: var(--tint); }
+.tint-2 { background: var(--tint-2); }
+
+.kicker {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.prose-aa p + p { margin-top: 0.9em; }
+.prose-aa a { color: var(--ember-hi); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* controls */
+.aa-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink);
+  padding: 0.45rem 0;
+  outline: none;
+}
+.aa-input:focus { border-bottom-color: var(--ember); }
+.aa-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.55rem 1rem; border-radius: 999px;
+  border: 1px solid var(--hair); color: var(--ink);
+  transition: background-color 160ms, border-color 160ms, color 160ms;
+}
+.aa-btn:hover { border-color: var(--ember); background: rgba(242, 154, 69, 0.08); }
+.aa-btn[aria-pressed="true"], .aa-btn.is-on { border-color: var(--ember); background: rgba(242, 154, 69, 0.14); color: var(--ember-hi); }
+.aa-btn-primary { background: var(--ember); color: #1a0f07; border-color: var(--ember); font-weight: 600; }
+.aa-btn-primary:hover { background: var(--ember-hi); border-color: var(--ember-hi); color: #1a0f07; }
+.aa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+input[type="range"].aa-range { -webkit-appearance: none; appearance: none; width: 100%; background: transparent; height: 22px; }
+input[type="range"].aa-range::-webkit-slider-runnable-track { height: 2px; background: var(--hair); }
+input[type="range"].aa-range::-moz-range-track { height: 2px; background: var(--hair); }
+input[type="range"].aa-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ember); margin-top: -6px; box-shadow: 0 0 10px rgba(242,154,69,0.6); }
+input[type="range"].aa-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--ember); }
+
+select.aa-select {
+  background: transparent; color: var(--ink); border: 0; border-bottom: 1px solid var(--hair);
+  padding: 0.35rem 1.4rem 0.35rem 0; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+select.aa-select option { background: var(--bg-raise); color: var(--ink); }
+
+/* animate-in: transforms and opacity only */
+.reveal { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity 700ms ease, transform 700ms cubic-bezier(.2,.7,.2,1); }
+.reveal.is-in { opacity: 1; transform: none; }
+.grow-x { transform: scaleX(0); transform-origin: left center; transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
+.is-in .grow-x, .grow-x.is-in { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+  .grow-x { transform: scaleX(1); }
+}
+
+/* maplibre chrome, restyled */
+.maplibregl-ctrl-group { background: rgba(21,16,13,0.85) !important; border: 1px solid var(--hair) !important; box-shadow: none !important; }
+.maplibregl-ctrl-group button { filter: invert(0.85) sepia(0.3); }
+.maplibregl-ctrl-attrib { background: rgba(14,10,8,0.6) !important; color: var(--ink-3) !important; font-size: 10px; }
+.maplibregl-ctrl-attrib a { color: var(--ink-2) !important; }
+.maplibregl-canvas:focus-visible { outline: 2px solid var(--ember-hi); }
+
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+
+/* WebGL field is running: drop the static CSS particle texture */
+html.gl-ok {
+  background:
+    radial-gradient(1200px 700px at 70% 10%, rgba(242, 154, 69, 0.04), transparent 60%),
+    radial-gradient(900px 600px at 10% 90%, rgba(134, 201, 214, 0.02), transparent 60%),
+    var(--bg);
+}

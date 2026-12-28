@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-28T08:23:33+00:00",
+  "built_at": "2026-12-28T08:46:53+00:00",
   "raw_files": {
     "who_gho/PHE_HHAIR_PROP_POP_CLEAN_FUELS": {
       "url": "https://ghoapi.azureedge.net/api/PHE_HHAIR_PROP_POP_CLEAN_FUELS",
@@ -166,6 +166,10 @@
     "No unit conversions applied; all values in source units."
   ],
   "boundary_notes": [
+    {
+      "unit": "Antarctica",
+      "rule": "removed: no resident population"
+    },
     {
       "unit": "Somaliland",
       "rule": "no separate statistical unit in WHO/WB data; shown as not reported"

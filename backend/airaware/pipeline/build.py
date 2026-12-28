@@ -119,6 +119,10 @@ def build_boundaries() -> tuple[gpd.GeoDataFrame, dict[str, list[str]], list[dic
         return eh if eh != "-99" else a3
 
     gdf["iso3"] = gdf.apply(code, axis=1)
+    # Antarctica has no resident population and no statistical unit; dropping it avoids a
+    # misleading "no data" polygon covering the bottom of the map.
+    gdf = gdf[gdf["ADM0_A3"] != "ATA"]
+    notes.append({"unit": "Antarctica", "rule": "removed: no resident population"})
     gdf["ne_name"] = gdf["NAME"]
     for a3, name in NE_UNMATCHED.items():
         notes.append({"unit": name, "rule": "no separate statistical unit in WHO/WB data; shown as not reported"})
