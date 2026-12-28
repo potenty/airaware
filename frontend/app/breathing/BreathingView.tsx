@@ -190,7 +190,7 @@ export default function BreathingView() {
               <li>Fuel-specific emissions for crop residue.</li>
               <li>Benzene from kerosene combustion.</li>
               <li>Specific cancer sites for formaldehyde (only its IARC Group 1 status is shown).</li>
-              <li>IARC&rsquo;s own classification list (its page loads dynamically; a reproduction is cited instead) and the 2010 WHO selected-pollutants guideline itself (values are taken from its reproduction in WHO 2014).</li>
+              <li>IARC&rsquo;s per-agent evaluation chapters (Group 1 status is cited to the Monograph volumes that review Group 1 agents) and the 2010 WHO selected-pollutants guideline itself (values are taken from its reproduction in WHO 2014).</li>
             </ul>
           </div>
           <Caveat>Fuel use (who burns what) comes from WHO&rsquo;s fuel-type series, which merges wood, dung and crop residue into &ldquo;biomass&rdquo;. AirAware therefore cannot say how many people use dung or crop residue specifically. <Link href="/evidence#dots" className="underline underline-offset-2">See the derivation</Link>.</Caveat>

@@ -57,17 +57,18 @@ export default function EveryDot({ year }: { year: number }) {
           style: {
             version: 8, sources: {},
             layers: [{ id: "bg", type: "background", paint: { "background-color": "rgba(0,0,0,0)" } }],
-            projection: { type: "globe" },
+            projection: { type: "mercator" },
             sky: { "sky-color": "#0e0a08", "horizon-color": "#1a120d", "fog-color": "#0e0a08", "atmosphere-blend": 0.25 },
           },
-          center: [42, 8], zoom: small ? 0.9 : 2.05, minZoom: 0.5, maxZoom: 7,
+          center: [40, 12], zoom: small ? 0.4 : 1.3, minZoom: 0.3, maxZoom: 7,
           attributionControl: { compact: true, customAttribution: "Boundaries: Natural Earth · Data: WHO, UN" },
           renderWorldCopies: false, scrollZoom: false, cooperativeGestures: small, dragRotate: false, pitchWithRotate: false,
           canvasContextAttributes: { antialias: true },
         });
         mapRef.current = map;
         // keep the globe and any flown-to country clear of the headline (top) and legend (bottom)
-        map.setPadding(small ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 220, bottom: 150, left: 0, right: 0 });
+        // frame the inhabited band where the dots are (no Antarctica, little Arctic)
+        map.fitBounds([[-118, -38], [150, 56]], { padding: small ? 8 : { top: 70, bottom: 30, left: 20, right: 20 }, animate: false });
         map.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
         map.on("load", () => {
           if (!map) return;
@@ -112,7 +113,7 @@ export default function EveryDot({ year }: { year: number }) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const small = window.innerWidth < 768;
       map.flyTo({ center: [sel.lon, sel.lat], zoom, duration: 1800, animate: !reduced,
-        padding: small ? { top: 0, bottom: 280, left: 0, right: 0 } : { top: 220, bottom: 150, left: 0, right: 420 } });
+        padding: small ? { top: 0, bottom: 280, left: 0, right: 0 } : { top: 300, bottom: 140, left: 0, right: 420 } });
     }
   }, [sel, ready, data]);
 
@@ -135,10 +136,10 @@ export default function EveryDot({ year }: { year: number }) {
     <section aria-labelledby="dots-h" className="rule relative">
       <div className="relative md:h-[100svh] md:min-h-[560px]">
         {/* headline + search */}
-        <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:inset-x-0 md:top-0 md:bg-gradient-to-b md:from-[var(--bg)] md:via-[rgba(14,10,8,0.7)] md:to-transparent md:pb-24">
-          <div className="halo pointer-events-auto mx-auto max-w-7xl">
+        <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:left-0 md:top-0 md:w-[min(46rem,60%)] md:pt-20">
+          <div className="halo pointer-events-auto">
             <p className="kicker">Every dot is real · {year}</p>
-            <h2 id="dots-h" className="font-display mt-3 max-w-4xl text-[clamp(1.7rem,5vw,4rem)] font-extralight lowercase leading-[0.98]">
+            <h2 id="dots-h" className="font-display mt-3 max-w-4xl text-[clamp(1.7rem,3.6vw,3.3rem)] font-extralight lowercase leading-[0.98]">
               {bn ? <>{bn} billion people cook without clean fuel. <span className="text-ink-2">each dot is 100,000 of them.</span></> : "each dot is 100,000 people"}
             </h2>
             {data && <p className="mt-3 text-[13px] text-ink-2"><span className="tnum text-ink">{data.dots_total.toLocaleString("en")}</span> dots across <span className="tnum text-ink">{data.countries.filter((c) => c.dots > 0).length}</span> countries · <EvidenceTag e="derived" /></p>}

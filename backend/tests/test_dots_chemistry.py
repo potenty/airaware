@@ -76,3 +76,8 @@ def test_endpoints():
     assert client.get("/api/chemistry").status_code == 200
     r = client.get("/api/dots", params={"year": 2024})
     assert r.status_code == 200 and r.json()["per_dot"] == 100_000
+
+
+def test_no_encyclopaedia_sources():
+    for s in chemistry.SOURCES.values():
+        assert "wikipedia" not in (s["url"] + s["citation"] + s["read_from"]).lower()

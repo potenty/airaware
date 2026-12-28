@@ -56,13 +56,37 @@ SOURCES: dict[str, dict] = {
         "url": "https://acp.copernicus.org/articles/18/15169/2018/",
         "read_from": "Open-access full text (tables not read).",
     },
-    "iarc_g1": {
-        "short": "IARC Group 1 list",
-        "citation": "IARC Monographs classifications, Group 1 (carcinogenic to humans), as reproduced in Wikipedia's "
-                    "'List of IARC Group 1 Agents' (stated as up to date to January 2026). IARC's own list page "
-                    "loads dynamically and could not be read.",
-        "url": "https://en.wikipedia.org/wiki/List_of_IARC_Group_1_Agents_-_Carcinogenic_to_humans",
-        "read_from": "Secondary reproduction; check against https://monographs.iarc.who.int/list-of-classifications",
+    "iarc100f": {
+        "short": "IARC Monographs Vol. 100F",
+        "citation": "IARC Working Group. Chemical Agents and Related Occupations. IARC Monographs on the Evaluation of "
+                    "Carcinogenic Risks to Humans, Volume 100F. Lyon: IARC; 2012. Volume 100 reviews the agents "
+                    "classified by IARC as carcinogenic to humans (Group 1); 100F includes benzene, benzo[a]pyrene "
+                    "and formaldehyde.",
+        "url": "https://publications.iarc.who.int/123",
+        "read_from": "IARC publication page (contents and scope statement). The per-agent evaluation chapters were not opened.",
+    },
+    "iarc120": {
+        "short": "IARC Monographs Vol. 120",
+        "citation": "IARC Working Group. Benzene. IARC Monographs on the Evaluation of Carcinogenic Risks to Humans, "
+                    "Volume 120. Lyon: IARC; 2018. Updates the Volume 100F evaluation of benzene.",
+        "url": "https://publications.iarc.who.int/576",
+        "read_from": "IARC publication page.",
+    },
+    "iarc100e": {
+        "short": "IARC Monographs Vol. 100E",
+        "citation": "IARC Working Group. Personal Habits and Indoor Combustions. IARC Monographs on the Evaluation of "
+                    "Carcinogenic Risks to Humans, Volume 100E. Lyon: IARC; 2012. Includes 'Indoor emissions from "
+                    "household combustion of coal' (first evaluated in Volume 95, 2010).",
+        "url": "https://publications.iarc.who.int/122",
+        "read_from": "IARC publication pages for Vol. 100E and Vol. 95 (https://publications.iarc.who.int/113).",
+    },
+    "ntp_roc15": {
+        "short": "NTP RoC, 15th ed.",
+        "citation": "National Toxicology Program. Report on Carcinogens, Fifteenth Edition. Research Triangle Park, NC: "
+                    "US Department of Health and Human Services; 2021. Profile: Benzene.",
+        "url": "https://ntp.niehs.nih.gov/sites/default/files/ntp/roc/content/profiles/benzene.pdf",
+        "read_from": "Benzene profile PDF (text extracted locally). The formaldehyde and PAH profiles use embedded fonts "
+                     "that could not be read, so they are not cited.",
     },
 }
 
@@ -112,7 +136,7 @@ SPECIES = [
         "guideline": "0.1 mg/m³ (30-minute mean).",
         "claims": [
             c("lam2012", "'produced by combustion sources as both a gas and adsorbed to particles'"),
-            c("iarc_g1", "Formaldehyde, volumes Sup 7, 62, 88, 100F"),
+            c("iarc100f", "Formaldehyde monograph in Vol. 100F (Group 1 agents)"),
             c("who2010_in_2014", "Table 2.1, formaldehyde row"),
         ],
     },
@@ -121,11 +145,13 @@ SPECIES = [
         "name": "Benzene",
         "formula": "C₆H₆",
         "what": "A volatile aromatic compound in cookstove smoke.",
-        "endpoint": "Leukaemia. WHO gives a unit risk rather than a safe level; IARC Group 1.",
+        "endpoint": "Leukaemia, mostly acute myeloid leukaemia. WHO gives a unit risk rather than a safe level; IARC Group 1; NTP 'known to be a human carcinogen'.",
         "guideline": "No safe level. Unit risk of leukaemia 6.0 × 10⁻⁶ per µg/m³.",
         "claims": [
             c("who2010_in_2014", "Table 2.1, benzene row: 'risk of leukaemia per 1 µg/m³', 'No safe level'"),
-            c("iarc_g1", "Benzene, volumes 29, Sup 7, 100F, 120"),
+            c("iarc100f", "Benzene monograph in Vol. 100F (Group 1 agents)"),
+            c("iarc120", "Vol. 120 (2018) re-evaluation of benzene"),
+            c("ntp_roc15", "Benzene profile: 'Known to be a human carcinogen'; leukaemia 'mostly acute myelogenous leukemia'"),
             c("fleming2018", "Benzene measured in dung and brushwood cookstove smoke; 'benzene is a known human carcinogen'"),
         ],
     },
@@ -138,7 +164,7 @@ SPECIES = [
         "guideline": "No safe level. Unit risk of lung cancer 8.7 × 10⁻⁵ per ng/m³ B[a]P.",
         "claims": [
             c("who2010_in_2014", "Table 2.1, PAH row and footnote a: B[a]P 'the best single indicator compound'"),
-            c("iarc_g1", "Benzo[a]pyrene, volumes Sup 7, 92, 100F"),
+            c("iarc100f", "Benzo[a]pyrene monograph in Vol. 100F (Group 1 agents)"),
         ],
     },
 ]
@@ -197,6 +223,7 @@ FUELS = [
         "distinct": [
             {"text": "Contains toxic elements, including fluorine, arsenic, lead, selenium and mercury, which are not destroyed by combustion.", **c("who2014", "Recommendation 3, remark ii")},
             {"text": "Indoor emissions from household coal combustion: carcinogenic to humans (IARC Group 1).", **c("who2014", "Recommendation 3, remark i")},
+            {"text": "Evaluated by IARC in Volume 95 (2010) and reviewed among Group 1 agents in Volume 100E (2012).", **c("iarc100e", "Vol. 100E contents: 'Indoor emissions from household combustion of coal'")},
             {"text": "Even cleaner coals and better stoves still produce relatively high PM, sulfur dioxide and black carbon.", **c("who2014", "Recommendation 3, summary of evidence")},
         ],
         "recommendation": {"text": "Unprocessed coal should not be used as a household fuel.", "strength": "Strong", **c("who2014", "§4.5 Recommendation 3")},
