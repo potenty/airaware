@@ -1,0 +1,375 @@
+{
+  "geographies": 220,
+  "indicators": [
+    {
+      "indicator": "clean_share_total",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 2000,
+      "last_year": 2024,
+      "median_latest_year": 2024,
+      "share_with_interval": 100.0,
+      "observations": 4850
+    },
+    {
+      "indicator": "polluting_share_total",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 6596
+    },
+    {
+      "indicator": "fuel_biomass_total",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_charcoal_total",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_coal_total",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_kerosene_total",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_gas_total",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_electricity_total",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "clean_share_urban",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 2000,
+      "last_year": 2024,
+      "median_latest_year": 2024,
+      "share_with_interval": 100.0,
+      "observations": 4850
+    },
+    {
+      "indicator": "polluting_share_urban",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 6596
+    },
+    {
+      "indicator": "fuel_biomass_urban",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_charcoal_urban",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_coal_urban",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_kerosene_urban",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_gas_urban",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_electricity_urban",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "clean_share_rural",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 2000,
+      "last_year": 2024,
+      "median_latest_year": 2024,
+      "share_with_interval": 100.0,
+      "observations": 4850
+    },
+    {
+      "indicator": "polluting_share_rural",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 6596
+    },
+    {
+      "indicator": "fuel_biomass_rural",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_charcoal_rural",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_coal_rural",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_kerosene_rural",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_gas_rural",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "fuel_electricity_rural",
+      "countries": 160,
+      "coverage_pct": 72.7,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 5440
+    },
+    {
+      "indicator": "polluting_pop",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 6596
+    },
+    {
+      "indicator": "clean_pop",
+      "countries": 194,
+      "coverage_pct": 88.2,
+      "first_year": 1990,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 6596
+    },
+    {
+      "indicator": "hap_death_rate",
+      "countries": 184,
+      "coverage_pct": 83.6,
+      "first_year": 2023,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 100.0,
+      "observations": 184
+    },
+    {
+      "indicator": "uhc_index",
+      "countries": 195,
+      "coverage_pct": 88.6,
+      "first_year": 2000,
+      "last_year": 2023,
+      "median_latest_year": 2023,
+      "share_with_interval": 0.0,
+      "observations": 4680
+    },
+    {
+      "indicator": "population",
+      "countries": 217,
+      "coverage_pct": 98.6,
+      "first_year": 1990,
+      "last_year": 2025,
+      "median_latest_year": 2025,
+      "share_with_interval": 0.0,
+      "observations": 7812
+    },
+    {
+      "indicator": "rural_pct",
+      "countries": 217,
+      "coverage_pct": 98.6,
+      "first_year": 1990,
+      "last_year": 2025,
+      "median_latest_year": 2025,
+      "share_with_interval": 0.0,
+      "observations": 7812
+    },
+    {
+      "indicator": "pop_0_14_pct",
+      "countries": 217,
+      "coverage_pct": 98.6,
+      "first_year": 1990,
+      "last_year": 2025,
+      "median_latest_year": 2025,
+      "share_with_interval": 0.0,
+      "observations": 7812
+    },
+    {
+      "indicator": "u5_mortality",
+      "countries": 196,
+      "coverage_pct": 89.1,
+      "first_year": 1990,
+      "last_year": 2024,
+      "median_latest_year": 2024,
+      "share_with_interval": 0.0,
+      "observations": 6860
+    },
+    {
+      "indicator": "poverty_300",
+      "countries": 171,
+      "coverage_pct": 77.7,
+      "first_year": 1990,
+      "last_year": 2025,
+      "median_latest_year": 2021,
+      "share_with_interval": 0.0,
+      "observations": 2245
+    },
+    {
+      "indicator": "gdp_pc_ppp",
+      "countries": 199,
+      "coverage_pct": 90.5,
+      "first_year": 1990,
+      "last_year": 2025,
+      "median_latest_year": 2025,
+      "share_with_interval": 0.0,
+      "observations": 6986
+    },
+    {
+      "indicator": "electricity_access",
+      "countries": 216,
+      "coverage_pct": 98.2,
+      "first_year": 1990,
+      "last_year": 2024,
+      "median_latest_year": 2024,
+      "share_with_interval": 0.0,
+      "observations": 6747
+    },
+    {
+      "indicator": "electricity_access_rural",
+      "countries": 214,
+      "coverage_pct": 97.3,
+      "first_year": 1990,
+      "last_year": 2024,
+      "median_latest_year": 2024,
+      "share_with_interval": 0.0,
+      "observations": 6363
+    },
+    {
+      "indicator": "pop_density",
+      "countries": 216,
+      "coverage_pct": 98.2,
+      "first_year": 1990,
+      "last_year": 2024,
+      "median_latest_year": 2024,
+      "share_with_interval": 0.0,
+      "observations": 7343
+    }
+  ]
+}
