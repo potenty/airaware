@@ -19,6 +19,7 @@ import VintageNote from "./Vintage";
  */
 export default function EveryDot({ year, vintage }: { year: number; vintage?: Vintage }) {
   const el = useRef<HTMLDivElement>(null);
+  const pickRef = useRef<(iso3: string, name: string) => void>(() => {});
   const mapRef = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -67,9 +68,9 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           canvasContextAttributes: { antialias: true },
         });
         mapRef.current = map;
-        // keep the globe and any flown-to country clear of the headline (top) and legend (bottom)
-        // frame the inhabited band where the dots are (no Antarctica, little Arctic)
-        map.fitBounds([[-118, -38], [150, 56]], { padding: small ? 8 : { top: 70, bottom: 30, left: 20, right: 20 }, animate: false });
+        // open close in on the band from West Africa to South-East Asia, where most dots are; the rest of
+        // the world is a drag or zoom away. The headline sits over the Atlantic and Sahara (few dots).
+        map.fitBounds(small ? [[-18, -34], [122, 38]] : [[-66, -34], [126, 40]], { padding: small ? 8 : { top: 40, bottom: 30, left: 0, right: 20 }, animate: false });
         map.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
         map.on("load", () => {
           if (!map) return;
@@ -77,6 +78,13 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           map.addLayer({ id: "land", type: "fill", source: "land", paint: { "fill-color": "#17110e", "fill-opacity": 0.92 } });
           map.addLayer({ id: "border", type: "line", source: "land", paint: { "line-color": "#2e2520", "line-width": 0.5 } });
           map.addLayer({ id: "selb", type: "line", source: "land", filter: ["==", ["get", "iso3"], ""], paint: { "line-color": "#f0e8de", "line-width": 1.4 } });
+          map.on("click", "land", (e) => {
+            const f = e.features?.[0];
+            const iso = f?.properties?.iso3 as string | undefined;
+            if (iso) pickRef.current(iso, (f?.properties?.name as string) ?? iso);
+          });
+          map.on("mouseenter", "land", () => { map!.getCanvas().style.cursor = "pointer"; });
+          map.on("mouseleave", "land", () => { map!.getCanvas().style.cursor = ""; });
           map.addSource("dots", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
           map.addLayer({
             id: "dots", type: "circle", source: "dots",
@@ -134,6 +142,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
     setSel(c);
     setMissing(c ? null : name);
   };
+  useEffect(() => { pickRef.current = pick; });
 
   const fuelTotals = useMemo(() => {
     if (!data) return [];
@@ -149,14 +158,19 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
       <div className="relative md:h-[100svh] md:min-h-[560px]">
         {/* headline + search */}
         <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:left-0 md:top-0 md:w-[min(46rem,60%)] md:pt-20">
-          <div className="halo pointer-events-auto">
+          {/* text lets clicks through to the map; only the search takes them */}
+          <div className="halo">
             <p className="kicker">Every dot is real · {year}</p>
             <h2 id="dots-h" className="font-display mt-3 max-w-4xl text-[clamp(1.7rem,3.6vw,3.3rem)] font-extralight lowercase leading-[0.98]">
               {bn ? <>{bn} billion people cook without clean fuel. <span className="text-ink-2">each dot is 100,000 of them.</span></> : "each dot is 100,000 people"}
             </h2>
             {data && <p className="mt-3 text-[13px] text-ink-2"><span className="tnum text-ink">{data.dots_total.toLocaleString("en")}</span> dots across <span className="tnum text-ink">{data.countries.filter((c) => c.dots > 0).length}</span> countries · <EvidenceTag e="derived" /></p>}
-            <VintageNote v={vintage} short className="mt-1" />
-            <div className="mt-5 max-w-sm"><CountrySearch size="sm" label="Find a country on the dot map" placeholder="Find a country" onPick={(c) => pick(c.iso3, c.name)} /></div>
+            <VintageNote v={vintage} short className="mt-1 max-w-[22rem]" />
+            <div className="pointer-events-auto mt-5 max-w-sm"><CountrySearch size="sm" label="Find a country on the dot map" placeholder="Find a country" onPick={(c) => pick(c.iso3, c.name)} /></div>
+            <p className="mt-2 flex items-center gap-2 text-[12px] text-ink-3">
+              <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full rounded-full bg-ember opacity-60 motion-safe:animate-ping" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ember" /></span>
+              Drag to explore, use + / − to zoom, or click any country
+            </p>
           </div>
         </div>
 
@@ -203,14 +217,14 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
         </div>
         {/* legend + derivation */}
         <div className="pointer-events-none relative z-10 px-5 pt-4 pb-10 sm:px-10 md:absolute md:inset-x-0 md:bottom-0 md:bg-gradient-to-t md:from-[var(--bg)] md:via-[rgba(14,10,8,0.75)] md:to-transparent md:pt-20 md:pb-6">
-          <div className="halo pointer-events-auto mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-5">
+          <div className="halo mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-5">
             <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-ink-2" aria-label="Dot colours: primary polluting cooking fuel">
               {fuelTotals.map((f) => (
                 <li key={f.code} className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: FUEL_COLOR[f.code] }} />{FUEL_SHORT[f.code]} <span className="tnum text-ink-3">{f.n.toLocaleString("en")}</span></li>
               ))}
             </ul>
             <Caveat className="max-w-xl text-[12px]">
-              One dot = 100,000 people without clean cooking (WHO clean-fuel share × UN population). Dots are placed at random inside national borders — a visual unit, <strong className="font-medium text-ink">not where households are</strong>. Colour comes from WHO&rsquo;s older fuel-type series: descriptive, never scored. <Link href="/evidence#dots" className="underline underline-offset-2">How it is made</Link>
+              One dot = 100,000 people without clean cooking (WHO clean-fuel share × UN population). Dots are placed at random inside national borders — a visual unit, <strong className="font-medium text-ink">not where households are</strong>. Colour comes from WHO&rsquo;s older fuel-type series: descriptive, never scored. <Link href="/evidence#dots" className="pointer-events-auto underline underline-offset-2">How it is made</Link>
             </Caveat>
           </div>
         </div>

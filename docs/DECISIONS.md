@@ -54,6 +54,12 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - search flies to the country using `cameraForBounds` with a fallback, because `fitBounds` throws on a globe when the padding is tight. Measured: Indonesia fly-to 60 fps, slowest frame 17 ms.
 35. **Home "1,000 dots" redrawn on canvas.** The 1,000 SVG circles with per-circle colour transitions dropped to 46–50 fps, with 11–12 frames over 33 ms, when the dots lit; hiding the WebGL smoke made no difference. The same visual is now drawn on a single canvas, tweened in JavaScript, and the loop runs only while a transition is in progress. The colour now spreads outward from the centre. Measured: every transition 60 fps, slowest frame 18 ms, none over 33 ms.
 
+36. **Dot map opens closer in and invites interaction.**
+    - The home dot map now opens framed on West Africa to South-East Asia, where most dots are, with the headline over the near-empty Atlantic.
+    - A pulsing hint reads "Drag to explore, use + / − to zoom, or click any country".
+    - Clicking a country now selects it, as search does. Measured: Nigeria fly-to 60 fps, slowest frame 18 ms.
+    - The headline and legend overlays let clicks through to the map, except on the search box and the "How it is made" link.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.
