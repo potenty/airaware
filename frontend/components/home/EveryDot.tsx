@@ -86,6 +86,16 @@ export default function EveryDot({ year }: { year: number }) {
               "circle-stroke-width": 0,
             },
           });
+          // selected country drawn by a second, filtered layer: dimming the base layer is then a
+          // constant paint change, not a per-dot expression re-evaluated over ~20k features
+          map.addLayer({
+            id: "dots-sel", type: "circle", source: "dots", filter: ["==", ["get", "k"], -1],
+            paint: {
+              "circle-radius": ["interpolate", ["exponential", 1.6], ["zoom"], 0.5, 0.7, 2, 1.25, 4, 2.6, 7, 4.5],
+              "circle-color": ["match", ["get", "f"], ...Object.entries(FUEL_COLOR).flat(), "#6e5f54"] as never,
+              "circle-opacity": 1,
+            },
+          });
           setReady(true);
         });
       } catch (e) { setErr((e as Error).message); }
@@ -104,7 +114,8 @@ export default function EveryDot({ year }: { year: number }) {
     const map = mapRef.current;
     if (!ready || !map || !data) return;
     const k = sel ? data.countries.findIndex((c) => c.iso3 === sel.iso3) : -1;
-    map.setPaintProperty("dots", "circle-opacity", k < 0 ? 0.9 : ["case", ["==", ["get", "k"], k], 1, 0.16]);
+    map.setPaintProperty("dots", "circle-opacity", k < 0 ? 0.9 : 0.16);
+    map.setFilter("dots-sel", ["==", ["get", "k"], k]);
     map.setFilter("selb", ["==", ["get", "iso3"], sel?.iso3 ?? ""]);
     if (sel?.lon != null && sel.lat != null && sel.bbox) {
       const [x0, y0, x1, y1] = sel.bbox;
@@ -113,7 +124,7 @@ export default function EveryDot({ year }: { year: number }) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const small = window.innerWidth < 768;
       map.flyTo({ center: [sel.lon, sel.lat], zoom, duration: 1800, animate: !reduced,
-        padding: small ? { top: 0, bottom: 280, left: 0, right: 0 } : { top: 300, bottom: 140, left: 0, right: 420 } });
+        padding: small ? { top: 0, bottom: 280, left: 0, right: 0 } : { top: 110, bottom: 150, left: Math.min(560, window.innerWidth * 0.38), right: 420 } });
     }
   }, [sel, ready, data]);
 
