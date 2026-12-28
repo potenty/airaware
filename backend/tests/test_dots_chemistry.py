@@ -90,3 +90,13 @@ def test_vintage_from_raw_data():
     assert v["who_published"] and v["lag_years"] >= 0
     r = client.get("/api/overview", params={"year": 2024}).json()
     assert r["vintage"]["latest_year"] == v["latest_year"]
+
+
+def test_zero_dot_countries_keep_their_interval():
+    from airaware.analytics.dots import dots
+    d = dots(2024)
+    cs = {c["iso3"]: c for c in d["countries"]}
+    usa = cs["USA"]  # WHO central estimate 100% clean, interval reaches below it
+    assert usa["dots"] == 0 and usa["people_without"] == 0
+    assert usa["people_without_high"] and usa["people_without_high"] > 0
+    assert sum(c["dots"] for c in d["countries"]) == d["dots_total"]  # zero-dot rows add nothing

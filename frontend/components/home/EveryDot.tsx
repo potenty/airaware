@@ -17,6 +17,8 @@ import VintageNote from "./Vintage";
  * placed inside national borders (a visual unit, not household locations).
  * All dots are one GeoJSON source drawn by MapLibre's GPU circle layer — no DOM nodes.
  */
+const PER_DOT_HALF = 50_000; // a country rounds to its first dot at 50,000 people
+
 export default function EveryDot({ year, vintage }: { year: number; vintage?: Vintage }) {
   const el = useRef<HTMLDivElement>(null);
   const pickRef = useRef<(iso3: string, name: string) => void>(() => {});
@@ -64,7 +66,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           },
           center: [40, 12], zoom: small ? 0.4 : 1.3, minZoom: 0.3, maxZoom: 7,
           attributionControl: { compact: true, customAttribution: "Boundaries: Natural Earth · Data: WHO, UN" },
-          renderWorldCopies: false, scrollZoom: false, cooperativeGestures: small, dragRotate: false, pitchWithRotate: false,
+          renderWorldCopies: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
           canvasContextAttributes: { antialias: true },
         });
         mapRef.current = map;
@@ -152,6 +154,9 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
   }, [data]);
 
   const bn = data ? (data.people_without / 1e9).toFixed(2) : null;
+  const [mac, setMac] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- platform read after mount (no SSR mismatch)
+  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
 
   return (
     <section aria-labelledby="dots-h" className="rule relative">
@@ -161,7 +166,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           {/* text lets clicks through to the map; only the search takes them */}
           <div className="halo">
             <p className="kicker">Every dot is real · {year}</p>
-            <h2 id="dots-h" className="font-display mt-3 max-w-4xl text-[clamp(1.7rem,3.6vw,3.3rem)] font-extralight lowercase leading-[0.98]">
+            <h2 id="dots-h" className={`font-display mt-3 max-w-4xl text-[clamp(1.7rem,3.6vw,3.3rem)] font-extralight lowercase leading-[0.98] transition-opacity duration-700 ${sel || missing ? "md:opacity-25" : ""}`}>
               {bn ? <>{bn} billion people cook without clean fuel. <span className="text-ink-2">each dot is 100,000 of them.</span></> : "each dot is 100,000 people"}
             </h2>
             {data && <p className="mt-3 text-[13px] text-ink-2"><span className="tnum text-ink">{data.dots_total.toLocaleString("en")}</span> dots across <span className="tnum text-ink">{data.countries.filter((c) => c.dots > 0).length}</span> countries · <EvidenceTag e="derived" /></p>}
@@ -169,7 +174,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
             <div className="pointer-events-auto mt-5 max-w-sm"><CountrySearch size="sm" label="Find a country on the dot map" placeholder="Find a country" onPick={(c) => pick(c.iso3, c.name)} /></div>
             <p className="mt-2 flex items-center gap-2 text-[12px] text-ink-3">
               <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full rounded-full bg-ember opacity-60 motion-safe:animate-ping" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ember" /></span>
-              Drag to explore, use + / − to zoom, or click any country
+              Drag to explore, zoom with {mac ? "⌘" : "Ctrl"} + scroll or + / −, or click any country
             </p>
           </div>
         </div>
@@ -207,10 +212,22 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
                       ))}
                     </ul>
                   </div>
-                ) : <p className="mt-4 text-[13px] text-ink-2">Fewer than 50,000 people without clean cooking: below one dot, so none is drawn.</p>}
+                ) : (
+                  <div className="mt-4 space-y-2 text-[13px] leading-relaxed text-ink-2">
+                    {sel.people_without === 0
+                      ? <p>WHO&rsquo;s central estimate is that everyone here cooks mainly with clean fuels, so no dots are drawn.</p>
+                      : <p>Fewer than 50,000 people without clean cooking: below one dot, so none is drawn.</p>}
+                    {sel.people_without_high != null && sel.people_without_high >= PER_DOT_HALF && (
+                      <p className="text-ink-3">
+                        WHO&rsquo;s uncertainty interval runs up to <span className="tnum text-ink-2">{pct(sel.high)}</span> of the population, about{" "}
+                        <span className="tnum text-ink-2">{people(sel.people_without_high, { short: true })}</span> people. Dots use the central estimate only. <EvidenceTag e="derived" />
+                      </p>
+                    )}
+                  </div>
+                )}
                 <Link href={`/country/${sel.iso3}`} className="mt-4 inline-block text-[13px] text-ink underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember">Full profile →</Link>
               </>
-            ) : <p className="mt-3 text-[13px] text-ink-2">No WHO estimate or no one counted without clean cooking for {year}, so no dots — not zero by assumption.</p>}
+            ) : <p className="mt-3 text-[13px] text-ink-2">WHO publishes no clean-cooking estimate for {missing} in {year}, so there are no dots. This is missing data, not zero.</p>}
           </div>
         )}
 

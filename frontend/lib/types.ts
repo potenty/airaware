@@ -156,7 +156,7 @@ export interface ScenarioPair {
 export interface ScenarioComparison { scenarios: ScenarioResult[]; pairs: ScenarioPair[] }
 
 export interface DotCountry {
-  iso3: string; name: string; people_without: number; deficit: N; low: N; high: N; population: N; dots: number;
+  iso3: string; name: string; people_without: number; deficit: N; low: N; high: N; population: N; dots: number; people_without_low: N; people_without_high: N;
   mix: Record<string, number> | null; fuel_dots: Record<string, number>; drawn: boolean; lon?: number; lat?: number; bbox?: [number, number, number, number];
 }
 export interface Dots {

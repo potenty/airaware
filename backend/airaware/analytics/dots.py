@@ -40,6 +40,12 @@ def _geoms() -> dict:
     return out
 
 
+def _people_at(deficit_pct, population):
+    if deficit_pct is None or population is None or not (np.isfinite(deficit_pct) and np.isfinite(population)):
+        return None
+    return float(deficit_pct) / 100.0 * float(population)
+
+
 def apportion(n: int, shares: dict[str, float]) -> dict[str, int]:
     """Largest-remainder split of n whole dots; always sums to n."""
     if n <= 0 or not shares:
@@ -53,8 +59,8 @@ def apportion(n: int, shares: dict[str, float]) -> dict[str, int]:
     return base
 
 
-def sample_in(geom, n: int, rng: np.random.Generator) -> np.ndarray:
-    """n points uniform by area (cos-latitude weighting) inside geom, by rejection."""
+def _sample_part(geom, n: int, rng: np.random.Generator) -> np.ndarray:
+    """n points uniform by area (cos-latitude weighting) inside one polygon, by rejection."""
     minx, miny, maxx, maxy = geom.bounds
     pts = np.empty((0, 2))
     tries = 0
@@ -67,7 +73,25 @@ def sample_in(geom, n: int, rng: np.random.Generator) -> np.ndarray:
         x, y = x[keep], y[keep]
         inside = contains_xy(geom, x, y)
         pts = np.vstack([pts, np.column_stack([x[inside], y[inside]])])
+    if len(pts) < n:  # a sliver rejection cannot hit: fall back to a point guaranteed inside
+        rp = geom.representative_point()
+        pts = np.vstack([pts, np.tile([rp.x, rp.y], (n - len(pts), 1))])
     return pts[:n]
+
+
+def sample_in(geom, n: int, rng: np.random.Generator) -> np.ndarray:
+    """n points uniform by area inside geom. Multi-part countries are sampled part by part (parts
+    chosen in proportion to area), so island states spread over the antimeridian, whose overall
+    bounding box is almost all ocean, still get every dot."""
+    parts = list(getattr(geom, "geoms", [geom]))
+    if len(parts) == 1 or n == 0:
+        return _sample_part(parts[0], n, rng)
+    w = np.array([p.area * np.cos(np.radians(p.centroid.y)) for p in parts])
+    counts = np.bincount(rng.choice(len(parts), size=n, p=w / w.sum()), minlength=len(parts))
+    out = [_sample_part(p, int(k), rng) for p, k in zip(parts, counts) if k > 0]
+    pts = np.vstack(out)
+    rng.shuffle(pts)
+    return pts
 
 
 @lru_cache(maxsize=4)
@@ -81,8 +105,8 @@ def dots(year: int) -> dict:
     for iso in sorted(p.index):
         r = p.loc[iso]
         pw = r.get("people_without")
-        if pw is None or not np.isfinite(pw) or pw <= 0:
-            continue
+        if pw is None or not np.isfinite(pw) or pw < 0:
+            continue  # no WHO estimate: absent here, shown as "no estimate", never as zero
         total_people += float(pw)
         n = int(round(pw / PER_DOT))
         cols = {f: r.get(f"fuel_{f}_total") for f in POLLUTING}
@@ -94,6 +118,9 @@ def dots(year: int) -> dict:
         rec = {"iso3": iso, "name": r.get("name") or iso, "people_without": float(pw),
                "deficit": r.get("deficit_total"), "low": r.get("deficit_total__low"), "high": r.get("deficit_total__high"),
                "population": r.get("population"), "dots": n, "mix": mix,
+               # people implied by the ends of WHO's interval (derived; dots use the central estimate only)
+               "people_without_low": _people_at(r.get("deficit_total__low"), r.get("population")),
+               "people_without_high": _people_at(r.get("deficit_total__high"), r.get("population")),
                "fuel_dots": {k: v for k, v in split.items() if v}, "drawn": bool(geom is not None and n > 0)}
         if geom is not None:
             c = geom.representative_point()
