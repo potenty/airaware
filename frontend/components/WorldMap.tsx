@@ -18,7 +18,7 @@ export interface MapValue {
  */
 export default function WorldMap({
   colors, selected, highlight, onSelect, onHover, projection = "globe", className = "", interactive = true,
-  initialView, ariaLabel, flyTo, unlistedColor, scrollZoom = false, fit, flyPadding,
+  initialView, ariaLabel, flyTo, unlistedColor, scrollZoom = false, fit, flyPadding, globeFit, ocean,
 }: {
   colors: Record<string, string | null>;
   selected?: string | null;
@@ -37,16 +37,39 @@ export default function WorldMap({
   flyTo?: { lon: number; lat: number; key: string; iso3?: string } | null;
   /** Frame these bounds on load (and on resize), leaving padding for overlaid panels. */
   fit?: { bounds: [[number, number], [number, number]]; padding: () => { top: number; bottom: number; left: number; right: number } };
+  /** Fill the ocean so a globe reads as a sphere rather than floating land. */
+  ocean?: string;
+  /** Globe only: size the globe to fill the space left by this padding, and keep it filled on resize. */
+  globeFit?: { padding: () => { top: number; bottom: number; left: number; right: number }; fill?: number };
   /** Padding applied when flying to a country, so it lands in clear space between panels. */
   flyPadding?: () => { top: number; bottom: number; left: number; right: number };
 }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const geoRef = useRef<GeoJSON.FeatureCollection | null>(null);
+  const homeZoom = useRef<number | null>(null);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const cb = useRef({ onSelect, onHover, fit, flyPadding });
-  useEffect(() => { cb.current = { onSelect, onHover, fit, flyPadding }; });
+  const cb = useRef({ onSelect, onHover, fit, flyPadding, globeFit });
+  useEffect(() => { cb.current = { onSelect, onHover, fit, flyPadding, globeFit }; });
+
+  /** Zoom the globe so its visible disc fills the free space. The disc is drawn in perspective, so its
+   *  on-screen radius is measured (limb point 90° from centre) and the zoom corrected, not assumed. */
+  const sizeGlobe = (map: MLMap) => {
+    const g = cb.current.globeFit;
+    if (!g) return;
+    const p = g.padding();
+    const c = map.getContainer();
+    const target = (Math.min(c.clientWidth - p.left - p.right, c.clientHeight - p.top - p.bottom) / 2) * (g.fill ?? 0.96);
+    map.setPadding(p);
+    for (let i = 0; i < 3; i++) {
+      const lng = map.getCenter().lng;
+      const r = map.project([lng + 89.99, 0]).x - map.project([lng, 0]).x;
+      if (!(r > 0)) break;
+      map.setZoom(map.getZoom() + Math.log2(target / r));
+    }
+    homeZoom.current = map.getZoom();
+  };
 
   useEffect(() => {
     let disposed = false;
@@ -63,7 +86,7 @@ export default function WorldMap({
           style: {
             version: 8,
             sources: {},
-            layers: [{ id: "bg", type: "background", paint: { "background-color": "rgba(0,0,0,0)" } }],
+            layers: [{ id: "bg", type: "background", paint: { "background-color": ocean ?? "rgba(0,0,0,0)" } }],
             projection: { type: projection },
             sky: { "sky-color": "#0e0a08", "horizon-color": "#1a120d", "fog-color": "#0e0a08", "atmosphere-blend": 0.25 },
           },
@@ -135,6 +158,8 @@ export default function WorldMap({
           });
           const f = cb.current.fit;
           if (f) map!.fitBounds(f.bounds, { padding: f.padding(), animate: false });
+          sizeGlobe(map!);
+          map!.on("resize", () => sizeGlobe(map!));
           setReady(true);
         });
       } catch (e) {
@@ -178,12 +203,16 @@ export default function WorldMap({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const padding = cb.current.flyPadding?.();
     const bb = flyTo.iso3 ? bboxOf(geoRef.current, flyTo.iso3) : null;
+    // fitBounds can fail outright on a globe when the padding leaves too little room, so ask for the
+    // camera first and fall back to flying to the centre at a moderate zoom
+    let cam: { center?: unknown; zoom?: number } | undefined;
     if (bb) {
-      const [w, so, e, n] = bb;
-      map.fitBounds([[w, so], [e, n]], { padding: padding ?? 40, maxZoom: 3.4, animate: !reduced, duration: 1600 });
-    } else {
-      map.flyTo({ center: [flyTo.lon, flyTo.lat], zoom: Math.max(map.getZoom(), 2.6), padding, animate: !reduced, duration: 1600 });
+      try { cam = map.cameraForBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: padding ?? 40, maxZoom: 3.4 }); } catch { cam = undefined; }
     }
+    const floor = homeZoom.current ?? 1.5; // never pull back past the framed whole-globe view
+    const zoom = cam?.zoom != null && isFinite(cam.zoom) ? Math.max(cam.zoom, floor) : Math.max(map.getZoom(), 2.6);
+    const center: [number, number] = bb ? [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2] : [flyTo.lon, flyTo.lat];
+    map.flyTo({ center, zoom: Math.min(zoom, 3.4), padding, animate: !reduced, duration: 1600 });
   }, [flyTo, ready]);
 
   useEffect(() => {

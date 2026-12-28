@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { FUEL_COLOR, FUEL_SHORT } from "@/lib/palette";
 import { people, pct } from "@/lib/format";
 import type { Overview } from "@/lib/types";
@@ -58,34 +58,115 @@ function layout(alloc: ReturnType<typeof allocateDots>): { dots: Dot[]; starts: 
   return { dots, starts, counts };
 }
 
+const H_DOTS = ROWS * GAP;
+const UNLIT = "#5d534b", RING = "#8f857b";
+const hexRgb = (h: string): [number, number, number] => {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+interface DotState { x: number; y: number; r: number; a: number; c: [number, number, number] }
+
+/**
+ * One canvas instead of 1,000 SVG circles: per-circle colour transitions forced a repaint of every
+ * node each frame (~46 fps, 12 frames over 33 ms when the dots lit). Here each frame is one batched
+ * draw, and the loop runs only while something is changing.
+ */
 function Grid({ dots, stage, label, starts, counts }: { dots: Dot[]; stage: number; label: string; starts: number[]; counts: number[] }) {
   const names = ["clean fuels", "polluting fuels", "no estimate"];
+  const wrap = useRef<HTMLDivElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null);
+  const cur = useRef<DotState[] | null>(null);
+  const size = useRef({ w: 0, dpr: 1 });
+
+  const target = useCallback((d: Dot, st: number): DotState => {
+    const lit = st >= 1;
+    const [x, y] = st >= 2 ? d.s : d.g;
+    return { x, y, r: lit ? 5.6 : 4.4, a: lit ? (st >= 2 && d.clean ? 0.6 : 0.95) : 0.55, c: hexRgb(lit ? FUEL_COLOR[d.fuel] : UNLIT) };
+  }, []);
+
+  const draw = useCallback((st: DotState[]) => {
+    const c = cv.current; if (!c) return;
+    const g = c.getContext("2d"); if (!g) return;
+    const k = (size.current.w / VBW) * size.current.dpr;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.setTransform(k, 0, 0, k, 0, 0);
+    for (let i = 0; i < st.length; i++) {
+      const d = st[i];
+      g.globalAlpha = d.a;
+      g.fillStyle = `rgb(${d.c[0] | 0},${d.c[1] | 0},${d.c[2] | 0})`;
+      g.beginPath(); g.arc(d.x, d.y, d.r, 0, 6.2832); g.fill();
+      if (stage >= 1 && dots[i].fuel === "no_estimate") { g.strokeStyle = RING; g.lineWidth = 1; g.stroke(); }
+    }
+    g.globalAlpha = 1;
+  }, [dots, stage]);
+
+  // size to container (canvas pixels = CSS px × DPR, capped at 2)
+  useEffect(() => {
+    const el = wrap.current, c = cv.current; if (!el || !c) return;
+    const fit = () => {
+      const w = el.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      size.current = { w, dpr };
+      c.width = Math.round(w * dpr); c.height = Math.round(w * (H_DOTS / VBW) * dpr);
+      c.style.height = `${w * (H_DOTS / VBW)}px`;
+      if (cur.current) draw(cur.current);
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, [draw]);
+
+  // tween from the current state to this stage's targets
+  useEffect(() => {
+    const to = dots.map((d) => target(d, stage));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!cur.current || reduced) { cur.current = to; draw(to); return; }
+    const from = cur.current.map((d) => ({ ...d, c: [...d.c] as [number, number, number] }));
+    // colour spreads outward from the centre; movement staggers by column
+    const cx = VBW / 2, cy = H_DOTS / 2;
+    const delay = dots.map((d, i) => (stage >= 2 ? (i % 40) * 9 : Math.hypot(from[i].x - cx, from[i].y - cy) * 1.1));
+    const dur = stage >= 2 ? 1100 : 650;
+    const end = Math.max(...delay) + dur;
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const t = now - t0;
+      const st = cur.current!;
+      for (let i = 0; i < st.length; i++) {
+        const p = ease(Math.min(1, Math.max(0, (t - delay[i]) / dur)));
+        const f = from[i], g = to[i], o = st[i];
+        o.x = f.x + (g.x - f.x) * p; o.y = f.y + (g.y - f.y) * p; o.r = f.r + (g.r - f.r) * p; o.a = f.a + (g.a - f.a) * p;
+        o.c[0] = f.c[0] + (g.c[0] - f.c[0]) * p; o.c[1] = f.c[1] + (g.c[1] - f.c[1]) * p; o.c[2] = f.c[2] + (g.c[2] - f.c[2]) * p;
+      }
+      draw(st);
+      if (t < end) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [stage, dots, target, draw]);
+
   return (
     <>
-    <svg viewBox={`0 0 ${VBW} ${ROWS * GAP + 30}`} className="block h-auto w-full" role="img" aria-label={label}>
-      {stage >= 2 && counts.map((c, i) => {
-        if (c <= 0) return null;
-        const last = i === counts.length - 1 || counts.slice(i + 1).every((x) => x <= 0);
-        // the last group can be a single column: anchor its label to the right edge so it stays inside
-        return <text key={i} className="hidden md:block" x={last ? VBW - 4 : starts[i] + 4} textAnchor={last ? "end" : "start"} y={ROWS * GAP + 22} fontSize="13" fill="var(--ink-2)">{names[i]} · {c}</text>;
-      })}
-      {dots.map((d, i) => {
-        const [x, y] = stage >= 2 ? d.s : d.g;
-        const lit = stage >= 1;
-        return (
-          <circle key={i} r={lit ? 5.6 : 4.4} cx={0} cy={0}
-            fill={lit ? FUEL_COLOR[d.fuel] : "#5d534b"}
-            stroke={lit && d.fuel === "no_estimate" ? "#8f857b" : "none"}
-            opacity={lit ? (stage >= 2 && d.clean ? 0.6 : 0.95) : 0.55}
-            style={{ transform: `translate(${x}px, ${y}px)`, transition: `transform 1100ms cubic-bezier(.3,.7,.2,1) ${(i % 40) * 9}ms, fill 600ms ${(i % 37) * 6}ms, opacity 600ms` }} />
-        );
-      })}
-    </svg>
-    {stage >= 2 && (
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-2 md:hidden" aria-hidden="true">
-        {counts.map((c, i) => c > 0 && <li key={i}>{names[i]} · <span className="tnum text-ink">{c}</span></li>)}
-      </ul>
-    )}
+      <div ref={wrap} className="relative w-full">
+        <canvas ref={cv} role="img" aria-label={label} className="block w-full" />
+        {stage >= 2 && (
+          <div className="relative hidden h-7 md:block" aria-hidden="true">
+            {counts.map((c, i) => {
+              if (c <= 0) return null;
+              const last = i === counts.length - 1 || counts.slice(i + 1).every((x) => x <= 0);
+              const style = last ? { right: "0.25%" } : { left: `${((starts[i] + 4) / VBW) * 100}%` };
+              return <span key={i} className="absolute top-1.5 whitespace-nowrap text-[13px] text-ink-2" style={style}>{names[i]} · <span className="tnum">{c}</span></span>;
+            })}
+          </div>
+        )}
+      </div>
+      {stage >= 2 && (
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-2 md:hidden" aria-hidden="true">
+          {counts.map((c, i) => c > 0 && <li key={i}>{names[i]} · <span className="tnum text-ink">{c}</span></li>)}
+        </ul>
+      )}
     </>
   );
 }

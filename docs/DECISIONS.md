@@ -47,6 +47,13 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - the layer description folds under "About this layer", while coverage, source and caveats stay visible;
     - a shorter map box on phones.
 
+34. **Atlas back on a globe, framed properly.** At the owner's request the atlas is a globe again, built differently from the first version:
+    - it is sized to fill the free space between the panels, measuring MapLibre's on-screen radius (drawn in perspective, about 18% smaller than the textbook formula) instead of assuming it;
+    - a faint ocean makes it read as a sphere;
+    - on wide screens the legend sits in a right-hand column under the selection panel;
+    - search flies to the country using `cameraForBounds` with a fallback, because `fitBounds` throws on a globe when the padding is tight. Measured: Indonesia fly-to 60 fps, slowest frame 17 ms.
+35. **Home "1,000 dots" redrawn on canvas.** The 1,000 SVG circles with per-circle colour transitions dropped to 46–50 fps, with 11–12 frames over 33 ms, when the dots lit; hiding the WebGL smoke made no difference. The same visual is now drawn on a single canvas, tweened in JavaScript, and the loop runs only while a transition is in progress. The colour now spreads outward from the centre. Measured: every transition 60 fps, slowest frame 18 ms, none over 33 ms.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

@@ -20,7 +20,8 @@ type ScaleMode = "fixed" | "quantile";
 
 const wide = () => typeof window !== "undefined" && window.innerWidth >= 1024;
 /** Map padding that keeps countries clear of the controls (left), title (top) and legend (bottom). */
-const framePad = () => (wide() ? { top: 90, bottom: 190, left: 372, right: 24 } : { top: 12, bottom: 12, left: 12, right: 12 });
+const framePad = () => (!wide() ? { top: 12, bottom: 12, left: 12, right: 12 }
+  : { top: 104, bottom: 16, left: 372, right: window.innerWidth >= 1280 ? 366 : 24 }); // xl: right column holds panel + legend
 
 export default function AtlasView() {
   const sp = useSearchParams();
@@ -80,9 +81,9 @@ export default function AtlasView() {
 
   return (
     <div className="relative pt-14 lg:h-screen lg:overflow-hidden">
-      <div className="relative h-[min(52svh,80vw)] lg:absolute lg:inset-0 lg:top-14 lg:h-auto">
-        <WorldMap className="absolute inset-0" scrollZoom projection="mercator" colors={colors} selected={selected} flyTo={fly} onSelect={select} onHover={setHover}
-          fit={{ bounds: [[-125, -44], [152, 64]], padding: framePad }} flyPadding={() => ({ ...framePad(), right: wide() ? 360 : 16 })}
+      <div className="atlas-map relative h-[min(52svh,80vw)] lg:absolute lg:inset-0 lg:top-14 lg:h-auto">
+        <WorldMap className="absolute inset-0" scrollZoom projection="globe" ocean="#1a130f" initialView={{ center: [38, 12], zoom: 1.5 }} colors={colors} selected={selected} flyTo={fly} onSelect={select} onHover={setHover}
+          globeFit={{ padding: framePad }} flyPadding={() => ({ ...framePad(), right: wide() ? 360 : 16 })}
           ariaLabel={`Atlas map: ${layer.data?.meta.label ?? layerId}, ${year}. Use the search or the table view to select a country by keyboard.`} />
         {hover && (
           <div className="pointer-events-none absolute z-10 bg-raise/95 px-3 py-2 text-[12px]" style={{ left: hover.x + 14, top: hover.y + 14, boxShadow: "0 0 0 1px var(--hair)" }}>
@@ -147,7 +148,7 @@ export default function AtlasView() {
 
       {/* legend + layer description */}
       {legend && layer.data && (
-        <div className="relative z-10 bg-bg/88 px-5 py-4 backdrop-blur-md lg:absolute lg:bottom-4 lg:left-[372px] lg:max-w-[520px]" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
+        <div className="relative z-10 bg-bg/88 px-5 py-4 backdrop-blur-md lg:absolute lg:bottom-4 lg:left-[372px] lg:max-w-[520px] xl:left-auto xl:right-4 xl:w-[330px]" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
           <Legend breaks={breaks} ramp={ramp} format={fmtBreak} title={layer.data.meta.label} unit={unit} evidence={<EvidenceTag e={layer.data.meta.evidence} />} />
           <p className="mt-2 text-[12px] text-ink-3">
             {layer.data.available} of {layer.data.total} geographies have a value for {year}. Source: {layer.data.meta.source}.
@@ -164,7 +165,7 @@ export default function AtlasView() {
 
       {/* selection panel */}
       {selected && panelOpen && (
-        <aside aria-label="Selected country" className="relative z-10 bg-bg/90 px-5 py-6 backdrop-blur-md lg:absolute lg:right-4 lg:top-[4.5rem] lg:w-[330px]" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
+        <aside aria-label="Selected country" className="relative z-10 bg-bg/90 px-5 py-6 backdrop-blur-md lg:absolute lg:right-4 lg:top-[4.5rem] lg:w-[330px] xl:max-h-[calc(100vh-20rem)] xl:overflow-y-auto scrollbar-thin" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="kicker">selected</p>

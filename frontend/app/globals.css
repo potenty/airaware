@@ -168,3 +168,8 @@ html.gl-ok {
 .aa-flicker { transform-origin: 50% 70%; transform-box: fill-box; animation: aa-flicker 2.6s ease-in-out infinite; }
 .aa-wisp { animation: aa-wisp 3.2s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .aa-flicker, .aa-wisp { animation: none; } }
+
+/* atlas: the right-hand column (selection panel + legend) sits over the map's bottom-right corner */
+@media (min-width: 1280px) {
+  .atlas-map .maplibregl-ctrl-bottom-right { right: 350px; }
+}
