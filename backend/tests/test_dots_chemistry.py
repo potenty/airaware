@@ -1,0 +1,78 @@
+import numpy as np
+from fastapi.testclient import TestClient
+
+from airaware import chemistry
+from airaware.analytics import dots
+from airaware.api.app import app
+
+client = TestClient(app)
+
+
+def test_apportion_sums_exactly():
+    for n in (0, 1, 7, 2757):
+        out = dots.apportion(n, {"a": 0.98, "b": 0.004, "c": 0.009, "d": 0.007})
+        assert sum(out.values()) == n
+
+
+def test_dot_counts_match_people():
+    d = dots.dots(2024)
+    assert len(d["lon"]) == len(d["lat"]) == len(d["fuel"]) == len(d["country"]) == d["dots_drawn"]
+    for c in d["countries"]:
+        assert c["dots"] == round(c["people_without"] / dots.PER_DOT)
+        assert sum(c["fuel_dots"].values()) == c["dots"]
+    # total dots track the real total (rounding per country only)
+    assert abs(d["dots_total"] * dots.PER_DOT - d["people_without"]) / d["people_without"] < 0.01
+
+
+def test_dots_inside_their_country_and_deterministic():
+    from shapely import contains_xy
+    d = dots.dots(2024)
+    g = dots._geoms()
+    idx = np.array(d["country"])
+    for k, c in enumerate(d["countries"]):
+        sel = idx == k
+        if not sel.any():
+            continue
+        x, y = np.array(d["lon"])[sel], np.array(d["lat"])[sel]
+        # coordinates are rounded to 0.001°, so allow a hair of tolerance via a tiny buffer
+        assert contains_xy(g[c["iso3"]].buffer(0.01), x, y).all(), c["iso3"]
+    dots.dots.cache_clear()
+    assert dots.dots(2024)["lon"][:50] == d["lon"][:50]
+
+
+def test_missing_fuel_mix_is_unspecified_not_guessed():
+    d = dots.dots(2024)
+    for c in d["countries"]:
+        if c["mix"] is None and c["dots"]:
+            assert set(c["fuel_dots"]) == {"polluting_unspecified"}
+
+
+def test_every_chemistry_claim_has_a_known_source():
+    p = chemistry.payload()
+    def walk(o):
+        if isinstance(o, dict):
+            if "source" in o:
+                assert o["source"] in chemistry.SOURCES and o.get("where")
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(p)
+    for s in p["sources"].values():
+        assert s["url"].startswith("https://")
+    levels = {"specific", "general", "unverified"}
+    for f in p["fuels"] + [p["kerosene"]]:
+        assert set(f["matrix"]) == {s["id"] for s in p["species"]}
+        assert set(f["matrix"].values()) <= levels
+
+
+def test_chemistry_is_not_scored():
+    p = chemistry.payload()
+    assert "not" in p["not_scored"].lower() and "33" in p["not_scored"]
+
+
+def test_endpoints():
+    assert client.get("/api/chemistry").status_code == 200
+    r = client.get("/api/dots", params={"year": 2024})
+    assert r.status_code == 200 and r.json()["per_dot"] == 100_000

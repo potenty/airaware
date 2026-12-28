@@ -7,7 +7,7 @@ Three independent checks, all seeded and therefore reproducible:
    perturbations). For each country: 5th/50th/95th percentile rank and the
    probability of staying in the top K.
 2. Data uncertainty — the exposure deficit (and people without clean cooking)
-   are set to the lower and upper bounds of WHO's published 95% intervals, all
+   are set to the lower and upper bounds of WHO's published uncertainty intervals, all
    countries at once, and the ranking is recomputed. This shows whether the
    ranking is robust to WHO's own model uncertainty (it is not a full
    propagation: bounds are not jointly sampled).
@@ -94,7 +94,7 @@ def data_uncertainty(cfg: Config) -> dict:
                     "rank_at_high_deficit": None if hi is None or np.isnan(hi) else int(hi),
                     "best": int(min(vals)), "worst": int(max(vals))})
     out.sort(key=lambda x: x["rank"])
-    return {"method": "WHO 95% interval bounds applied to all countries simultaneously", "countries": out}
+    return {"method": "WHO uncertainty-interval bounds applied to all countries simultaneously", "countries": out}
 
 
 def one_at_a_time(cfg: Config, focus: list[str] | None = None, top_k: int = 15) -> dict:

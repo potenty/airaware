@@ -47,11 +47,11 @@ export function stageOf(progress: number, n: number) {
   return Math.min(n - 1, Math.floor(progress * n * 0.999 + 0.0001));
 }
 
-export function Pinned({ scrolly, children, label }: { scrolly: ReturnType<typeof useScrolly>; children: React.ReactNode; label: string }) {
+export function Pinned({ scrolly, children, label, length = 200 }: { scrolly: ReturnType<typeof useScrolly>; children: React.ReactNode; label: string; /** total section height in vh while pinned */ length?: number }) {
   const { attach, pinned } = scrolly;
   if (!pinned) return <section aria-label={label} ref={attach}>{children}</section>;
   return (
-    <section aria-label={label} ref={attach} style={{ height: "200vh" }} className="relative">
+    <section aria-label={label} ref={attach} style={{ height: `${length}vh` }} className="relative">
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">{children}</div>
     </section>
   );

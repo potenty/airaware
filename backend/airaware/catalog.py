@@ -54,7 +54,7 @@ SOURCES: dict[str, Source] = {
                 "WHO compiles nationally representative household surveys and censuses into the "
                 "Household Energy Database, then estimates annual fuel use with a Bayesian hierarchical "
                 "model, the Global Household Energy Model (Stoner et al., 2020). Values for years without a survey are model outputs, "
-                "not observations. WHO publishes 95% uncertainty intervals, which AirAware keeps."
+                "not observations. WHO publishes low/high uncertainty intervals (written as \"[UI 70-77]\" on its indicator page) without stating a confidence level; AirAware keeps them and labels them \"WHO uncertainty interval\"."
             ),
             limitations=[
                 "Model-based: values between and after surveys are interpolated or extrapolated.",

@@ -19,8 +19,9 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
-from airaware import catalog
+from airaware import catalog, chemistry
 from airaware.analytics import alerts as alerts_mod
+from airaware.analytics import dots as dots_mod
 from airaware.analytics import engine, overview, panel, profile, scenarios, sensitivity, vulnerability
 from airaware.analytics.allocation import RULES, AllocationParams
 from airaware.analytics.engine import Config, Scope
@@ -218,6 +219,18 @@ def _breaks(v: pd.Series, unit: str, kind: str) -> list[float]:
         return LAYER_PCT_BREAKS
     qs = np.unique(np.quantile(v, [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6]))
     return [float(f"{q:.2g}") for q in qs]
+
+
+@app.get("/api/dots")
+def get_dots(year: int = Query(panel.YEAR_MAX, ge=panel.YEAR_MIN, le=panel.YEAR_MAX)):
+    """One dot per 100,000 people without clean cooking, placed inside national borders (visual unit)."""
+    return ok(dots_mod.dots(year))
+
+
+@app.get("/api/chemistry")
+def get_chemistry():
+    """Sourced, descriptive emissions reference for polluting fuels. Not used in any score."""
+    return ok(chemistry.payload())
 
 
 @app.get("/api/layer")

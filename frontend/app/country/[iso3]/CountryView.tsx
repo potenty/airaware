@@ -61,7 +61,7 @@ function ProfileBody({ p, year, setYear }: { p: Profile; year: number; setYear: 
 
       <section aria-label="Headline indicators" className="rule grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <BigNumber value={pct(v.deficit_total.value)} label="without clean cooking" sub={interval(v.deficit_total.low, v.deficit_total.high) ? `95% interval ${interval(v.deficit_total.low, v.deficit_total.high)}` : "no interval published"} evidence="derived" />
+          <BigNumber value={pct(v.deficit_total.value)} label="without clean cooking" sub={interval(v.deficit_total.low, v.deficit_total.high) ? `WHO uncertainty interval ${interval(v.deficit_total.low, v.deficit_total.high)}` : "no interval published"} evidence="derived" />
           <div className="mt-4"><IntervalTrack value={v.deficit_total.value} low={v.deficit_total.low} high={v.deficit_total.high} label="Clean-cooking deficit" /></div>
         </div>
         <BigNumber value={pw} unit={pu} label="people without clean cooking" sub={isNum(v.people_without.low) ? `range ${people(v.people_without.low, { short: true })}–${people(v.people_without.high, { short: true })}` : undefined} evidence="derived" />
@@ -83,7 +83,7 @@ function ProfileBody({ p, year, setYear }: { p: Profile; year: number; setYear: 
                 { id: "t", label: "total", color: "#f0e8de", points: p.trends.clean_total },
                 { id: "r", label: "rural", color: "#d9722a", points: p.trends.clean_rural },
               ]} />
-            <Caveat className="mt-2">Shaded bands are WHO&rsquo;s published 95% uncertainty intervals. Annual values are model outputs; they interpolate between household surveys.</Caveat>
+            <Caveat className="mt-2">Shaded bands are WHO&rsquo;s published uncertainty intervals. Annual values are model outputs; they interpolate between household surveys.</Caveat>
           </div>
           <div>
             <p className="mb-3 text-sm text-ink-2">People without clean cooking</p>
@@ -99,6 +99,7 @@ function ProfileBody({ p, year, setYear }: { p: Profile; year: number; setYear: 
           <SegmentBar ariaLabel={`Primary cooking fuel mix in ${p.name}, ${fuelArea}`} parts={fuels.map((f) => ({ id: f.fuel, label: FUEL_SHORT[f.fuel] ?? f.label, value: f.value, color: FUEL_COLOR[f.fuel] }))} />
           <div className="mt-3 flex flex-wrap items-center gap-3"><EvidenceTag e="modeled" /><span className="text-[12px] text-ink-3">{fuelYear ? `WHO fuel-type estimates, ${fuelYear}.` : "No fuel-type breakdown published for this country."}</span></div>
           <Caveat className="mt-3">{p.fuel_note}</Caveat>
+          <p className="mt-4 text-[13px]"><Link href="/breathing" className="text-ink underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember">What these fuels emit, and what it does to the body →</Link> <span className="text-ink-3">(descriptive; not part of any score)</span></p>
         </div>
       </Section>
 
@@ -195,7 +196,7 @@ function ProfileBody({ p, year, setYear }: { p: Profile; year: number; setYear: 
       <Section id="peers" kicker="Geographic comparison" title={`against ${peerLabel}`}>
         <BarList ariaLabel={`Clean-cooking deficit of ${p.name} and its ${peerLabel}`}
           rows={peers.map((x) => ({ id: x.iso3, label: x.name, value: x.deficit_total, low: x.deficit_total__low, high: x.deficit_total__high, display: pct(x.deficit_total), sub: isNum(x.people_without) ? people(x.people_without, { short: true }) : undefined, href: x.iso3 === p.iso3 ? undefined : `/country/${x.iso3}`, highlight: x.iso3 === p.iso3, color: x.iso3 === p.iso3 ? "var(--ember-hi)" : "var(--ember-lo)" }))} max={100} />
-        <p className="mt-3 text-[12px] text-ink-3">Clean-cooking deficit, {year}, with 95% intervals. {p.identification.neighbors.length ? `Land neighbours from boundary geometry: ${p.identification.neighbors.map((n) => n.name).join(", ")}.` : "No land neighbours (island or enclave); WHO region peers shown."}</p>
+        <p className="mt-3 text-[12px] text-ink-3">Clean-cooking deficit, {year}, with WHO uncertainty intervals. {p.identification.neighbors.length ? `Land neighbours from boundary geometry: ${p.identification.neighbors.map((n) => n.name).join(", ")}.` : "No land neighbours (island or enclave); WHO region peers shown."}</p>
       </Section>
 
       <Section id="limitations" kicker="Data coverage & reliability" title="limitations">
@@ -210,7 +211,7 @@ function ProfileBody({ p, year, setYear }: { p: Profile; year: number; setYear: 
                     <td className={`py-2 ${q.available ? "text-ink-2" : "text-ink-3 line-through decoration-hair"}`}>{q.label}</td>
                     <td className="tnum py-2 text-ink">{q.available ? <>{q.year}{q.stale && <span className="text-ember"> ·  older</span>}</> : <span className="text-severe">missing</span>}</td>
                     <td className="py-2"><EvidenceTag e={q.evidence} /></td>
-                    <td className="py-2 text-ink-3">{q.interval ? "95% interval" : "none published"}</td>
+                    <td className="py-2 text-ink-3">{q.interval ? "WHO uncertainty interval" : "none published"}</td>
                     <td className="py-2 text-ink-3">{q.source}</td>
                   </tr>
                 ))}

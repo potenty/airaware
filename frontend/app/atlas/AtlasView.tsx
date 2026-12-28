@@ -156,7 +156,7 @@ export default function AtlasView() {
           </div>
           <p className="mt-4 text-[13px] text-ink-2">{layer.data?.meta.label}</p>
           <p className="font-display tnum mt-1 text-4xl font-light">{sel && isNum(sel.value) ? fmt(sel.value) : "—"}</p>
-          {sel && unit.startsWith("%") && interval(sel.low, sel.high) && <p className="text-[13px] text-ink-3">95% interval {interval(sel.low, sel.high)}</p>}
+          {sel && unit.startsWith("%") && interval(sel.low, sel.high) && <p className="text-[13px] text-ink-3">WHO uncertainty interval {interval(sel.low, sel.high)}</p>}
           {sel && isNum(sel.year) && <p className="text-[13px] text-ink-3">Observation year {sel.year}</p>}
           {sel && isNum(sel.rank) && <p className="text-[13px] text-ink-3">Rank {sel.rank} among eligible countries</p>}
           {sel && !isNum(sel.value) && <p className="mt-1 text-[13px] text-ink-3">No value for {year}. Missing data are never treated as zero.</p>}

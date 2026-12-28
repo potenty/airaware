@@ -153,3 +153,35 @@ export interface ScenarioPair {
   moves: { iso3: string; name: string; rank_a: N; rank_b: N; units_a: number; units_b: number }[]; sentences: string[]; text: string;
 }
 export interface ScenarioComparison { scenarios: ScenarioResult[]; pairs: ScenarioPair[] }
+
+export interface DotCountry {
+  iso3: string; name: string; people_without: number; deficit: N; low: N; high: N; population: N; dots: number;
+  mix: Record<string, number> | null; fuel_dots: Record<string, number>; drawn: boolean; lon?: number; lat?: number; bbox?: [number, number, number, number];
+}
+export interface Dots {
+  year: number; per_dot: number; seed: number; people_without: number; dots_total: number; dots_drawn: number;
+  not_drawn: { iso3: string; name: string; dots: number }[]; fuels: { code: string; label: string }[];
+  lon: number[]; lat: number[]; fuel: number[]; country: number[]; countries: DotCountry[]; evidence: Evidence; note: string;
+}
+
+export interface ChemRef { source: string; where: string }
+export interface ChemSource { short: string; citation: string; url: string; read_from: string }
+export interface ChemSpecies { id: string; name: string; formula: string; what: string; endpoint: string; guideline: string; claims: ChemRef[] }
+export type ChemLevel = "specific" | "general" | "unverified";
+export interface ChemStatement extends ChemRef { text: string; strength?: string }
+export interface ChemFuel {
+  id: string; name: string; group: string; who_code: string; summary: string; distinct: ChemStatement[];
+  recommendation?: ChemStatement; matrix: Record<string, ChemLevel>; claims: ChemRef[];
+}
+export interface Chemistry {
+  checked: string; sources: Record<string, ChemSource>; species: ChemSpecies[]; fuels: ChemFuel[];
+  kerosene: {
+    id: string; name: string; who_code: string; perception: ChemStatement; classification: ChemStatement; emits: ChemStatement;
+    recommendation: ChemStatement; why_conditional: ChemStatement; safety: ChemStatement[]; matrix: Record<string, ChemLevel>;
+  };
+  ert: {
+    recommendation: string; strength: string; remark: string; source: string; where: string;
+    rows: { pollutant: string; unit: string; venting: string; intermediate: number; final: number; final_meets: string; intermediate_meets: string }[];
+  };
+  general_basis: ChemRef; not_scored: string; evidence: Evidence; note: string;
+}

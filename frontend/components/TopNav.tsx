@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/", label: "Global" },
   { href: "/atlas", label: "Atlas" },
   { href: "/country", label: "Regions" },
+  { href: "/breathing", label: "Breathing" },
   { href: "/equity", label: "Equity" },
   { href: "/allocate", label: "Allocate" },
   { href: "/scenarios", label: "Scenarios" },

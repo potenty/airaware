@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import Hero from "@/components/home/Hero";
 import ExposureDots from "@/components/home/ExposureDots";
+import EveryDot from "@/components/home/EveryDot";
+import HowItWorks from "@/components/home/HowItWorks";
 import OverlookedSlope from "@/components/home/OverlookedSlope";
 import LineChart from "@/components/charts/LineChart";
 import { BarList, Dumbbell, IntervalTrack } from "@/components/charts/Bars";
@@ -49,6 +51,10 @@ export default function Home() {
 
       {ov23.data ? <ExposureDots ov={ov23.data} /> : <div className="h-[60vh]"><Loading /></div>}
 
+      <EveryDot year={year} />
+
+      <HowItWorks />
+
       <div className="mx-auto max-w-7xl px-5 sm:px-10">
         {ov.error && <ErrorState error={ov.error} />}
         {k && (
@@ -67,7 +73,7 @@ export default function Home() {
                 <div>
                   <div className="flex items-baseline justify-between"><span className="text-sm text-ink-2">Clean cooking access, world</span><span className="font-display tnum text-3xl font-light">{pct(k.global_clean_share.value)}</span></div>
                   <IntervalTrack value={k.global_clean_share.value} low={k.global_clean_share.low} high={k.global_clean_share.high} color="var(--cool)" label="Global clean cooking access" />
-                  <p className="mt-1 flex justify-between text-[12px] text-ink-3"><span>WHO published aggregate, 95% interval {interval(k.global_clean_share.low, k.global_clean_share.high)}</span><EvidenceTag e="modeled" /></p>
+                  <p className="mt-1 flex justify-between text-[12px] text-ink-3"><span>WHO published aggregate · WHO uncertainty interval {interval(k.global_clean_share.low, k.global_clean_share.high)}</span><EvidenceTag e="modeled" /></p>
                 </div>
               )}
               {k.global_clean_share_urban && k.global_clean_share_rural && (
@@ -142,7 +148,7 @@ export default function Home() {
               <Reveal>
                 <p className="kicker">Concentration</p>
                 <h2 id="conc-h" className="font-display mt-3 text-3xl font-light lowercase">where the people are</h2>
-                <p className="mt-4 mb-8 text-ink-2">People without clean cooking, {year}. Whiskers: range implied by WHO&rsquo;s 95% interval for the share.</p>
+                <p className="mt-4 mb-8 text-ink-2">People without clean cooking, {year}. Whiskers: range implied by WHO&rsquo;s uncertainty interval for the share.</p>
                 <BarList ariaLabel="Countries with the most people without clean cooking"
                   rows={ov.data.concentration.map((c) => ({ id: c.iso3, label: c.name, value: c.people_without, low: c.low, high: c.high, display: people(c.people_without, { short: true }), sub: `${pct(c.deficit_total)} of pop.`, href: `/country/${c.iso3}` }))} />
               </Reveal>
@@ -173,7 +179,7 @@ export default function Home() {
               <Reveal>
                 <p className="kicker">Regions</p>
                 <h2 id="reg-h" className="font-display mt-3 text-3xl font-light lowercase">uneven progress since 2000</h2>
-                <p className="mt-4 mb-8 max-w-2xl text-ink-2">Clean cooking access by WHO region, with WHO&rsquo;s published 95% intervals.</p>
+                <p className="mt-4 mb-8 max-w-2xl text-ink-2">Clean cooking access by WHO region, with WHO&rsquo;s published uncertainty intervals.</p>
               </Reveal>
               <LineChart ariaLabel="Clean cooking access by WHO region, 2000–2024" yMin={0} yMax={100} yFormat={(v) => `${Math.round(v)}%`} height={300}
                 series={ov.data.regions.map((r) => ({ id: r.code, label: r.name, color: REGION_COLOR[r.code], dashed: r.code === "GLOBAL", points: r.series }))} />

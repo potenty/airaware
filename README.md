@@ -34,6 +34,7 @@ Open http://localhost:3210.
 | `/equity` | Vulnerability intersections, overlooked countries, strategy comparison, explainability, sensitivity |
 | `/allocate` | Allocation engine |
 | `/scenarios` | Scenario laboratory (2–4 scenarios side by side) |
+| `/breathing` | What polluting fuels emit and what each species does, every claim cited (descriptive, not scored) |
 | `/evidence` | Datasets, methodology, data quality, missing-data diagnostic, what is unavailable, related tools |
 
 ## Tests

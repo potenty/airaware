@@ -9,7 +9,7 @@ import { useAsync } from "@/lib/useApi";
 
 const CLASSES: { e: Evidence; title: string; body: string; example: string }[] = [
   { e: "observed", title: "Observed", body: "Values reported by a source from a census, survey or registry, used as published.", example: "UN population; World Bank poverty headcount from a household survey year." },
-  { e: "modeled", title: "Modeled", body: "Estimates produced by the source’s statistical model, usually interpolating between surveys, with published uncertainty where available.", example: "WHO clean-fuel shares and their 95% intervals; fuel-type mix." },
+  { e: "modeled", title: "Modeled", body: "Estimates produced by the source’s statistical model, usually interpolating between surveys, with published uncertainty where available.", example: "WHO clean-fuel shares and their WHO uncertainty intervals; fuel-type mix." },
   { e: "derived", title: "Derived", body: "Computed by AirAware from the above with a stated formula; inherits the inputs’ uncertainty.", example: "Deficit = 100 − clean share; people without = deficit × population; pillar indices." },
   { e: "hypothetical", title: "Hypothetical", body: "Outputs of user-chosen assumptions — weights, budgets, rules. They describe consequences of a choice, not the world.", example: "Allocation of resource units; scenario metrics; people-per-unit reach." },
 ];
@@ -77,7 +77,7 @@ export default function EvidenceView() {
       </PageHeader>
 
       <nav aria-label="On this page" className="rule flex flex-wrap gap-x-6 gap-y-2 py-4 text-[13px] text-ink-2">
-        {[["classes", "Evidence classes"], ["datasets", "Datasets"], ["methodology", "Methodology"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
+        {[["classes", "Evidence classes"], ["datasets", "Datasets"], ["uncertainty", "Uncertainty intervals"], ["dots", "Dot map"], ["methodology", "Methodology"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
       </nav>
 
       <Section id="classes" kicker="Every number is labelled" title="four evidence classes">
@@ -124,6 +124,40 @@ export default function EvidenceView() {
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-ink-2">{m.transformations.map((t) => <li key={t}>{t}</li>)}</ol>
           <ul className="mt-3 space-y-1 text-ink-3">{m.boundary_notes.map((b) => <li key={b.unit}>{b.unit}: {b.rule}</li>)}</ul>
         </details>
+      </Section>
+
+      <Section id="uncertainty" kicker="What the ranges mean" title="who uncertainty intervals">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+          <div className="space-y-4 text-[14px] leading-relaxed text-ink-2">
+            <p>Every range on clean-cooking access is WHO&rsquo;s own published low and high value, kept unchanged. AirAware labels them <span className="text-ink">&ldquo;WHO uncertainty interval&rdquo;</span> and does not state a confidence level, because the sources for the series in use do not state one.</p>
+            <ul className="space-y-3">
+              <li><span className="text-ink">The model paper.</span> Stoner et al. report 95% intervals for the model&rsquo;s own output (e.g. figure captions: &ldquo;median and 95% prediction intervals&rdquo;). That paper covers 1990–2017; the WHO series AirAware uses (2000–2024) is a later release, so its intervals cannot be assumed to follow the same definition.</li>
+              <li><span className="text-ink">WHO&rsquo;s API.</span> Each GHO record carries <span className="font-mono text-[12.5px]">Low</span> and <span className="font-mono text-[12.5px]">High</span> values (e.g. <span className="font-mono text-[12.5px]">&quot;83 [72-91]&quot;</span>); the indicator&rsquo;s metadata gives only its code and name, with no interval definition.</li>
+              <li><span className="text-ink">WHO&rsquo;s indicator page.</span> Writes these ranges as &ldquo;[UI 70-77]&rdquo; without a level. &ldquo;Uncertainty interval&rdquo; is therefore WHO&rsquo;s own term, not a hedge introduced here.</li>
+            </ul>
+          </div>
+          <ul className="space-y-1.5 self-end text-[12.5px]">
+            {[
+              ["Stoner et al., Global Household Energy Model (arXiv:1901.02791)", "https://arxiv.org/abs/1901.02791"],
+              ["WHO GHO OData API · PHE_HHAIR_PROP_POP_CLEAN_FUELS", "https://ghoapi.azureedge.net/api/PHE_HHAIR_PROP_POP_CLEAN_FUELS"],
+              ["WHO GHO · SDG indicator 7.1.2", "https://www.who.int/data/gho/data/themes/air-pollution/household-air-pollution"],
+            ].map(([l, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer" className="text-ink-3 underline decoration-[var(--hair)] underline-offset-2 hover:text-ink">{l} ↗</a></li>)}
+            <li className="pt-2 text-ink-3">Checked 28 December 2026.</li>
+          </ul>
+        </div>
+      </Section>
+
+      <Section id="dots" kicker="Every dot is real" title="how the dot map is made">
+        <div className="grid gap-10 lg:grid-cols-2 text-[14px] leading-relaxed text-ink-2">
+          <div className="space-y-3">
+            <p><span className="text-ink">Count.</span> For each country, people without clean cooking = (100 − WHO clean-fuel share) × UN population, for the selected year. One dot is drawn per 100,000 such people, rounded to the nearest whole dot; a country with fewer than 50,000 people without access gets no dot, and its number is still shown on search. <EvidenceTag e="derived" /></p>
+            <p><span className="text-ink">Colour.</span> Each country&rsquo;s dots are split by WHO&rsquo;s fuel-type estimates for its polluting fuels (wood &amp; other biomass, charcoal, coal, kerosene), rescaled to 100%. WHO publishes wood, dung and crop residue as one biomass category, so the map cannot separate them. That series is an older WHO release and disagrees with the clean-fuel series by up to 33 points, so colour is descriptive and never feeds a score. Where no fuel-type estimate exists, dots are grey (&ldquo;type not reported&rdquo;). Whole dots are apportioned between fuels by largest remainder.</p>
+          </div>
+          <div className="space-y-3">
+            <p><span className="text-ink">Position.</span> Dots are placed uniformly at random by area inside national borders (Natural Earth 1:50m), with a fixed seed so they never move between visits. They are a visual unit, each standing for 100,000 people. <span className="text-ink">They are not at real household locations</span>, and their spread inside a country carries no information — deserts get dots as readily as cities.</p>
+            <Caveat>Country level only. The map cannot show where within a country people lack clean cooking.</Caveat>
+          </div>
+        </div>
       </Section>
 
       <Section id="methodology" kicker="From indicators to priorities" title="methodology">

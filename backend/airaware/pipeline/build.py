@@ -218,7 +218,7 @@ def main(refresh: bool = False) -> None:
         "transformations": [
             "WHO GHO: kept SpatialDimType=COUNTRY rows (aggregates stored separately); "
             "mapped RESIDENCEAREATYPE/HOUSEHOLDCOOKINGFUEL dimensions to indicator ids; kept Low/High as "
-            "published 95% uncertainty bounds.",
+            "published uncertainty bounds (low/high; WHO states no confidence level).",
             "WHO AIR_52: kept both-sexes, all-cause (GHE000000) rows only.",
             "World Bank WDI: dropped aggregate economies (region id 'NA'); dropped null values (never zero-filled).",
             "Natural Earth: ISO_A3_EH used as key (ADM0_A3 where -99); Kosovo KOS→XKX; Somaliland, N. Cyprus "

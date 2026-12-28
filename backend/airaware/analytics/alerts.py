@@ -15,7 +15,7 @@ RULES = {
     "urban_rural_gap": "Urban clean-cooking access exceeds rural access by ≥ 40 percentage points.",
     "stalled": "Deficit ≥ 50% and less than 10% of the deficit of 10 years earlier has been closed.",
     "data_gap": "Deficit ≥ 30% but no poverty survey within the 10-year look-back window.",
-    "uncertain": "WHO's 95% interval for the clean-fuel share spans ≥ 30 percentage points.",
+    "uncertain": "WHO's uncertainty interval for the clean-fuel share spans ≥ 30 percentage points.",
 }
 
 
@@ -91,7 +91,7 @@ def compute(year: int) -> list[dict]:
         alerts.append({
             "id": "uncertain", "severity": "notice", "rule": RULES["uncertain"],
             "title": f"WHO estimates are highly uncertain for {len(items)} countries",
-            "body": (f"For example {items[0]['name']}: {items[0]['clean_share_total']:.0f}% clean, 95% interval "
+            "body": (f"For example {items[0]['name']}: {items[0]['clean_share_total']:.0f}% clean, WHO uncertainty interval "
                      f"{items[0]['clean_share_total__low']:.0f}–{items[0]['clean_share_total__high']:.0f}%. "
                      "Recent household surveys would narrow these intervals."),
             "countries": items[:12], "count": len(items), "evidence": "derived",

@@ -1,0 +1,206 @@
+"use client";
+
+import type { Map as MLMap, GeoJSONSource } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import CountrySearch from "../CountrySearch";
+import { Caveat, EvidenceTag } from "../ui";
+import { api } from "@/lib/api";
+import { interval, people, pct } from "@/lib/format";
+import { FUEL_COLOR, FUEL_SHORT } from "@/lib/palette";
+import type { DotCountry, Dots } from "@/lib/types";
+
+/**
+ * Every dot is real: one WebGL circle per 100,000 people without clean cooking,
+ * placed inside national borders (a visual unit, not household locations).
+ * All dots are one GeoJSON source drawn by MapLibre's GPU circle layer — no DOM nodes.
+ */
+export default function EveryDot({ year }: { year: number }) {
+  const el = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MLMap | null>(null);
+  const [ready, setReady] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [data, setData] = useState<Dots | null>(null);
+  const [sel, setSel] = useState<DotCountry | null>(null);
+  const [missing, setMissing] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    api.dots(year).then((d) => { if (live) setData(d); }, (e: Error) => { if (live) setErr(e.message); });
+    return () => { live = false; };
+  }, [year]);
+
+  const fc = useMemo<GeoJSON.FeatureCollection | null>(() => {
+    if (!data) return null;
+    const codes = data.fuels.map((f) => f.code);
+    return {
+      type: "FeatureCollection",
+      features: data.lon.map((x, i) => ({
+        type: "Feature", geometry: { type: "Point", coordinates: [x, data.lat[i]] },
+        properties: { f: codes[data.fuel[i]], k: data.country[i] },
+      })),
+    };
+  }, [data]);
+
+  useEffect(() => {
+    let disposed = false;
+    let map: MLMap | null = null;
+    (async () => {
+      try {
+        const [ml, geo] = await Promise.all([import("maplibre-gl"), api.boundaries()]);
+        if (disposed || !el.current) return;
+        ml.setWorkerUrl("/maplibre-gl-worker.mjs");
+        const small = window.innerWidth < 768;
+        map = new ml.Map({
+          container: el.current,
+          style: {
+            version: 8, sources: {},
+            layers: [{ id: "bg", type: "background", paint: { "background-color": "rgba(0,0,0,0)" } }],
+            projection: { type: "globe" },
+            sky: { "sky-color": "#0e0a08", "horizon-color": "#1a120d", "fog-color": "#0e0a08", "atmosphere-blend": 0.25 },
+          },
+          center: [42, 8], zoom: small ? 0.9 : 2.05, minZoom: 0.5, maxZoom: 7,
+          attributionControl: { compact: true, customAttribution: "Boundaries: Natural Earth · Data: WHO, UN" },
+          renderWorldCopies: false, scrollZoom: false, cooperativeGestures: small, dragRotate: false, pitchWithRotate: false,
+          canvasContextAttributes: { antialias: true },
+        });
+        mapRef.current = map;
+        // keep the globe and any flown-to country clear of the headline (top) and legend (bottom)
+        map.setPadding(small ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 220, bottom: 150, left: 0, right: 0 });
+        map.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
+        map.on("load", () => {
+          if (!map) return;
+          map.addSource("land", { type: "geojson", data: geo, promoteId: "iso3" });
+          map.addLayer({ id: "land", type: "fill", source: "land", paint: { "fill-color": "#17110e", "fill-opacity": 0.92 } });
+          map.addLayer({ id: "border", type: "line", source: "land", paint: { "line-color": "#2e2520", "line-width": 0.5 } });
+          map.addLayer({ id: "selb", type: "line", source: "land", filter: ["==", ["get", "iso3"], ""], paint: { "line-color": "#f0e8de", "line-width": 1.4 } });
+          map.addSource("dots", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          map.addLayer({
+            id: "dots", type: "circle", source: "dots",
+            paint: {
+              "circle-radius": ["interpolate", ["exponential", 1.6], ["zoom"], 0.5, 0.7, 2, 1.25, 4, 2.6, 7, 4.5],
+              "circle-color": ["match", ["get", "f"], ...Object.entries(FUEL_COLOR).flat(), "#6e5f54"] as never,
+              "circle-opacity": 0.9,
+              "circle-stroke-width": 0,
+            },
+          });
+          setReady(true);
+        });
+      } catch (e) { setErr((e as Error).message); }
+    })();
+    return () => { disposed = true; map?.remove(); mapRef.current = null; setReady(false); };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !fc) return;
+    (map.getSource("dots") as GeoJSONSource).setData(fc);
+  }, [ready, fc]);
+
+  // selection: dim other countries' dots, outline the selected one, fly there
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !data) return;
+    const k = sel ? data.countries.findIndex((c) => c.iso3 === sel.iso3) : -1;
+    map.setPaintProperty("dots", "circle-opacity", k < 0 ? 0.9 : ["case", ["==", ["get", "k"], k], 1, 0.16]);
+    map.setFilter("selb", ["==", ["get", "iso3"], sel?.iso3 ?? ""]);
+    if (sel?.lon != null && sel.lat != null && sel.bbox) {
+      const [x0, y0, x1, y1] = sel.bbox;
+      const span = Math.max(x1 - x0 > 180 ? 60 : x1 - x0, (y1 - y0) * 1.4);
+      const zoom = Math.max(1.6, Math.min(5.5, Math.log2(360 / Math.max(span, 1)) - 0.4));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const small = window.innerWidth < 768;
+      map.flyTo({ center: [sel.lon, sel.lat], zoom, duration: 1800, animate: !reduced,
+        padding: small ? { top: 0, bottom: 280, left: 0, right: 0 } : { top: 220, bottom: 150, left: 0, right: 420 } });
+    }
+  }, [sel, ready, data]);
+
+  const pick = (iso3: string, name: string) => {
+    const c = data?.countries.find((x) => x.iso3 === iso3) ?? null;
+    setSel(c);
+    setMissing(c ? null : name);
+  };
+
+  const fuelTotals = useMemo(() => {
+    if (!data) return [];
+    const t: Record<string, number> = {};
+    data.fuel.forEach((i) => { const f = data.fuels[i].code; t[f] = (t[f] ?? 0) + 1; });
+    return data.fuels.map((f) => ({ ...f, n: t[f.code] ?? 0 })).filter((f) => f.n > 0);
+  }, [data]);
+
+  const bn = data ? (data.people_without / 1e9).toFixed(2) : null;
+
+  return (
+    <section aria-labelledby="dots-h" className="rule relative">
+      <div className="relative md:h-[100svh] md:min-h-[560px]">
+        {/* headline + search */}
+        <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:inset-x-0 md:top-0 md:bg-gradient-to-b md:from-[var(--bg)] md:via-[rgba(14,10,8,0.7)] md:to-transparent md:pb-24">
+          <div className="halo pointer-events-auto mx-auto max-w-7xl">
+            <p className="kicker">Every dot is real · {year}</p>
+            <h2 id="dots-h" className="font-display mt-3 max-w-4xl text-[clamp(1.7rem,5vw,4rem)] font-extralight lowercase leading-[0.98]">
+              {bn ? <>{bn} billion people cook without clean fuel. <span className="text-ink-2">each dot is 100,000 of them.</span></> : "each dot is 100,000 people"}
+            </h2>
+            {data && <p className="mt-3 text-[13px] text-ink-2"><span className="tnum text-ink">{data.dots_total.toLocaleString("en")}</span> dots across <span className="tnum text-ink">{data.countries.filter((c) => c.dots > 0).length}</span> countries · <EvidenceTag e="derived" /></p>}
+            <div className="mt-5 max-w-sm"><CountrySearch size="sm" label="Find a country on the dot map" placeholder="Find a country" onPick={(c) => pick(c.iso3, c.name)} /></div>
+          </div>
+        </div>
+
+        <div className="relative h-[72svh] min-h-[420px] md:absolute md:inset-0 md:h-auto">
+        <div ref={el} role="region" aria-label={`Dot map: one dot per 100,000 people without clean cooking, ${year}`} style={{ width: "100%", height: "100%" }} />
+          {!ready && !err && <p className="absolute inset-0 grid place-items-center text-sm text-ink-3" role="status">Placing dots…</p>}
+          {err && <p className="absolute inset-0 grid place-items-center text-sm text-severe" role="alert">Dot map unavailable: {err}</p>}
+
+        {/* selected country panel */}
+        {(sel || missing) && (
+          <div className="absolute right-3 bottom-3 z-20 w-[min(22rem,calc(100%-1.5rem))] bg-raise/95 p-4 sm:p-5 md:bottom-auto md:right-10 md:top-1/2 md:-translate-y-1/2" style={{ boxShadow: "0 0 0 1px var(--hair)" }}>
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-display text-2xl font-light">{sel?.name ?? missing}</p>
+              <button type="button" onClick={() => { setSel(null); setMissing(null); }} className="text-ink-3 hover:text-ink" aria-label="Clear selection">✕</button>
+            </div>
+            {sel && data ? (
+              <>
+                <p className="font-display tnum mt-4 text-4xl font-extralight">{sel.dots.toLocaleString("en")}<span className="ml-2 text-base text-ink-2">dots</span></p>
+                <p className="text-[13px] text-ink-2"><span className="tnum text-ink">{pct((sel.dots / data.dots_total) * 100, 1)}</span> of all dots worldwide</p>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-[13px]">
+                  <div><dt className="text-ink-3">people without</dt><dd className="tnum text-ink">{people(sel.people_without, { short: true })}</dd></div>
+                  <div><dt className="text-ink-3">share of population</dt><dd className="tnum text-ink">{pct(sel.deficit)}</dd></div>
+                  {interval(sel.low, sel.high) && <div className="col-span-2"><dt className="text-ink-3">WHO uncertainty interval</dt><dd className="tnum text-ink-2">{interval(sel.low, sel.high)}</dd></div>}
+                </dl>
+                {sel.dots > 0 ? (
+                  <div className="mt-4">
+                    <p className="text-[12px] text-ink-3">dots by primary polluting fuel</p>
+                    <div className="mt-2 flex h-2.5 gap-[2px] overflow-hidden rounded-full">
+                      {Object.entries(sel.fuel_dots).map(([f, n]) => <span key={f} style={{ flexGrow: n, background: FUEL_COLOR[f] }} />)}
+                    </div>
+                    <ul className="mt-2 space-y-0.5 text-[12.5px]">
+                      {Object.entries(sel.fuel_dots).sort((a, b) => b[1] - a[1]).map(([f, n]) => (
+                        <li key={f} className="flex justify-between"><span className="text-ink-2"><span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: FUEL_COLOR[f] }} />{FUEL_SHORT[f]}</span><span className="tnum text-ink">{n.toLocaleString("en")}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : <p className="mt-4 text-[13px] text-ink-2">Fewer than 50,000 people without clean cooking: below one dot, so none is drawn.</p>}
+                <Link href={`/country/${sel.iso3}`} className="mt-4 inline-block text-[13px] text-ink underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember">Full profile →</Link>
+              </>
+            ) : <p className="mt-3 text-[13px] text-ink-2">No WHO estimate or no one counted without clean cooking for {year}, so no dots — not zero by assumption.</p>}
+          </div>
+        )}
+
+        </div>
+        {/* legend + derivation */}
+        <div className="pointer-events-none relative z-10 px-5 pt-4 pb-10 sm:px-10 md:absolute md:inset-x-0 md:bottom-0 md:bg-gradient-to-t md:from-[var(--bg)] md:via-[rgba(14,10,8,0.75)] md:to-transparent md:pt-20 md:pb-6">
+          <div className="halo pointer-events-auto mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-5">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-ink-2" aria-label="Dot colours: primary polluting cooking fuel">
+              {fuelTotals.map((f) => (
+                <li key={f.code} className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: FUEL_COLOR[f.code] }} />{FUEL_SHORT[f.code]} <span className="tnum text-ink-3">{f.n.toLocaleString("en")}</span></li>
+              ))}
+            </ul>
+            <Caveat className="max-w-xl text-[12px]">
+              One dot = 100,000 people without clean cooking (WHO clean-fuel share × UN population). Dots are placed at random inside national borders — a visual unit, <strong className="font-medium text-ink">not where households are</strong>. Colour comes from WHO&rsquo;s older fuel-type series: descriptive, never scored. <Link href="/evidence#dots" className="underline underline-offset-2">How it is made</Link>
+            </Caveat>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

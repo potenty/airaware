@@ -7,7 +7,7 @@ An empty repository (one README line). Everything was built from scratch: a Pyth
 ## Datasets: what is available openly
 | Need in spec | Source used | Coverage | Notes |
 |---|---|---|---|
-| Clean-cooking access (total/urban/rural) | WHO GHO `PHE_HHAIR_PROP_POP_CLEAN_FUELS` | ~190 countries, 2000–2024 | Modeled, with 95% intervals. **Canonical series.** |
+| Clean-cooking access (total/urban/rural) | WHO GHO `PHE_HHAIR_PROP_POP_CLEAN_FUELS` | ~190 countries, 2000–2024 | Modeled, with WHO uncertainty intervals. **Canonical series.** |
 | Fuel mix (biomass, charcoal, coal, kerosene, gas, electricity) | WHO GHO `PHE_HHAIR_*` fuel types | 1990–2023 | Older model vintage; can differ from the clean-fuel series by up to ~33 pp. Used descriptively only. |
 | HAP-attributable deaths | WHO GHO `AIR_52` | 2023 only (rates) | Context only: modeled from the same fuel data, so scoring it would double-count exposure. |
 | Health-system access | WHO UHC service coverage index | ~2000–2021 | 3-year look-back. |

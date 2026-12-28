@@ -76,7 +76,7 @@ def summary(p: pd.DataFrame, iso: str, year: int) -> list[str]:
         return [f"WHO publishes no clean-cooking estimate for {name} in {year}, so AirAware cannot assess it."]
     interval = ""
     if not pd.isna(r["deficit_total__low"]):
-        interval = f" (95% interval {r['deficit_total__low']:.0f}–{r['deficit_total__high']:.0f}%)"
+        interval = f" (WHO uncertainty interval {r['deficit_total__low']:.0f}–{r['deficit_total__high']:.0f}%)"
     people = ""
     if not pd.isna(r["people_without"]):
         people = f" — about {_people(r['people_without'])}"
