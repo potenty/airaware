@@ -18,7 +18,7 @@ export interface MapValue {
  */
 export default function WorldMap({
   colors, selected, highlight, onSelect, onHover, projection = "globe", className = "", interactive = true,
-  initialView, ariaLabel, flyTo, unlistedColor, scrollZoom = false,
+  initialView, ariaLabel, flyTo, unlistedColor, scrollZoom = false, fit, flyPadding,
 }: {
   colors: Record<string, string | null>;
   selected?: string | null;
@@ -34,15 +34,19 @@ export default function WorldMap({
   /** Wheel zoom. Off by default so embedded maps never capture page scrolling. */
   scrollZoom?: boolean;
   ariaLabel: string;
-  flyTo?: { lon: number; lat: number; key: string } | null;
+  flyTo?: { lon: number; lat: number; key: string; iso3?: string } | null;
+  /** Frame these bounds on load (and on resize), leaving padding for overlaid panels. */
+  fit?: { bounds: [[number, number], [number, number]]; padding: () => { top: number; bottom: number; left: number; right: number } };
+  /** Padding applied when flying to a country, so it lands in clear space between panels. */
+  flyPadding?: () => { top: number; bottom: number; left: number; right: number };
 }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const geoRef = useRef<GeoJSON.FeatureCollection | null>(null);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const cb = useRef({ onSelect, onHover });
-  useEffect(() => { cb.current = { onSelect, onHover }; });
+  const cb = useRef({ onSelect, onHover, fit, flyPadding });
+  useEffect(() => { cb.current = { onSelect, onHover, fit, flyPadding }; });
 
   useEffect(() => {
     let disposed = false;
@@ -129,6 +133,8 @@ export default function WorldMap({
             const iso = f?.properties?.iso3 as string | undefined;
             if (iso) cb.current.onSelect?.(iso, String(f?.properties?.name ?? iso));
           });
+          const f = cb.current.fit;
+          if (f) map!.fitBounds(f.bounds, { padding: f.padding(), animate: false });
           setReady(true);
         });
       } catch (e) {
@@ -170,7 +176,14 @@ export default function WorldMap({
     const map = mapRef.current;
     if (!ready || !map || !flyTo) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    map.flyTo({ center: [flyTo.lon, flyTo.lat], zoom: Math.max(map.getZoom(), 2.6), animate: !reduced, duration: 1600 });
+    const padding = cb.current.flyPadding?.();
+    const bb = flyTo.iso3 ? bboxOf(geoRef.current, flyTo.iso3) : null;
+    if (bb) {
+      const [w, so, e, n] = bb;
+      map.fitBounds([[w, so], [e, n]], { padding: padding ?? 40, maxZoom: 3.4, animate: !reduced, duration: 1600 });
+    } else {
+      map.flyTo({ center: [flyTo.lon, flyTo.lat], zoom: Math.max(map.getZoom(), 2.6), padding, animate: !reduced, duration: 1600 });
+    }
   }, [flyTo, ready]);
 
   useEffect(() => {
@@ -187,6 +200,31 @@ export default function WorldMap({
       {err && <p className="absolute inset-0 grid place-items-center text-sm text-severe" role="alert">Map unavailable: {err}</p>}
     </div>
   );
+}
+
+type BBox = [number, number, number, number];
+const bboxOfRings = (c: unknown): BBox => {
+  let w = 180, so = 90, e = -180, n = -90;
+  const walk = (x: unknown): void => {
+    if (typeof (x as number[])[0] === "number") {
+      const [lon, lat] = x as number[];
+      w = Math.min(w, lon); e = Math.max(e, lon); so = Math.min(so, lat); n = Math.max(n, lat);
+    } else (x as unknown[]).forEach(walk);
+  };
+  walk(c);
+  return [w, so, e, n];
+};
+
+/** Bounding box of a country. When its parts straddle the antimeridian (Russia, Fiji, the USA
+ *  with Alaska's Aleutians), frame its largest part instead of a box spanning the whole world. */
+function bboxOf(geo: GeoJSON.FeatureCollection | null, iso3: string): BBox | null {
+  const f = geo?.features.find((x) => x.properties?.iso3 === iso3);
+  if (!f) return null;
+  const g = f.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon;
+  const all = bboxOfRings(g.coordinates);
+  if (all[2] - all[0] <= 180 || g.type !== "MultiPolygon") return all;
+  const area = (b: BBox) => (b[2] - b[0]) * (b[3] - b[1]);
+  return g.coordinates.map((poly) => bboxOfRings(poly)).sort((a, b) => area(b) - area(a))[0];
 }
 
 export { stepColor } from "@/lib/scale";

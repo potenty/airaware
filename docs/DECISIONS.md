@@ -39,6 +39,14 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
 32. **How it works: scroll steps restored.** At the owner's request the desktop version is again pinned and scroll-driven (signals → ranking → budget → objective switch, one step per scroll). Phones and reduced-motion users get the three static panels (`HowItWorksPanels.tsx`), because pinning is off there and the panels stay legible at 390px.
 
+33. **Logo and Atlas polish.** The wordmark was 15px in a 48px bar and got lost beside the display type, so it is now 20px with a two-wisp mark, in a 56px bar, with a "household air pollution atlas" descriptor on very wide screens. Atlas changes:
+    - flat mercator framed in the clear space between the panels, instead of a small globe;
+    - the active layer named as a title over the map;
+    - search fits the country's bounds, framing the largest part of countries that cross the antimeridian;
+    - a remembered selection no longer opens the panel unless the link carries `?focus=`;
+    - the layer description folds under "About this layer", while coverage, source and caveats stay visible;
+    - a shorter map box on phones.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

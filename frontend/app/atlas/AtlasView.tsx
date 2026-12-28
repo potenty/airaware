@@ -18,17 +18,21 @@ import { useAsync } from "@/lib/useApi";
 
 type ScaleMode = "fixed" | "quantile";
 
+const wide = () => typeof window !== "undefined" && window.innerWidth >= 1024;
+/** Map padding that keeps countries clear of the controls (left), title (top) and legend (bottom). */
+const framePad = () => (wide() ? { top: 90, bottom: 190, left: 372, right: 24 } : { top: 12, bottom: 12, left: 12, right: 12 });
+
 export default function AtlasView() {
   const sp = useSearchParams();
   const router = useRouter();
-  const { year, setYear, focus, setFocus } = useAppState();
+  const { year, setYear, setFocus } = useAppState();
   const initial = sp.get("layer");
   const [layerId, setLayerId] = useState(initial && findLayer(initial) && !findLayer(initial)?.unavailable ? initial : "deficit_total");
   const [scale, setScale] = useState<ScaleMode>("fixed");
   const [legend, setLegend] = useState(true);
   const [table, setTable] = useState(false);
-  const [selected, setSelected] = useState<string | null>(sp.get("focus") ?? focus);
-  const [fly, setFly] = useState<{ lon: number; lat: number; key: string } | null>(null);
+  const [selected, setSelected] = useState<string | null>(sp.get("focus"));
+  const [fly, setFly] = useState<{ lon: number; lat: number; key: string; iso3?: string } | null>(null);
   const [hover, setHover] = useState<{ name: string; x: number; y: number; iso3: string | null } | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
   const countries = useAsync(() => api.countries(), []);
@@ -59,7 +63,7 @@ export default function AtlasView() {
     setFocus(iso);
     setPanelOpen(true);
     const c = countries.data?.find((x) => x.iso3 === iso);
-    if (c && isNum(c.lon) && isNum(c.lat)) setFly({ lon: c.lon, lat: c.lat, key: `${iso}${Date.now()}` });
+    if (c && isNum(c.lon) && isNum(c.lat)) setFly({ lon: c.lon, lat: c.lat, iso3: iso, key: `${iso}${Date.now()}` });
   };
   const sel = selected ? byIso[selected] : null;
   const selName = selected ? countries.data?.find((c) => c.iso3 === selected)?.name ?? selected : null;
@@ -75,9 +79,10 @@ export default function AtlasView() {
   const sortedRows = useMemo(() => (layer.data?.values ?? []).slice().sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity)), [layer.data]);
 
   return (
-    <div className="relative pt-12 lg:h-screen">
-      <div className="relative h-[62vh] lg:absolute lg:inset-0 lg:top-12 lg:h-auto">
-        <WorldMap className="absolute inset-0" scrollZoom colors={colors} selected={selected} flyTo={fly} onSelect={select} onHover={setHover}
+    <div className="relative pt-14 lg:h-screen lg:overflow-hidden">
+      <div className="relative h-[min(52svh,80vw)] lg:absolute lg:inset-0 lg:top-14 lg:h-auto">
+        <WorldMap className="absolute inset-0" scrollZoom projection="mercator" colors={colors} selected={selected} flyTo={fly} onSelect={select} onHover={setHover}
+          fit={{ bounds: [[-125, -44], [152, 64]], padding: framePad }} flyPadding={() => ({ ...framePad(), right: wide() ? 360 : 16 })}
           ariaLabel={`Atlas map: ${layer.data?.meta.label ?? layerId}, ${year}. Use the search or the table view to select a country by keyboard.`} />
         {hover && (
           <div className="pointer-events-none absolute z-10 bg-raise/95 px-3 py-2 text-[12px]" style={{ left: hover.x + 14, top: hover.y + 14, boxShadow: "0 0 0 1px var(--hair)" }}>
@@ -91,9 +96,19 @@ export default function AtlasView() {
         )}
       </div>
 
+      {/* what the map shows, in the clear space above it */}
+      <div className="halo pointer-events-none relative z-10 hidden lg:absolute lg:left-[372px] lg:top-[4.75rem] lg:block">
+        <p className="kicker">{year} · national estimates</p>
+        <p className="font-display mt-1 text-[clamp(1.5rem,2.2vw,2.1rem)] font-light lowercase leading-tight text-ink">
+          {layer.data?.meta.label ?? findLayer(layerId)?.label ?? ""}
+          {layer.loading && <span className="ml-3 align-middle text-[12px] normal-case text-ink-3">loading…</span>}
+        </p>
+      </div>
+
       {/* controls */}
-      <aside aria-label="Atlas controls" className="relative z-10 bg-bg/88 px-5 py-6 backdrop-blur-md lg:absolute lg:left-4 lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:w-[330px] lg:overflow-y-auto lg:px-5 scrollbar-thin" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
+      <aside aria-label="Atlas controls" className="relative z-10 bg-bg/88 px-5 py-6 backdrop-blur-md lg:absolute lg:left-4 lg:top-[4.5rem] lg:bottom-4 lg:w-[340px] lg:overflow-y-auto lg:px-5 scrollbar-thin" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
         <h1 className="font-display text-2xl font-light lowercase">geographic atlas</h1>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">One indicator at a time, country by country. Click a country or search for it.</p>
         <div className="mt-4"><CountrySearch size="sm" onPick={(c) => select(c.iso3)} label="Find a country on the map" placeholder="Find a country" /></div>
         <div className="mt-5">
           <label htmlFor="atlas-year" className="flex items-baseline justify-between text-[13px] text-ink-2"><span>Year</span><span className="font-display tnum text-lg text-ink">{year}</span></label>
@@ -109,8 +124,8 @@ export default function AtlasView() {
                   <li key={l.id}>
                     <button type="button" disabled={!!l.unavailable} aria-pressed={layerId === l.id} title={l.unavailable}
                       onClick={() => { setLayerId(l.id); router.replace(`/atlas?layer=${encodeURIComponent(l.id)}`, { scroll: false }); }}
-                      className={`w-full py-1 text-left text-[13px] transition-colors ${layerId === l.id ? "text-ember-hi" : l.unavailable ? "cursor-not-allowed text-ink-3 line-through decoration-hair" : "text-ink-2 hover:text-ink"}`}>
-                      {layerId === l.id && <span aria-hidden="true">● </span>}{l.label}{l.unavailable && <span className="sr-only"> (unavailable: {l.unavailable})</span>}
+                      className={`-mx-2 w-[calc(100%+1rem)] border-l-2 px-2 py-1 text-left text-[13px] transition-colors ${layerId === l.id ? "border-ember bg-ember/10 text-ink" : l.unavailable ? "cursor-not-allowed border-transparent text-ink-3 line-through decoration-hair" : "border-transparent text-ink-2 hover:bg-raise hover:text-ink"}`}>
+                      {l.label}{l.unavailable && <span className="sr-only"> (unavailable: {l.unavailable})</span>}
                     </button>
                   </li>
                 ))}
@@ -132,21 +147,24 @@ export default function AtlasView() {
 
       {/* legend + layer description */}
       {legend && layer.data && (
-        <div className="relative z-10 bg-bg/88 px-5 py-4 backdrop-blur-md lg:absolute lg:bottom-4 lg:left-[360px] lg:max-w-[560px]" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
+        <div className="relative z-10 bg-bg/88 px-5 py-4 backdrop-blur-md lg:absolute lg:bottom-4 lg:left-[372px] lg:max-w-[520px]" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
           <Legend breaks={breaks} ramp={ramp} format={fmtBreak} title={layer.data.meta.label} unit={unit} evidence={<EvidenceTag e={layer.data.meta.evidence} />} />
-          <p className="mt-2 text-[12px] leading-relaxed text-ink-3">{layer.data.meta.description}</p>
-          <p className="mt-1 text-[12px] text-ink-3">
+          <p className="mt-2 text-[12px] text-ink-3">
             {layer.data.available} of {layer.data.total} geographies have a value for {year}. Source: {layer.data.meta.source}.
             {scale === "quantile" && " Quantile classes: each colour holds about the same number of countries."}
           </p>
           {(layer.data.meta.notes ?? []).map((n) => <Caveat key={n} className="mt-1">{n}</Caveat>)}
+          <details className="group mt-2 text-[12px] text-ink-3">
+            <summary className="cursor-pointer list-none text-ink-2 hover:text-ink"><span className="inline-block transition-transform group-open:rotate-90">›</span> About this layer</summary>
+            <p className="mt-1 leading-relaxed">{layer.data.meta.description}</p>
+          </details>
         </div>
       )}
-      {layer.error && <div className="relative z-10 bg-bg/90 px-5 lg:absolute lg:bottom-4 lg:left-[360px]"><ErrorState error={layer.error} /></div>}
+      {layer.error && <div className="relative z-10 bg-bg/90 px-5 lg:absolute lg:bottom-4 lg:left-[372px]"><ErrorState error={layer.error} /></div>}
 
       {/* selection panel */}
       {selected && panelOpen && (
-        <aside aria-label="Selected country" className="relative z-10 bg-bg/90 px-5 py-6 backdrop-blur-md lg:absolute lg:right-4 lg:top-16 lg:w-[320px]" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
+        <aside aria-label="Selected country" className="relative z-10 bg-bg/90 px-5 py-6 backdrop-blur-md lg:absolute lg:right-4 lg:top-[4.5rem] lg:w-[330px]" style={{ boxShadow: "0 0 0 1px var(--hair-2)" }}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="kicker">selected</p>

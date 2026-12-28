@@ -73,7 +73,7 @@ export default function AllocateView() {
       </PageHeader>
 
       <div className="grid gap-12 pb-16 lg:grid-cols-[360px_1fr]">
-        <aside aria-label="Allocation settings" className="lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-2 scrollbar-thin">
+        <aside aria-label="Allocation settings" className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-2 scrollbar-thin">
           <ScenarioControls value={sc} onChange={setSc} compact />
           <p className="mt-6 text-[12px] text-ink-3" aria-live="polite">{busy ? "Recomputing…" : res ? `Computed for ${res.year} · ${res.scope}` : ""}</p>
         </aside>
