@@ -22,7 +22,7 @@ An empty repository (one README line). Everything was built from scratch: a Pyth
 
 ## Data-access limits
 - Unauthenticated public REST APIs (WHO GHO OData, World Bank v2). Responses are cached with URL, time and sha256, so builds are reproducible offline.
-- The browser was used only on localhost, per project rules. Competitor tools were therefore described from knowledge, not re-verified online, and the page says so.
+- Competitor tools were first described from knowledge. They were checked against each project's own pages on 2026-12-28, corrected, and cited on the Evidence page.
 
 ## Architecture
 ```

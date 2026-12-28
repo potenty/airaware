@@ -24,7 +24,7 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 17. Colour palettes were validated numerically (dataviz validator) on the dark surface. `--severe` was lightened from #e0664b to #e8705a so it reaches ≥4.5:1 on the brightest glow-plus-tint surface. `npm run contrast` checks 51 pairs; the lowest is 4.99:1.
 18. Lit particles are 1–5px dots and cannot be bounded per pixel. Contrast is checked on the coverage-weighted average, and the `.halo` text-shadow is the mitigation.
 19. Data is fetched client-side from the API, with no server-side data fetching, so the backend stays the single source of truth.
-20. Related-tools descriptions (OnStove, Energy Access Explorer, WHO HHE DB, SDG7/MTF) were written from knowledge without browsing (per the browser rule). The page flags that they were not re-verified.
+20. Related-tools descriptions (OnStove, Energy Access Explorer, WHO HHE DB, SDG7/MTF) were first written from knowledge. On 2026-12-28 they were checked against each project's own pages (with the owner's go-ahead) and corrected; each entry now links its sources. Corrections: EAE has no named "demand/supply indices" (it uses multi-criteria analysis, is mostly electricity data, and lists clean cooking as a use case); the WHO Household Energy Database is the survey compilation, separate from WHO's modeled GHO estimates; OnStove's "fine resolution" was unquantified and was removed; the unverified "annual" for Tracking SDG7 was removed. The WHO model citation in the source registry was replaced with the paper WHO itself cites (Stoner et al., JRSS C 2020 / arXiv:1901.02791).
 
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.

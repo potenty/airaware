@@ -14,11 +14,51 @@ const CLASSES: { e: Evidence; title: string; body: string; example: string }[] =
   { e: "hypothetical", title: "Hypothetical", body: "Outputs of user-chosen assumptions — weights, budgets, rules. They describe consequences of a choice, not the world.", example: "Allocation of resource units; scenario metrics; people-per-unit reach." },
 ];
 
-const LANDSCAPE: { name: string; who: string; what: string; differs: string }[] = [
-  { name: "OnStove", who: "KTH Division of Energy Systems (open source, Python)", what: "Geospatial cost–benefit model of cooking-fuel transitions at fine spatial resolution; estimates net benefits (health, time, emissions, cost) per stove option and identifies the locally optimal technology.", differs: "OnStove answers ‘which stove where, at what net benefit’ with detailed cost and health parameters. AirAware has no cost model and works at country level; it focuses on transparent prioritisation and on who conventional rules overlook." },
-  { name: "Energy Access Explorer", who: "World Resources Institute (open platform)", what: "Interactive geospatial platform combining supply and demand layers for energy planning in selected countries, with demand and supply indices.", differs: "Country deployments with subnational layers; AirAware is global and national, cooking-specific, and exposes strategy trade-offs and missing-data effects explicitly." },
-  { name: "WHO Household Energy Database & GHO", who: "World Health Organization", what: "The canonical modeled estimates of primary cooking fuel by country, urban/rural, and associated burden.", differs: "AirAware’s main data source; AirAware adds normalisation, prioritisation, allocation and comparison on top, and never alters WHO estimates." },
-  { name: "Tracking SDG7 / ESMAP MTF", who: "IEA, IRENA, UNSD, World Bank, WHO; ESMAP", what: "Annual SDG7 progress reporting; Multi-Tier Framework surveys measuring access quality in surveyed countries.", differs: "Monitoring and survey frameworks rather than decision-support tools; MTF microdata could later add tiered cooking access where surveyed." },
+// Checked 2026-12-28 against each project's own pages (linked in `sources`).
+// Claims that could not be confirmed on those pages were removed rather than kept.
+const LANDSCAPE: { name: string; who: string; what: string; differs: string; sources: { label: string; url: string }[] }[] = [
+  {
+    name: "OnStove",
+    who: "KTH Division of Energy Systems with partners incl. Clean Cooking Alliance and WRI · open source (MIT), Python",
+    what: "Raster-based geospatial cost–benefit tool for clean cooking. In each grid cell it picks the stove with the highest net benefit: reduced illness and death, time saved and emissions, minus capital, fuel and operation and maintenance costs. Its documentation calls the results an upper bound on net benefits. Applied to sub-Saharan Africa (Khavari et al., Nature Sustainability, 2023); any study area can be configured.",
+    differs: "OnStove answers ‘which stove where, at what net benefit’ with cost and health parameters. AirAware has no cost model and works at country level; it focuses on transparent prioritisation and on who conventional rules overlook.",
+    sources: [
+      { label: "OnStove documentation", url: "https://onstove-documentation.readthedocs.io/en/latest/onstove_model.html" },
+      { label: "GitHub repository", url: "https://github.com/Open-Source-Spatial-Clean-Cooking-Tool/OnStove" },
+      { label: "Khavari et al. 2023, doi:10.1038/s41893-022-01039-8", url: "https://doi.org/10.1038/s41893-022-01039-8" },
+    ],
+  },
+  {
+    name: "Energy Access Explorer",
+    who: "World Resources Institute with partners · open source",
+    what: "Online geospatial platform that combines more than 50 datasets per geography on energy demand, supply and infrastructure, using multi-criteria analysis to support energy planning in selected countries in Africa and Asia, including county- and state-level plans. Its datasets are mostly electricity-related; clean cooking is a stated use case.",
+    differs: "EAE works within individual countries and their subnational areas. AirAware is global and national, cooking-specific, and exposes strategy trade-offs and missing-data effects explicitly.",
+    sources: [
+      { label: "EAE · About", url: "https://www.energyaccessexplorer.org/about" },
+      { label: "WRI initiative page", url: "https://www.wri.org/initiatives/energy-access-explorer" },
+    ],
+  },
+  {
+    name: "WHO Household Energy Database & GHO",
+    who: "World Health Organization",
+    what: "The Household Energy Database compiles nationally representative surveys and censuses on cooking, heating and lighting fuels (available on request). It is the input to WHO’s Global Household Energy Model (a Bayesian hierarchical model, Stoner et al.), whose country estimates of primary reliance on clean fuels, with urban/rural splits and uncertainty intervals, are published in the GHO for SDG indicator 7.1.2. The GHO also publishes deaths and DALYs attributed to household air pollution.",
+    differs: "AirAware’s main data source. AirAware uses the modeled GHO estimates, not the survey database, adds normalisation, prioritisation, allocation and comparison, and never alters WHO estimates.",
+    sources: [
+      { label: "WHO Household Energy Database", url: "https://www.who.int/data/gho/data/themes/air-pollution/who-household-energy-db" },
+      { label: "GHO indicator 7.1.2", url: "https://www.who.int/data/gho/data/themes/air-pollution/household-air-pollution" },
+      { label: "Stoner et al., arXiv:1901.02791", url: "https://arxiv.org/abs/1901.02791" },
+    ],
+  },
+  {
+    name: "Tracking SDG7 / ESMAP MTF",
+    who: "SDG 7 custodian agencies (IEA, IRENA, UNSD, World Bank, WHO); MTF by ESMAP, World Bank",
+    what: "Tracking SDG 7: The Energy Progress Report reports progress on SDG 7 (2024 edition checked). The Multi-Tier Framework uses household surveys in a growing number of countries to measure access beyond binary measures (‘connected or not’, ‘solid versus nonsolid fuels’), including access to modern cooking services.",
+    differs: "Monitoring and survey frameworks rather than decision-support tools. MTF survey data could later add tiered cooking access where countries were surveyed.",
+    sources: [
+      { label: "Tracking SDG7 2024 (WHO)", url: "https://www.who.int/publications/m/item/tracking-sdg7--the-energy-progress-report-2024" },
+      { label: "ESMAP MTF · About", url: "https://mtfenergyaccess.esmap.org/about/" },
+    ],
+  },
 ];
 
 export default function EvidenceView() {
@@ -229,11 +269,12 @@ export default function EvidenceView() {
             <li key={t.name} className="grid gap-4 py-6 md:grid-cols-[14rem_1fr_1fr]">
               <div><p className="font-display text-lg font-light">{t.name}</p><p className="text-[12px] text-ink-3">{t.who}</p></div>
               <p className="text-[13.5px] leading-relaxed text-ink-2">{t.what}</p>
-              <p className="text-[13.5px] leading-relaxed text-ink-2"><span className="text-ink-3">How AirAware differs: </span>{t.differs}</p>
+              <div><p className="text-[13.5px] leading-relaxed text-ink-2"><span className="text-ink-3">How AirAware differs: </span>{t.differs}</p>
+                <ul className="mt-3 space-y-1 text-[12px]">{t.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-ink-3 underline decoration-[var(--hair)] underline-offset-2 hover:text-ink">{s.label} ↗</a></li>)}</ul></div>
             </li>
           ))}
         </ul>
-        <Caveat className="mt-4">Descriptions are summaries written from general knowledge of these projects and were not re-verified against their current documentation during this build. Check each project&rsquo;s own site before citing.</Caveat>
+        <Caveat className="mt-4">Descriptions were checked on 28 December 2026 against each project&rsquo;s own pages, linked under each entry; points those pages did not confirm were removed. Projects change, so check the linked sources before citing.</Caveat>
       </Section>
 
       <Section id="validation" kicker="What has and has not been checked" title="validation status">

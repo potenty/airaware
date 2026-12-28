@@ -53,7 +53,7 @@ SOURCES: dict[str, Source] = {
             methodology=(
                 "WHO compiles nationally representative household surveys and censuses into the "
                 "Household Energy Database, then estimates annual fuel use with a Bayesian hierarchical "
-                "model (Stoner et al., 2021). Values for years without a survey are model outputs, "
+                "model, the Global Household Energy Model (Stoner et al., 2020). Values for years without a survey are model outputs, "
                 "not observations. WHO publishes 95% uncertainty intervals, which AirAware keeps."
             ),
             limitations=[
@@ -65,8 +65,10 @@ SOURCES: dict[str, Source] = {
             ],
             license="CC BY-NC-SA 3.0 IGO (WHO default data policy)",
             citation=(
-                "Stoner O, et al. Household cooking fuel estimates at global and country level for 1990 "
-                "to 2021. Nature Communications 12, 5793 (2021); WHO Global Health Observatory."
+                "Stoner O, Shaddick G, Economou T, et al. Global Household Energy Model: a multivariate "
+                "hierarchical approach to estimating trends in the use of polluting and clean fuels for "
+                "cooking. J R Stat Soc Ser C (2020), doi:10.1111/rssc.12428 (arXiv:1901.02791); "
+                "WHO Global Health Observatory."
             ),
         ),
         Source(
