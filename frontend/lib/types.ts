@@ -48,6 +48,7 @@ export interface OverlookedRow {
   pillars: Record<PillarId, N>; explanation: Explanation;
 }
 export interface Overview {
+  vintage?: Vintage;
   year: number;
   kpis: {
     countries_with_estimate: number; geographies_total: number; people_without: number; people_without_countries: number;
@@ -166,7 +167,7 @@ export interface Dots {
 
 export interface ChemRef { source: string; where: string }
 export interface ChemSource { short: string; citation: string; url: string; read_from: string }
-export interface ChemSpecies { id: string; name: string; formula: string; what: string; endpoint: string; guideline: string; claims: ChemRef[] }
+export interface ChemSpecies { id: string; name: string; formula: string; what: string; home_line: string; endpoint: string; guideline: string; claims: ChemRef[] }
 export type ChemLevel = "specific" | "general" | "unverified";
 export interface ChemStatement extends ChemRef { text: string; strength?: string }
 export interface ChemFuel {
@@ -184,4 +185,9 @@ export interface Chemistry {
     rows: { pollutant: string; unit: string; venting: string; intermediate: number; final: number; final_meets: string; intermediate_meets: string }[];
   };
   general_basis: ChemRef; not_scored: string; evidence: Evidence; note: string;
+}
+
+export interface Vintage {
+  indicator: string; latest_year: number; first_year: number; who_published: string | null; who_publication_dates: string[];
+  retrieved_at: string | null; lag_months_after_year_end: number | null; lag_years: number | null; note: string; evidence: Evidence;
 }

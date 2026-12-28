@@ -34,6 +34,9 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 28. Kerosene wording follows WHO exactly: household use is **"discouraged"** (a *conditional* recommendation), not "recommended against". Unprocessed coal is a *strong* "should not be used".
 29. wellprint.onrender.com (the owner's site) was reviewed after the owner confirmed it. Changes taken from it: all three how-it-works panels visible at once with short headings; the dot map switched from a globe to a flat full-frame view so every dot is visible at once, with the headline placed over the near-empty North Atlantic.
 
+30. **Home "five things in the smoke".** A condensed /breathing section sits between the dot map and how-it-works. It shows the five species with their drawings and one plain line each (`home_line` in `chemistry.py`, from the same cited claims), the "descriptive, not scored" notice, and a link to /breathing. The /breathing page is unchanged.
+31. **Data vintage.** Checked 2026-12-28 against WHO's GHO API: the latest year is still **2024**; there is no 2025 estimate. Every record is stamped by WHO 2026-05-08 (17 months after 2024 ended), and a fresh download matched our cache exactly. WHO's indicator page narrative still quotes 2023 and says releases are annual. The vintage is computed from the raw file (`analytics/vintage.py`, in `/api/overview` and `/api/meta`) and shown beside the hero figure, the dot-map headline and the global headline number, with the note that household energy estimates lag about two years because they are modelled from national surveys and censuses.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

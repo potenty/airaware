@@ -9,14 +9,15 @@ import { Caveat, EvidenceTag } from "../ui";
 import { api } from "@/lib/api";
 import { interval, people, pct } from "@/lib/format";
 import { FUEL_COLOR, FUEL_SHORT } from "@/lib/palette";
-import type { DotCountry, Dots } from "@/lib/types";
+import type { DotCountry, Dots, Vintage } from "@/lib/types";
+import VintageNote from "./Vintage";
 
 /**
  * Every dot is real: one WebGL circle per 100,000 people without clean cooking,
  * placed inside national borders (a visual unit, not household locations).
  * All dots are one GeoJSON source drawn by MapLibre's GPU circle layer — no DOM nodes.
  */
-export default function EveryDot({ year }: { year: number }) {
+export default function EveryDot({ year, vintage }: { year: number; vintage?: Vintage }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -154,6 +155,7 @@ export default function EveryDot({ year }: { year: number }) {
               {bn ? <>{bn} billion people cook without clean fuel. <span className="text-ink-2">each dot is 100,000 of them.</span></> : "each dot is 100,000 people"}
             </h2>
             {data && <p className="mt-3 text-[13px] text-ink-2"><span className="tnum text-ink">{data.dots_total.toLocaleString("en")}</span> dots across <span className="tnum text-ink">{data.countries.filter((c) => c.dots > 0).length}</span> countries · <EvidenceTag e="derived" /></p>}
+            <VintageNote v={vintage} short className="mt-1" />
             <div className="mt-5 max-w-sm"><CountrySearch size="sm" label="Find a country on the dot map" placeholder="Find a country" onPick={(c) => pick(c.iso3, c.name)} /></div>
           </div>
         </div>

@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field, field_validator
 from airaware import catalog, chemistry
 from airaware.analytics import alerts as alerts_mod
 from airaware.analytics import dots as dots_mod
+from airaware.analytics import vintage as vintage_mod
 from airaware.analytics import engine, overview, panel, profile, scenarios, sensitivity, vulnerability
 from airaware.analytics.allocation import RULES, AllocationParams
 from airaware.analytics.engine import Config, Scope
@@ -124,6 +125,7 @@ def meta():
     return ok({
         "built_at": m["built_at"], "retrieved_earliest": retrieved[0], "retrieved_latest": retrieved[-1],
         "years": {"min": panel.YEAR_MIN, "max": panel.YEAR_MAX, "default": panel.YEAR_MAX},
+        "vintage": vintage_mod.clean_fuel_vintage(),
         "sources": catalog.sources_as_dicts(),
         "raw_files": m["raw_files"], "transformations": m["transformations"],
         "boundary_notes": m["boundary_notes"],
@@ -203,7 +205,7 @@ def missingness_diagnostic(year: int = panel.YEAR_MAX) -> dict:
 # --------------------------------------------------------------------------- data
 @app.get("/api/overview")
 def get_overview(year: int = Query(panel.YEAR_MAX, ge=panel.YEAR_MIN, le=panel.YEAR_MAX)):
-    return ok(overview.overview(year))
+    return ok({**overview.overview(year), "vintage": vintage_mod.clean_fuel_vintage()})
 
 
 LAYER_PCT_BREAKS = [5, 20, 40, 60, 80, 95]

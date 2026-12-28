@@ -81,3 +81,12 @@ def test_endpoints():
 def test_no_encyclopaedia_sources():
     for s in chemistry.SOURCES.values():
         assert "wikipedia" not in (s["url"] + s["citation"] + s["read_from"]).lower()
+
+
+def test_vintage_from_raw_data():
+    from airaware.analytics import panel, vintage
+    v = vintage.clean_fuel_vintage()
+    assert v["latest_year"] == panel.YEAR_MAX  # app's year range ends where WHO's series ends
+    assert v["who_published"] and v["lag_years"] >= 0
+    r = client.get("/api/overview", params={"year": 2024}).json()
+    assert r["vintage"]["latest_year"] == v["latest_year"]

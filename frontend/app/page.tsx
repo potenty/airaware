@@ -7,6 +7,8 @@ import Hero from "@/components/home/Hero";
 import ExposureDots from "@/components/home/ExposureDots";
 import EveryDot from "@/components/home/EveryDot";
 import HowItWorks from "@/components/home/HowItWorks";
+import Breathing from "@/components/home/Breathing";
+import VintageNote from "@/components/home/Vintage";
 import OverlookedSlope from "@/components/home/OverlookedSlope";
 import LineChart from "@/components/charts/LineChart";
 import { BarList, Dumbbell, IntervalTrack } from "@/components/charts/Bars";
@@ -47,11 +49,13 @@ export default function Home() {
 
   return (
     <>
-      <Hero peopleWithout={k?.people_without ?? null} year={year} />
+      <Hero peopleWithout={k?.people_without ?? null} year={year} vintage={ov.data?.vintage} />
 
       {ov23.data ? <ExposureDots ov={ov23.data} /> : <div className="h-[60vh]"><Loading /></div>}
 
-      <EveryDot year={year} />
+      <EveryDot year={year} vintage={ov.data?.vintage} />
+
+      <Breathing />
 
       <HowItWorks />
 
@@ -66,6 +70,7 @@ export default function Home() {
               </p>
               <p className="mt-5 max-w-xl text-lg text-ink-2">people without primary reliance on clean cooking in {year} — the sum of WHO country estimates across {k.people_without_countries} countries, multiplied by UN population estimates.</p>
               <div className="mt-3 flex flex-wrap items-center gap-4"><EvidenceTag e="derived" /><span className="text-[13px] text-ink-3">Country uncertainty intervals cannot be summed, so no global interval is shown for this total.</span></div>
+              <VintageNote v={ov.data?.vintage} year={year} className="mt-3 max-w-xl" />
               <p className="mt-8 text-ink-2">The ten largest countries hold <span className="tnum text-ink">{pct((k.top10_share ?? 0) * 100)}</span> of them.</p>
             </Reveal>
             <Reveal delay={150} className="space-y-10 self-end">
