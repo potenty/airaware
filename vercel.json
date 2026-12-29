@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "airaware-api": {
+      "root": "backend",
+      "framework": "fastapi",
+      "entrypoint": "airaware.api.app:app"
+    },
+    "airaware": {
+      "root": "frontend",
+      "framework": "nextjs",
+      "buildCommand": "npm run build"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "airaware-api" } },
+    { "source": "/(.*)", "destination": { "service": "airaware" } }
+  ]
+}

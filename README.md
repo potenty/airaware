@@ -19,7 +19,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # ru
 # frontend (Node 22+)
 cd frontend
 npm install
-npm run dev -- --port 3210                           # proxies /api/* to AIRAWARE_API (default http://127.0.0.1:8000)
+npm run dev -- --port 3210                           # in development, proxies /api/* to the API on 127.0.0.1:8000
 ```
 
 Open http://localhost:3210.

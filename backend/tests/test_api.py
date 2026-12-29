@@ -51,3 +51,10 @@ def test_sensitivity_and_vulnerability():
     assert s["weights"]["applicable"] and s["data"]["countries"]
     v = client.get("/api/vulnerability").json()
     assert v["dimensions"] and v["pairs"]
+
+
+def test_health_reports_processed_data_present():
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    j = r.json()
+    assert j["ok"] is True and all(j["processed"].values()) and "vintage.json" in j["processed"]

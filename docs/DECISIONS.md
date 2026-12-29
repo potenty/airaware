@@ -65,11 +65,27 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **Lost dot:** found while testing. Kiribati's one dot was silently never drawn, because its atolls straddle the antimeridian and rejection sampling across a near-global bounding box never landed. Sampling is now done part by part, weighted by area, with a guaranteed-inside fallback point for slivers. The total is 19,900 dots (it showed 19,899), and drawn = reported = sum of countries, which a test now checks. Dot positions in multi-part countries changed as a result; they were always a visual unit.
     - **Zoom:** the home dot map zooms with Ctrl/⌘ + scroll and pinch (MapLibre cooperative gestures), so plain scrolling still scrolls the page.
 
-38. **Deployment (Render Blueprint, `render.yaml`).** Two free web services: `airaware-api` (FastAPI) and `airaware` (Next.js, which proxies `/api`). `AIRAWARE_API` is a literal public URL, because `fromService` host references resolve to an internal name. The API reads only committed `backend/data/processed/`. The data vintage moved from a runtime read of the gitignored raw GHO download into `processed/vintage.json`, written by the pipeline. A rebuild from the same raw files left every other processed file byte-identical except `manifest.json`, which now carries the "WHO states no confidence level" wording that `build.py` already had. A sleeping backend shows "We couldn't reach the data", and the client retries for about 90 s with backoff. Gateway errors and Render's body-less 404 count as unreachable, never as "not found". The proxy timeout is 120 s, so a cold start can complete.
+38. **Deployment, first version (Render Blueprint; superseded by item 40).** Two free web services: `airaware-api` (FastAPI) and `airaware` (Next.js, which proxies `/api`). `AIRAWARE_API` is a literal public URL, because `fromService` host references resolve to an internal name. The API reads only committed `backend/data/processed/`. The data vintage moved from a runtime read of the gitignored raw GHO download into `processed/vintage.json`, written by the pipeline. A rebuild from the same raw files left every other processed file byte-identical except `manifest.json`, which now carries the "WHO states no confidence level" wording that `build.py` already had. A sleeping backend shows "We couldn't reach the data", and the client retries for about 90 s with backoff. Gateway errors and Render's body-less 404 count as unreachable, never as "not found". The proxy timeout is 120 s, so a cold start can complete.
 
 39. **Requirements split by role.** `requirements.txt` is what the API needs at runtime (fastapi, uvicorn, pydantic, numpy, pandas, pyarrow, shapely), because hosts install that file. `requirements-pipeline.txt` adds geopandas, pyogrio and requests, which only `airaware.pipeline` and `airaware.ingest` import. `requirements-dev.txt` adds pytest and httpx. scipy was removed because nothing in the repo imports it. Verified two ways:
     - the API served all 17 endpoints with imports of pyogrio, scipy, geopandas and requests blocked;
     - a fresh venv built from `requirements.txt` alone also served all 17. That venv's site-packages is 288 MB on macOS arm64; Linux wheels differ in size.
+
+40. **Deployment on Vercel services (`vercel.json`).** This replaces item 38. One origin serves both services:
+    - `/api/*` goes to the FastAPI service in `backend/`, and everything else to Next.js in `frontend/`.
+    - Vercel passes the path through intact (vercel.com/docs/services/routing: `/api/users` reaches the service as `/api/users`), so the FastAPI routes stay under `/api`.
+
+    Changes from Vercel's suggested config:
+    - Added `"entrypoint": "airaware.api.app:app"`. Vercel only auto-detects `app` in `app.py`, `main.py` and similar files at the service root or in `src/` or `app/`, and ours lives in `airaware/api/app.py`.
+    - Dropped the Python `buildCommand` (`pip install -r requirements.txt`). Vercel installs `requirements.txt` itself.
+    - The Next build command is plain `npm run build`, so the `prebuild` step that copies the MapLibre worker still runs and Vercel's install is not repeated.
+
+    Other changes:
+    - Removed the Next `/api` rewrite and `AIRAWARE_API` from production. Only `next dev` keeps a rewrite, to `127.0.0.1:8000`.
+    - Deleted `render.yaml`. Its frontend depended on that rewrite.
+    - Python is pinned to 3.12 in `backend/.python-version`. That is Vercel's default and the version every dependency was tested on, so a change to the default cannot silently change it.
+    - `/api/health` reports whether each committed processed file is present and returns 503 if any is missing. One request after deploy shows whether the data shipped in the function bundle.
+    - The client-side retry and the "We couldn't reach the data" state are unchanged.
 
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.

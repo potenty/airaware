@@ -115,7 +115,14 @@ class CompareIn(BaseModel):
 # --------------------------------------------------------------------------- metadata
 @app.get("/api/health")
 def health():
-    return {"ok": True}
+    """Liveness plus a deploy check: are the committed processed data files present in this bundle?"""
+    from airaware.config import PROCESSED_DIR
+    files = {p: (PROCESSED_DIR / p).is_file() for p in PROCESSED_FILES}
+    return JSONResponse({"ok": all(files.values()), "processed": files}, status_code=200 if all(files.values()) else 503)
+
+
+PROCESSED_FILES = ("observations.parquet", "countries.parquet", "aggregates.parquet", "boundaries.geojson",
+                   "neighbors.json", "manifest.json", "quality.json", "vintage.json")
 
 
 @app.get("/api/meta")

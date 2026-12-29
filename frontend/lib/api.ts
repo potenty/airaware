@@ -7,7 +7,7 @@ export class ApiError extends Error {
 }
 
 export const UNREACHABLE =
-  "We couldn't reach the data. The analysis service may be starting up after a quiet period, which can take up to a minute; this page keeps retrying.";
+  "We couldn't reach the data. The analysis service may be starting up; this page keeps retrying.";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
