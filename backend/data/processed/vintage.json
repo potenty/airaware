@@ -1,0 +1,14 @@
+{
+  "indicator": "PHE_HHAIR_PROP_POP_CLEAN_FUELS",
+  "latest_year": 2024,
+  "first_year": 2000,
+  "who_published": "2026-05-08",
+  "who_publication_dates": [
+    "2026-05-08"
+  ],
+  "retrieved_at": "2026-12-28T08:18:08+00:00",
+  "lag_months_after_year_end": 17,
+  "lag_years": 2,
+  "note": "Global household energy estimates lag by roughly two years, because WHO models them from national household surveys and censuses.",
+  "evidence": "observed"
+}

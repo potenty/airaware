@@ -10,6 +10,7 @@ Outputs (data/processed/):
   neighbors.json        land-border neighbours (computed from unsimplified polygons)
   manifest.json         provenance: every raw file, its URL, retrieval time, hash
   quality.json          data-quality report (see pipeline/quality.py)
+  vintage.json          WHO publication date and lag of the clean-fuel series (analytics/vintage.py)
 
 Rules enforced here:
   * no value is invented: rows without a numeric value are dropped, never zero-filled
@@ -26,6 +27,7 @@ import geopandas as gpd
 import pandas as pd
 
 from airaware import catalog
+from airaware.analytics import vintage
 from airaware.config import (BOUNDARIES_PATH, COUNTRIES_PATH, MANIFEST_PATH, NEIGHBORS_PATH,
                              OBSERVATIONS_PATH, PROCESSED_DIR)
 from airaware.ingest import boundaries, who_gho, worldbank
@@ -231,6 +233,7 @@ def main(refresh: bool = False) -> None:
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, default=str))
     report = quality.build_report(obs, countries)
     quality.write(report)
+    vintage.write()
     print(f"observations: {len(obs):,} rows, {obs.iso3.nunique()} geographies, "
           f"{obs.indicator.nunique()} indicators; countries: {len(countries)}")
 

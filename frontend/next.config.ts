@@ -6,6 +6,8 @@ const API = process.env.AIRAWARE_API ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // A free-tier backend sleeps when idle and takes up to a minute to wake; let the proxy wait for it.
+  experimental: { proxyTimeout: 120_000 },
   partialPrefetching: true,
   turbopack: {
     rules: {

@@ -1,7 +1,8 @@
 """Data vintage of the canonical WHO clean-fuel series: latest year, WHO's publication date, lag.
 
-Read from the raw GHO download (its per-record `Date` field is WHO's publication timestamp),
-so the figure shown next to headline numbers is derived from the data, not typed in.
+Computed by the pipeline from the raw GHO download (its per-record `Date` field is WHO's
+publication timestamp) and stored in processed/vintage.json, so the figure shown next to headline
+numbers is derived from the data, not typed in, and the API needs no raw files at runtime.
 """
 from __future__ import annotations
 
@@ -9,14 +10,24 @@ import json
 from datetime import date
 from functools import lru_cache
 
-from airaware.ingest import who_gho
-from airaware.ingest.http import raw_path
+from airaware.config import PROCESSED_DIR
+
+VINTAGE_PATH = PROCESSED_DIR / "vintage.json"
 
 CODE = "PHE_HHAIR_PROP_POP_CLEAN_FUELS"
 
 
 @lru_cache(maxsize=1)
 def clean_fuel_vintage() -> dict:
+    """The stored vintage written by the pipeline (processed/vintage.json)."""
+    return json.loads(VINTAGE_PATH.read_text())
+
+
+def compute() -> dict:
+    """Pipeline only: derive the vintage from the raw GHO download."""
+    from airaware.ingest import who_gho
+    from airaware.ingest.http import raw_path
+
     df = who_gho.load(CODE)
     latest = int(df["TimeDim"].max())
     pub = sorted(set(str(d)[:10] for d in df["Date"].dropna()))
@@ -36,3 +47,9 @@ def clean_fuel_vintage() -> dict:
                  "national household surveys and censuses."),
         "evidence": "observed",
     }
+
+
+def write() -> dict:
+    v = compute()
+    VINTAGE_PATH.write_text(json.dumps(v, indent=2))
+    return v

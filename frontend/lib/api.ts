@@ -6,22 +6,47 @@ export class ApiError extends Error {
   }
 }
 
-async function req<R>(path: string, init?: RequestInit): Promise<R> {
+export const UNREACHABLE =
+  "We couldn't reach the data. The analysis service may be starting up after a quiet period, which can take up to a minute; this page keeps retrying.";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** True when the response is the hosting layer, not the API: gateway errors, or a 404 with no JSON body. */
+function unreachable(res: Response, body: unknown): boolean {
+  if ([500, 502, 503, 504].includes(res.status)) return true;
+  return res.status === 404 && (typeof body !== "object" || body === null || !("detail" in body));
+}
+
+async function once<R>(path: string, init?: RequestInit): Promise<R> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
   } catch {
-    throw new ApiError(0, "The analysis service could not be reached. Is the backend running?");
+    throw new ApiError(0, UNREACHABLE);
   }
   if (!res.ok) {
-    let msg = `${res.status} ${res.statusText}`;
+    let body: unknown = null;
     try {
-      const j = await res.json();
-      msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail ?? j);
+      body = await res.json();
     } catch {}
-    throw new ApiError(res.status, msg);
+    if (unreachable(res, body)) throw new ApiError(0, UNREACHABLE);
+    const d = (body as { detail?: unknown } | null)?.detail;
+    throw new ApiError(res.status, typeof d === "string" ? d : body ? JSON.stringify(d ?? body) : `${res.status} ${res.statusText}`);
   }
   return res.json() as Promise<R>;
+}
+
+/** Fetch from the API, retrying while it is unreachable (a sleeping host wakes on the first request). */
+async function req<R>(path: string, init?: RequestInit): Promise<R> {
+  const waits = [2000, 4000, 8000, 15000, 30000, 30000];
+  for (let i = 0; ; i++) {
+    try {
+      return await once<R>(path, init);
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.status !== 0 || i >= waits.length) throw e;
+      await sleep(waits[i]);
+    }
+  }
 }
 
 const cache = new Map<string, Promise<unknown>>();

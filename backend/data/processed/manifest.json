@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-28T08:46:53+00:00",
+  "built_at": "2026-12-29T03:57:53+00:00",
   "raw_files": {
     "who_gho/PHE_HHAIR_PROP_POP_CLEAN_FUELS": {
       "url": "https://ghoapi.azureedge.net/api/PHE_HHAIR_PROP_POP_CLEAN_FUELS",
@@ -159,7 +159,7 @@
     "uhc_index": 4680
   },
   "transformations": [
-    "WHO GHO: kept SpatialDimType=COUNTRY rows (aggregates stored separately); mapped RESIDENCEAREATYPE/HOUSEHOLDCOOKINGFUEL dimensions to indicator ids; kept Low/High as published 95% uncertainty bounds.",
+    "WHO GHO: kept SpatialDimType=COUNTRY rows (aggregates stored separately); mapped RESIDENCEAREATYPE/HOUSEHOLDCOOKINGFUEL dimensions to indicator ids; kept Low/High as published uncertainty bounds (low/high; WHO states no confidence level).",
     "WHO AIR_52: kept both-sexes, all-cause (GHE000000) rows only.",
     "World Bank WDI: dropped aggregate economies (region id 'NA'); dropped null values (never zero-filled).",
     "Natural Earth: ISO_A3_EH used as key (ADM0_A3 where -99); Kosovo KOS\u2192XKX; Somaliland, N. Cyprus and Siachen kept as unmatched polygons; same-code parts dissolved; geometry simplified at 0.03\u00b0 (topology preserved) for display; neighbours computed before simplification.",
