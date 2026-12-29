@@ -1,0 +1,4 @@
+# Tests (pytest); some tests read boundaries with geopandas.
+-r requirements-pipeline.txt
+httpx==0.29.0
+pytest==9.2.0

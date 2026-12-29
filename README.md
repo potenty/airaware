@@ -12,7 +12,7 @@ units because no comparable cost data exist.
 ```bash
 # backend (Python 3.12)
 cd backend
-python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # runtime + pipeline + tests
 .venv/bin/python -m airaware.pipeline.build          # uses cached raw data; add --refresh to re-download
 .venv/bin/uvicorn airaware.api.app:app --port 8000
 

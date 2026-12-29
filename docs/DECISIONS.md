@@ -67,6 +67,10 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
 38. **Deployment (Render Blueprint, `render.yaml`).** Two free web services: `airaware-api` (FastAPI) and `airaware` (Next.js, which proxies `/api`). `AIRAWARE_API` is a literal public URL, because `fromService` host references resolve to an internal name. The API reads only committed `backend/data/processed/`. The data vintage moved from a runtime read of the gitignored raw GHO download into `processed/vintage.json`, written by the pipeline. A rebuild from the same raw files left every other processed file byte-identical except `manifest.json`, which now carries the "WHO states no confidence level" wording that `build.py` already had. A sleeping backend shows "We couldn't reach the data", and the client retries for about 90 s with backoff. Gateway errors and Render's body-less 404 count as unreachable, never as "not found". The proxy timeout is 120 s, so a cold start can complete.
 
+39. **Requirements split by role.** `requirements.txt` is what the API needs at runtime (fastapi, uvicorn, pydantic, numpy, pandas, pyarrow, shapely), because hosts install that file. `requirements-pipeline.txt` adds geopandas, pyogrio and requests, which only `airaware.pipeline` and `airaware.ingest` import. `requirements-dev.txt` adds pytest and httpx. scipy was removed because nothing in the repo imports it. Verified two ways:
+    - the API served all 17 endpoints with imports of pyogrio, scipy, geopandas and requests blocked;
+    - a fresh venv built from `requirements.txt` alone also served all 17. That venv's site-packages is 288 MB on macOS arm64; Linux wheels differ in size.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.
