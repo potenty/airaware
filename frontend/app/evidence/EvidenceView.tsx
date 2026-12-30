@@ -22,7 +22,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
     name: "OnStove",
     who: "KTH Division of Energy Systems with partners incl. Clean Cooking Alliance and WRI · open source (MIT), Python",
     what: "Raster-based geospatial cost–benefit tool for clean cooking. In each grid cell it picks the stove with the highest net benefit: reduced illness and death, time saved and emissions, minus capital, fuel and operation and maintenance costs. Its documentation calls the results an upper bound on net benefits. Applied to sub-Saharan Africa (Khavari et al., Nature Sustainability, 2023); any study area can be configured.",
-    differs: "OnStove answers ‘which stove where, at what net benefit’ with cost and health parameters. AirAware has no cost model and works at country level; it focuses on transparent prioritisation and on who conventional rules overlook.",
+    differs: "OnStove answers ‘which stove, where, at what net benefit’ inside a study area. AirAware answers the step before: which countries to start with, across every country WHO estimates, ranked by need and by whether each country’s own trend is moving at all. The two fit together; cost data from models like OnStove is on the roadmap.",
     sources: [
       { label: "OnStove documentation", url: "https://onstove-documentation.readthedocs.io/en/latest/onstove_model.html" },
       { label: "GitHub repository", url: "https://github.com/Open-Source-Spatial-Clean-Cooking-Tool/OnStove" },
@@ -33,7 +33,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
     name: "Energy Access Explorer",
     who: "World Resources Institute with partners · open source",
     what: "Online geospatial platform that combines more than 50 datasets per geography on energy demand, supply and infrastructure, using multi-criteria analysis to support energy planning in selected countries in Africa and Asia, including county- and state-level plans. Its datasets are mostly electricity-related; clean cooking is a stated use case.",
-    differs: "EAE works within individual countries and their subnational areas. AirAware is global and national, cooking-specific, and exposes strategy trade-offs and missing-data effects explicitly.",
+    differs: "EAE plans within a chosen country, mostly around electricity. AirAware compares countries on cooking alone, so a funder choosing between countries sees the trade-offs between strategies, and the effect of missing data, side by side.",
     sources: [
       { label: "EAE · About", url: "https://www.energyaccessexplorer.org/about" },
       { label: "WRI initiative page", url: "https://www.wri.org/initiatives/energy-access-explorer" },
@@ -54,7 +54,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
     name: "Tracking SDG7 / ESMAP MTF",
     who: "SDG 7 custodian agencies (IEA, IRENA, UNSD, World Bank, WHO); MTF by ESMAP, World Bank",
     what: "Tracking SDG 7: The Energy Progress Report reports progress on SDG 7 (2024 edition checked). The Multi-Tier Framework uses household surveys in a growing number of countries to measure access beyond binary measures (‘connected or not’, ‘solid versus nonsolid fuels’), including access to modern cooking services.",
-    differs: "Monitoring and survey frameworks rather than decision-support tools. MTF survey data could later add tiered cooking access where countries were surveyed.",
+    differs: "Tracking SDG7 reports progress against 2030 from the custodian agencies’ data. AirAware takes the same WHO series down to each country’s own 2000–2024 trajectory and names which countries are not on a path, with the projection method fixed in advance and its spread reported. MTF survey data, where countries were surveyed, is on the roadmap.",
     sources: [
       { label: "Tracking SDG7 2024 (WHO)", url: "https://www.who.int/publications/m/item/tracking-sdg7--the-energy-progress-report-2024" },
       { label: "ESMAP MTF · About", url: "https://mtfenergyaccess.esmap.org/about/" },
@@ -305,7 +305,18 @@ export default function EvidenceView() {
         </ul>
       </Section>
 
-      <Section id="landscape" kicker="Related tools" title="where airaware fits">
+      <Section id="landscape" kicker="Related tools" title="what airaware adds">
+        <div className="mb-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+          <div className="space-y-3 text-[15px] leading-relaxed text-ink-2">
+            <p className="text-ink">Household air pollution is a specific cause with a specific fix, and only a specific population has it.</p>
+            <p>The cause is burning solid fuel and kerosene to cook. The fix is clean cooking: LPG, electricity, biogas and other clean fuels. WHO already publishes who lacks it, country by country. When the fix is known, the useful question is not who is affected but who is not on a path to getting it, and where the next stove or fuel subsidy should go.</p>
+          </div>
+          <ul className="space-y-2 self-end text-[14px] leading-relaxed text-ink-2">
+            <li><span className="text-ink">Trajectories, not snapshots:</span> each country&rsquo;s own 25-year trend, projected by a method fixed before the results, with countries that are not moving at all named (<a href="/off-track" className="underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember">off track</a>).</li>
+            <li><span className="text-ink">Every country, on cooking alone,</span> with WHO&rsquo;s uncertainty intervals carried into every ranking and sensitivity run.</li>
+            <li><span className="text-ink">The choice made visible:</span> five prioritisation strategies side by side, the countries each one overlooks, and how missing data moves the result.</li>
+          </ul>
+        </div>
         <ul className="divide-y divide-[var(--hair-2)]">
           {LANDSCAPE.map((t) => (
             <li key={t.name} className="grid gap-4 py-6 md:grid-cols-[14rem_1fr_1fr]">
