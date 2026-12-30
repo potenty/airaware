@@ -9,6 +9,7 @@ import CountrySearch from "./CountrySearch";
 
 const LINKS = [
   { href: "/", label: "Global" },
+  { href: "/off-track", label: "Off track" },
   { href: "/atlas", label: "Atlas" },
   { href: "/country", label: "Regions" },
   { href: "/breathing", label: "Breathing" },

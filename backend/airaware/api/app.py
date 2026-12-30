@@ -23,6 +23,7 @@ from airaware import catalog, chemistry
 from airaware.analytics import alerts as alerts_mod
 from airaware.analytics import dots as dots_mod
 from airaware.analytics import vintage as vintage_mod
+from airaware.analytics import off_track as off_track_mod
 from airaware.analytics import engine, overview, panel, profile, scenarios, sensitivity, vulnerability
 from airaware.analytics.allocation import RULES, AllocationParams
 from airaware.analytics.engine import Config, Scope
@@ -118,6 +119,8 @@ def health():
     """Liveness plus a deploy check: are the committed processed data files present in this bundle?"""
     from airaware.config import PROCESSED_DIR
     files = {p: (PROCESSED_DIR / p).is_file() for p in PROCESSED_FILES}
+    files.update({f"analysis/off_track/results/{p}": (off_track_mod.DIR / "results" / p).is_file()
+                  for p in ("summary.json", "projections.csv")})
     return JSONResponse({"ok": all(files.values()), "processed": files}, status_code=200 if all(files.values()) else 503)
 
 
@@ -228,6 +231,11 @@ def _breaks(v: pd.Series, unit: str, kind: str) -> list[float]:
         return LAYER_PCT_BREAKS
     qs = np.unique(np.quantile(v, [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6]))
     return [float(f"{q:.2g}") for q in qs]
+
+
+@app.get("/api/off-track")
+def off_track_route():
+    return ok(off_track_mod.off_track())
 
 
 @app.get("/api/dots")

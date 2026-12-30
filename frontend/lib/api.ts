@@ -73,6 +73,7 @@ export const api = {
   country: (iso3: string, year: number) => cached(`country:${iso3}:${year}`, () => req<T.Profile>(`/country/${iso3}?year=${year}`)),
   dots: (year: number) => cached(`dots:${year}`, () => req<T.Dots>(`/dots?year=${year}`)),
   chemistry: () => cached("chemistry", () => req<T.Chemistry>("/chemistry")),
+  offTrack: () => cached("offTrack", () => req<T.OffTrack>("/off-track")),
   quality: () => cached("quality", () => req<T.Quality>("/quality")),
   vulnerability: (year: number, thresholds?: Record<string, number>) =>
     req<T.Vulnerability>(`/vulnerability?year=${year}${thresholds ? `&thresholds=${encodeURIComponent(JSON.stringify(thresholds))}` : ""}`),

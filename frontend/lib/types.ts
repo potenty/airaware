@@ -191,3 +191,22 @@ export interface Vintage {
   indicator: string; latest_year: number; first_year: number; who_published: string | null; who_publication_dates: string[];
   retrieved_at: string | null; lag_months_after_year_end: number | null; lag_years: number | null; note: string; evidence: Evidence;
 }
+
+export interface OffTrackPoint { year: number; value: number; low: number; high: number }
+export interface OffTrackCountry {
+  iso3: string; name: string; direction: "flat" | "negative"; clean_2000: number; clean_2024: number;
+  slope_pp_per_yr: number; people_without_2024: number; series: OffTrackPoint[];
+}
+export interface OffTrack {
+  evidence: "derived"; series: string; threshold_pct: number;
+  countries_total: number; already_95: number; countries_projected: number; people_without_projected: number;
+  no_date: { count: number; people_without_2024: number; countries: OffTrackCountry[] };
+  off_2030: { primary: number; by_method: Record<string, number>; spread: [number, number]; people_without_2024_primary: number; bound_paths: [number, number] };
+  century: {
+    primary: number; by_method: Record<string, number>; spread: [number, number]; people_without_2024_primary: number;
+    core_all_methods: number; core_people_without_2024: number; core_countries: string[]; bound_paths: [number, number];
+    window_2015_2024: number; threshold_99: number; window_flips: number; horizon_years: number; data_years: number;
+  };
+  direction_counts: Record<string, number>;
+  methods: { primary: string; comparators: string[]; prespecified_in: string };
+}

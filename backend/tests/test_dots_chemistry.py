@@ -102,3 +102,16 @@ def test_zero_dot_countries_keep_their_interval():
     assert "people_without_high" not in usa  # never rendered as a count of people
     assert usa["income_level"] == "High income"
     assert sum(c["dots"] for c in d["countries"]) == d["dots_total"]  # zero-dot rows add nothing
+
+
+def test_off_track_serves_groups_not_dates():
+    r = client.get("/api/off-track")
+    assert r.status_code == 200
+    j = r.json()
+    assert j["evidence"] == "derived"
+    assert j["no_date"]["count"] == len(j["no_date"]["countries"]) == 8
+    assert j["countries_projected"] + j["already_95"] == j["countries_total"]
+    assert j["century"]["core_all_methods"] <= j["century"]["primary"] <= j["century"]["spread"][1]
+    assert j["off_2030"]["spread"][0] <= j["off_2030"]["primary"] <= j["off_2030"]["spread"][1]
+    body = r.text
+    assert '"logistic_year"' not in body and "_year\"" not in body  # no per-country projected years
