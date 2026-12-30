@@ -153,8 +153,9 @@ def meta():
                          "reason": "No comparable, openly licensed cross-country cost dataset. AirAware allocates "
                                    "hypothetical resource units instead of money."},
                         {"id": "subnational", "label": "Subnational estimates", "available": False,
-                         "reason": "WHO and WDI series used here are national. Subnational survey data (e.g. DHS) "
-                                   "are not yet integrated; all results are country-level."}],
+                         "reason": "WHO and the World Bank publish these series nationally, the level at which "
+                                   "clean-cooking targets are set. Subnational survey data (DHS, MICS) are the next "
+                                   "data step on the roadmap; until then all results are country-level."}],
         "allocation_rules": list(RULES),
         "alert_rules": alerts_mod.RULES,
     })

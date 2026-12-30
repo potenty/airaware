@@ -116,8 +116,8 @@ STRATEGIES: dict[str, Strategy] = {s.id: s for s in [
 ]}
 
 ILLUSTRATIVE_WEIGHTS_NOTE = (
-    "Default weights are illustrative choices made by AirAware to represent each strategy's intent. "
-    "They are not scientifically validated and should be adjusted to reflect a programme's values."
+    "Default weights are illustrative choices that express each strategy's intent, not validated values. "
+    "A programme sets its own; the sensitivity tools show how far rankings move when the weights change."
 )
 
 

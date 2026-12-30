@@ -6,6 +6,7 @@ import { isNum } from "@/lib/format";
 import { PILLAR_LABEL, PILLAR_ORDER, STRATEGY_COLOR, STRATEGY_LABEL, STRATEGY_ORDER } from "@/lib/palette";
 import type { Evidence, PillarId, StrategyId } from "@/lib/types";
 import { useAsync } from "@/lib/useApi";
+import { JudgementCalls, OffTrackMethod, Roadmap, Scope, VintageStrip } from "./EvidenceSections";
 
 const CLASSES: { e: Evidence; title: string; body: string; example: string }[] = [
   { e: "observed", title: "Observed", body: "Values reported by a source from a census, survey or registry, used as published.", example: "UN population; World Bank poverty headcount from a household survey year." },
@@ -64,6 +65,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
 export default function EvidenceView() {
   const meta = useAsync(() => api.meta(), []);
   const q = useAsync(() => api.quality(), []);
+  const ot = useAsync(() => api.offTrack(), []);
   if (meta.loading && !meta.data) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><Loading /></div>;
   if (meta.error) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><ErrorState error={meta.error} /></div>;
   const m = meta.data!;
@@ -72,26 +74,16 @@ export default function EvidenceView() {
   return (
     <div className="mx-auto max-w-7xl px-5 sm:px-10">
       <PageHeader kicker="Evidence & methodology" title={<>how every number<br />is made</>}>
-        Datasets, transformations, formulas, assumptions and limitations behind AirAware — including what is not available. Data retrieved {m.retrieved_earliest.slice(0, 10)}
+        Every source with its vintage, every judgement call with its reason, and the method behind each number on this site. Data retrieved {m.retrieved_earliest.slice(0, 10)}
         {m.retrieved_latest.slice(0, 10) !== m.retrieved_earliest.slice(0, 10) ? `–${m.retrieved_latest.slice(0, 10)}` : ""}; build {m.built_at.slice(0, 16).replace("T", " ")} UTC.
       </PageHeader>
 
       <nav aria-label="On this page" className="rule flex flex-wrap gap-x-6 gap-y-2 py-4 text-[13px] text-ink-2">
-        {[["classes", "Evidence classes"], ["datasets", "Datasets"], ["uncertainty", "Uncertainty intervals"], ["dots", "Dot map"], ["methodology", "Methodology"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
+        {[["datasets", "Sources & vintage"], ["scope", "Scope"], ["classes", "Evidence classes"], ["uncertainty", "Uncertainty intervals"], ["off-track", "Off-track method"], ["calls", "Judgement calls"], ["methodology", "Methodology"], ["dots", "Dot map"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["roadmap", "Roadmap"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
       </nav>
 
-      <Section id="classes" kicker="Every number is labelled" title="four evidence classes">
-        <dl className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          {CLASSES.map((c) => (
-            <div key={c.e}>
-              <dt><EvidenceTag e={c.e} /><span className="font-display mt-2 block text-2xl font-light">{c.title.toLowerCase()}</span></dt>
-              <dd className="mt-2 text-[14px] leading-relaxed text-ink-2">{c.body}<span className="mt-2 block text-[12.5px] text-ink-3">e.g. {c.example}</span></dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section id="datasets" kicker="Dataset registry" title="sources">
+      <Section id="datasets" kicker="Every source, with its vintage" title="sources">
+        <VintageStrip v={m.vintage} />
         <div className="divide-y divide-[var(--hair-2)]">
           {m.sources.map((s) => (
             <article key={s.id} className="grid gap-6 py-8 lg:grid-cols-[18rem_1fr]">
@@ -126,6 +118,19 @@ export default function EvidenceView() {
         </details>
       </Section>
 
+      <Scope />
+
+      <Section id="classes" kicker="Every number is labelled" title="four evidence classes">
+        <dl className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+          {CLASSES.map((c) => (
+            <div key={c.e}>
+              <dt><EvidenceTag e={c.e} /><span className="font-display mt-2 block text-2xl font-light">{c.title.toLowerCase()}</span></dt>
+              <dd className="mt-2 text-[14px] leading-relaxed text-ink-2">{c.body}<span className="mt-2 block text-[12.5px] text-ink-3">e.g. {c.example}</span></dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
       <Section id="uncertainty" kicker="What the ranges mean" title="who uncertainty intervals">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-4 text-[14px] leading-relaxed text-ink-2">
@@ -147,6 +152,8 @@ export default function EvidenceView() {
         </div>
       </Section>
 
+      <OffTrackMethod d={ot.data} />
+
       <Section id="dots" kicker="Every dot is real" title="how the dot map is made">
         <div className="grid gap-10 lg:grid-cols-2 text-[14px] leading-relaxed text-ink-2">
           <div className="space-y-3">
@@ -155,7 +162,7 @@ export default function EvidenceView() {
           </div>
           <div className="space-y-3">
             <p><span className="text-ink">Position.</span> Dots are placed uniformly at random by area inside national borders (Natural Earth 1:50m), with a fixed seed so they never move between visits. They are a visual unit, each standing for 100,000 people. <span className="text-ink">They are not at real household locations</span>, and their spread inside a country carries no information — deserts get dots as readily as cities.</p>
-            <Caveat>Country level only. The map cannot show where within a country people lack clean cooking.</Caveat>
+            <Caveat>Dots are placed within national borders because the estimates are national. Where inside a country people lack clean cooking is the question the survey microdata on the roadmap answer.</Caveat>
           </div>
         </div>
       </Section>
@@ -211,6 +218,8 @@ export default function EvidenceView() {
           </div>
         </div>
       </Section>
+
+      <JudgementCalls />
 
       <Section id="quality" kicker="Coverage & recency" title="data quality">
         {q.loading && !q.data && <Loading />}
@@ -293,7 +302,6 @@ export default function EvidenceView() {
           {m.unavailable.map((u) => (
             <li key={u.id}><p className="text-ink">{u.label} <span className="ml-2 text-[11px] uppercase tracking-wider text-severe">unavailable</span></p><p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{u.reason}</p></li>
           ))}
-          <li><p className="text-ink">Subnational estimates <span className="ml-2 text-[11px] uppercase tracking-wider text-ember">not integrated</span></p><p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">DHS and MICS surveys publish cooking-fuel indicators for subnational regions in some countries. They are not yet integrated, so every map and profile is national; within-country inequality is invisible here.</p></li>
         </ul>
       </Section>
 
@@ -311,14 +319,16 @@ export default function EvidenceView() {
         <Caveat className="mt-4">Descriptions were checked on 28 December 2026 against each project&rsquo;s own pages, linked under each entry; points those pages did not confirm were removed. Projects change, so check the linked sources before citing.</Caveat>
       </Section>
 
+      <Roadmap />
+
       <Section id="validation" kicker="What has and has not been checked" title="validation status">
         <div className="grid gap-10 md:grid-cols-2">
           <div className="space-y-3 text-[14px] leading-relaxed text-ink-2">
             <p><span className="text-ink">Software tests</span> check that the code does what it claims: normalisation bounds, weight renormalisation, contributions summing to scores, missing data never becoming zero, allocations conserving units, deterministic sensitivity runs, API contracts.</p>
-            <p><span className="text-ink">Passing tests is not scientific validation.</span> No external review has assessed whether the pillar design, thresholds or weights are appropriate for any real allocation decision. The rankings have not been compared against expert prioritisations or programme outcomes.</p>
+            <p><span className="text-ink">Passing tests is not scientific validation.</span> The pillar design, thresholds and weights have not yet been reviewed externally, and the rankings have not been compared against expert prioritisations or programme outcomes. That review is on the roadmap.</p>
           </div>
           <div className="space-y-3">
-            <Caveat>Use AirAware to explore trade-offs and question assumptions, not to make funding decisions on its own.</Caveat>
+            <Caveat>AirAware is built to inform an allocation decision and make its trade-offs visible; the decision stays with the people accountable for it.</Caveat>
             <Caveat>Health-burden estimates (HAP death rate) are shown as context only; they are modeled largely from the same fuel-use data and would double-count exposure if scored.</Caveat>
             <Caveat>WHO clean-fuel and fuel-type series are different model vintages; AirAware uses the clean-fuel series for all scoring and the fuel-type series only descriptively.</Caveat>
           </div>

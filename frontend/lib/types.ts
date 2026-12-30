@@ -20,7 +20,7 @@ export interface PillarMeta {
 }
 export interface StrategyMeta { id: StrategyId; label: string; summary: string; kind: string; weights: Record<string, number>; rank_column: string | null }
 export interface Meta {
-  built_at: string; retrieved_earliest: string; retrieved_latest: string;
+  built_at: string; retrieved_earliest: string; retrieved_latest: string; vintage?: Vintage;
   years: { min: number; max: number; default: number };
   sources: Source[]; raw_files: Record<string, { url: string; retrieved_at: string; sha256: string; bytes: number; publisher_lastupdated?: string }>;
   transformations: string[]; boundary_notes: { unit: string; rule: string }[];

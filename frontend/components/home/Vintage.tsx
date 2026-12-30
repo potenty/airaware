@@ -17,7 +17,7 @@ export default function VintageNote({ v, year, className = "", short = false }: 
       <span className="text-ink-2">Latest WHO estimates: <span className="tnum text-ink">{v.latest_year}</span></span>
       {v.who_published && <> · published by WHO <span className="tnum">{fmt(v.who_published)}</span>{v.lag_months_after_year_end != null && <>, {v.lag_months_after_year_end} months after that year ended</>}</>}
       {year != null && year !== v.latest_year && <> · showing <span className="tnum">{year}</span></>}
-      . {v.note}
+      {" "}· counted by <a href="/evidence#scope" className="underline decoration-[var(--hair)] underline-offset-2 hover:text-ink">primary reliance</a>. {v.note}
     </p>
   );
 }

@@ -57,11 +57,16 @@ SOURCES: dict[str, Source] = {
                 "not observations. WHO publishes low/high uncertainty intervals (written as \"[UI 70-77]\" on its indicator page) without stating a confidence level; AirAware keeps them and labels them \"WHO uncertainty interval\"."
             ),
             limitations=[
-                "Model-based: values between and after surveys are interpolated or extrapolated.",
-                "Measures *primary* cooking fuel; stove stacking (using several fuels) is not captured.",
-                "Fuel reliance is a proxy for exposure — it is not a measurement of indoor PM2.5.",
-                "High-income countries are often assumed to be near-universal clean fuel users.",
-                "Country level only: no subnational variation.",
+                "Modelled between and after surveys: WHO's model fills the years with no survey, which is why "
+                "every value carries WHO's uncertainty interval.",
+                "Counts primary reliance, as SDG 7.1.2 defines it: a household using several fuels (stove "
+                "stacking) is counted by its main one. See Scope on the Evidence page.",
+                "Fuel reliance is the exposure measure that exists for every country; household PM2.5 is "
+                "measured in individual studies, not published as an open country series.",
+                "Where household energy surveys are sparse, mostly in high-income countries, the model sits at "
+                "or near 100% with wide intervals.",
+                "Country level, where clean-cooking targets are set; subnational estimates need survey "
+                "microdata (see Roadmap).",
             ],
             license="CC BY-NC-SA 3.0 IGO (WHO default data policy)",
             citation=(

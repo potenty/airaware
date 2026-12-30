@@ -86,7 +86,7 @@ export function PageHeader({ kicker, title, children }: { kicker: string; title:
   );
 }
 
-export function Section({ id, kicker, title, children, aside, className = "" }: { id?: string; kicker?: string; title?: React.ReactNode; children: React.ReactNode; aside?: React.ReactNode; className?: string }) {
+export function Section({ id, kicker, title, children, aside, className = "" }: { id?: string; kicker?: React.ReactNode; title?: React.ReactNode; children: React.ReactNode; aside?: React.ReactNode; className?: string }) {
   return (
     <section id={id} className={`rule py-12 sm:py-16 ${className}`} aria-labelledby={id ? `${id}-h` : undefined}>
       {(kicker || title) && (
