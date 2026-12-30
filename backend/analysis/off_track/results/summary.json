@@ -1,0 +1,82 @@
+{
+  "prespecification": "PRESPECIFICATION.md (committed before this script ran)",
+  "series": "WHO GHO PHE_HHAIR_PROP_POP_CLEAN_FUELS, total, central estimate, 2000-2024 (modelled)",
+  "vintage": {
+    "indicator": "PHE_HHAIR_PROP_POP_CLEAN_FUELS",
+    "latest_year": 2024,
+    "first_year": 2000,
+    "who_published": "2026-05-08",
+    "who_publication_dates": [
+      "2026-05-08"
+    ],
+    "retrieved_at": "2026-12-28T08:18:08+00:00",
+    "lag_months_after_year_end": 17,
+    "lag_years": 2,
+    "note": "Global household energy estimates lag by roughly two years, because WHO models them from national household surveys and censuses.",
+    "evidence": "observed"
+  },
+  "threshold_pct": 95.0,
+  "countries_total": 194,
+  "already_95": 91,
+  "countries_projected": 103,
+  "direction_counts_projected": {
+    "positive": 86,
+    "flat": 13,
+    "negative": 4
+  },
+  "direction_counts_all": {
+    "positive": 131,
+    "flat": 59,
+    "negative": 4
+  },
+  "H1_no_path_this_century": {
+    "primary_logistic": 31,
+    "by_method": {
+      "logistic": 31,
+      "linear": 46,
+      "log_deficit": 70
+    },
+    "spread": [
+      31,
+      70
+    ],
+    "logistic_lower_bound_path": 45,
+    "logistic_upper_bound_path": 29,
+    "logistic_2015_2024": 27,
+    "by_method_2015_2024": {
+      "logistic": 27,
+      "linear": 40,
+      "log_deficit": 59
+    },
+    "logistic_99pct": 50,
+    "people_without_2024_primary": 471311441.56000006
+  },
+  "H2_off_track_2030": {
+    "primary_logistic": 94,
+    "by_method": {
+      "logistic": 94,
+      "linear": 82,
+      "log_deficit": 98
+    },
+    "spread": [
+      82,
+      98
+    ],
+    "logistic_lower_bound_path": 102,
+    "logistic_upper_bound_path": 74,
+    "logistic_2015_2024": 91,
+    "people_without_2024_primary": 1927770915.9100003
+  },
+  "no_finite_date_by_method": {
+    "logistic": 8,
+    "linear": 9,
+    "log_deficit": 9
+  },
+  "on_track_2030_by_method": {
+    "logistic": 9,
+    "linear": 21,
+    "log_deficit": 5
+  },
+  "people_without_2024_all_projected": 1970295145.2500002,
+  "evidence": "derived (projection of WHO modelled estimates; not a forecast)"
+}
