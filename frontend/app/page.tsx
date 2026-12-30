@@ -8,6 +8,7 @@ import ExposureDots from "@/components/home/ExposureDots";
 import EveryDot from "@/components/home/EveryDot";
 import HowItWorks from "@/components/home/HowItWorks";
 import Breathing from "@/components/home/Breathing";
+import OpeningFrame from "@/components/home/OpeningFrame";
 import VintageNote from "@/components/home/Vintage";
 import OverlookedSlope from "@/components/home/OverlookedSlope";
 import LineChart from "@/components/charts/LineChart";
@@ -52,6 +53,8 @@ export default function Home() {
       <Hero peopleWithout={k?.people_without ?? null} year={year} vintage={ov.data?.vintage} />
 
       {ov23.data ? <ExposureDots ov={ov23.data} /> : <div className="h-[60vh]"><Loading /></div>}
+
+      <OpeningFrame />
 
       <EveryDot year={year} vintage={ov.data?.vintage} />
 
