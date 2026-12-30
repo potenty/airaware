@@ -17,7 +17,6 @@ import VintageNote from "./Vintage";
  * placed inside national borders (a visual unit, not household locations).
  * All dots are one GeoJSON source drawn by MapLibre's GPU circle layer — no DOM nodes.
  */
-const PER_DOT_HALF = 50_000; // a country rounds to its first dot at 50,000 people
 
 export default function EveryDot({ year, vintage }: { year: number; vintage?: Vintage }) {
   const el = useRef<HTMLDivElement>(null);
@@ -217,10 +216,12 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
                     {sel.people_without === 0
                       ? <p>WHO&rsquo;s central estimate is that everyone here cooks mainly with clean fuels, so no dots are drawn.</p>
                       : <p>Fewer than 50,000 people without clean cooking: below one dot, so none is drawn.</p>}
-                    {sel.people_without_high != null && sel.people_without_high >= PER_DOT_HALF && (
+                    {sel.high != null && sel.high > 0 && (
                       <p className="text-ink-3">
-                        WHO&rsquo;s uncertainty interval runs up to <span className="tnum text-ink-2">{pct(sel.high)}</span> of the population, about{" "}
-                        <span className="tnum text-ink-2">{people(sel.people_without_high, { short: true })}</span> people. Dots use the central estimate only. <EvidenceTag e="derived" />
+                        WHO uncertainty interval for the share without clean cooking:{" "}
+                        <span className="tnum text-ink-2">{pct(sel.low ?? 0)}–{pct(sel.high)}</span>. Dots use the central estimate.
+                        {sel.people_without === 0 && sel.income_level === "High income" &&
+                          " The interval reflects sparse household-survey coverage in high-income countries, not a credible range of affected people."}
                       </p>
                     )}
                   </div>

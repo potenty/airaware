@@ -98,5 +98,7 @@ def test_zero_dot_countries_keep_their_interval():
     cs = {c["iso3"]: c for c in d["countries"]}
     usa = cs["USA"]  # WHO central estimate 100% clean, interval reaches below it
     assert usa["dots"] == 0 and usa["people_without"] == 0
-    assert usa["people_without_high"] and usa["people_without_high"] > 0
+    assert usa["high"] and usa["high"] > 0  # WHO interval kept, as a share
+    assert "people_without_high" not in usa  # never rendered as a count of people
+    assert usa["income_level"] == "High income"
     assert sum(c["dots"] for c in d["countries"]) == d["dots_total"]  # zero-dot rows add nothing

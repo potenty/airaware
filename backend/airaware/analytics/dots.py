@@ -40,12 +40,6 @@ def _geoms() -> dict:
     return out
 
 
-def _people_at(deficit_pct, population):
-    if deficit_pct is None or population is None or not (np.isfinite(deficit_pct) and np.isfinite(population)):
-        return None
-    return float(deficit_pct) / 100.0 * float(population)
-
-
 def apportion(n: int, shares: dict[str, float]) -> dict[str, int]:
     """Largest-remainder split of n whole dots; always sums to n."""
     if n <= 0 or not shares:
@@ -118,9 +112,9 @@ def dots(year: int) -> dict:
         rec = {"iso3": iso, "name": r.get("name") or iso, "people_without": float(pw),
                "deficit": r.get("deficit_total"), "low": r.get("deficit_total__low"), "high": r.get("deficit_total__high"),
                "population": r.get("population"), "dots": n, "mix": mix,
-               # people implied by the ends of WHO's interval (derived; dots use the central estimate only)
-               "people_without_low": _people_at(r.get("deficit_total__low"), r.get("population")),
-               "people_without_high": _people_at(r.get("deficit_total__high"), r.get("population")),
+               # WHO's interval is kept as a share only: for countries at the clean-fuel ceiling it reflects
+               # how little survey data the model has, so it is never converted into a count of people.
+               "income_level": r.get("income_level"),
                "fuel_dots": {k: v for k, v in split.items() if v}, "drawn": bool(geom is not None and n > 0)}
         if geom is not None:
             c = geom.representative_point()

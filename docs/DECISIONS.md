@@ -87,6 +87,12 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - `/api/health` reports whether each committed processed file is present and returns 503 if any is missing. One request after deploy shows whether the data shipped in the function bundle.
     - The client-side retry and the "We couldn't reach the data" state are unchanged.
 
+41. **Ceiling-country intervals are not counted as people.** This corrects item 37.
+    - **What changed:** the zero-dot panel no longer turns WHO's interval into a number of people (it had shown the USA as "about 51 m" and Russia as "about 19 m"). The panel now shows the interval as a share, and `dots.py` no longer computes the people figures.
+    - **Why:** at the clean-fuel ceiling the interval measures how little household-survey data the model has. Its lower bound means "not measured", not "15% may burn wood".
+    - **The added line:** for high-income countries at 100%, the panel says the interval reflects sparse household-survey coverage in high-income countries, not a credible range of affected people.
+    - **Not applied to middle-income countries at 100%:** 9 of the 44 countries at 100%, including Egypt and Malaysia, are middle-income and do run household surveys. They show only the interval.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.
