@@ -4,6 +4,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Unbounded } from "next/font/google";
 import ParticleField from "@/components/ParticleField";
 import TopNav from "@/components/TopNav";
 import { AppStateProvider } from "@/lib/state";
+import { LangProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const display = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["200", "300", "400", "500"], display: "swap" });
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body className="antialiased">
+        <LangProvider>
         <AppStateProvider>
           <Suspense fallback={null}>
             <ParticleField />
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </Suspense>
           <main id="main">{children}</main>
         </AppStateProvider>
+        </LangProvider>
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
@@ -12,10 +13,10 @@ function norm(s: string) {
 /** Accessible typeahead (WAI-ARIA combobox). Enter / click goes to the country's page. */
 export default function CountrySearch({
   size = "md",
-  placeholder = "Search a country",
+  placeholder,
   onPick,
   autoFocus,
-  label = "Search a country",
+  label,
 }: {
   size?: "hero" | "md" | "sm";
   placeholder?: string;
@@ -24,6 +25,9 @@ export default function CountrySearch({
   label?: string;
 }) {
   const router = useRouter();
+  const fr = useLang().lang === "fr";
+  placeholder ??= fr ? "Rechercher un pays" : "Search a country";
+  label ??= placeholder;
   const [all, setAll] = useState<CountryRef[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState("");

@@ -6,21 +6,23 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { scopeLabel, useAppState } from "@/lib/state";
 import CountrySearch from "./CountrySearch";
+import { LangSwitch, useLang } from "@/lib/i18n";
 
 const LINKS = [
-  { href: "/", label: "Global" },
-  { href: "/off-track", label: "Off track" },
-  { href: "/atlas", label: "Atlas" },
-  { href: "/country", label: "Regions" },
-  { href: "/breathing", label: "Breathing" },
-  { href: "/equity", label: "Equity" },
-  { href: "/allocate", label: "Allocate" },
-  { href: "/scenarios", label: "Scenarios" },
-  { href: "/evidence", label: "Evidence" },
+  { href: "/", label: "Global", fr: "Monde" },
+  { href: "/off-track", label: "Off track", fr: "Hors trajectoire" },
+  { href: "/atlas", label: "Atlas", fr: "Atlas" },
+  { href: "/country", label: "Regions", fr: "Pays" },
+  { href: "/breathing", label: "Breathing", fr: "Fumées" },
+  { href: "/equity", label: "Equity", fr: "Équité" },
+  { href: "/allocate", label: "Allocate", fr: "Allocation" },
+  { href: "/scenarios", label: "Scenarios", fr: "Scénarios" },
+  { href: "/evidence", label: "Evidence", fr: "Méthodes" },
 ];
 
 export default function TopNav() {
   const path = usePathname();
+  const { lang } = useLang();
   const app = useAppState();
   // Persisted state can arrive before this Suspense boundary hydrates; render the
   // server defaults until mounted so the hydrated markup matches.
@@ -65,7 +67,7 @@ export default function TopNav() {
                 aria-current={isActive(l.href) ? "page" : undefined}
                 className={`transition-colors ${isActive(l.href) ? "text-ember-hi" : "text-ink-2 hover:text-ink"}`}
               >
-                {l.label}
+                {lang === "fr" ? l.fr : l.label}
               </Link>
             </li>
           ))}
@@ -81,8 +83,9 @@ export default function TopNav() {
             <div>{fresh ? <>Data retrieved {fresh}</> : "\u00a0"}</div>
           </div>
           <Link href="/evidence#methodology" className="hidden text-[12px] text-ink-2 underline decoration-hair underline-offset-4 hover:text-ink sm:inline">
-            Methodology
+            {lang === "fr" ? "Méthodologie" : "Methodology"}
           </Link>
+          <LangSwitch />
           <button
             className="text-ink-2 lg:hidden"
             aria-expanded={menu}
@@ -103,7 +106,7 @@ export default function TopNav() {
             {LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href === "/country" && focus ? `/country/${focus}` : l.href} className={`block py-2 font-display text-xl lowercase ${isActive(l.href) ? "text-ember-hi" : "text-ink"}`}>
-                  {l.label}
+                  {lang === "fr" ? l.fr : l.label}
                 </Link>
               </li>
             ))}

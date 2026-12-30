@@ -93,6 +93,35 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **The added line:** for high-income countries at 100%, the panel says the interval reflects sparse household-survey coverage in high-income countries, not a credible range of affected people.
     - **Not applied to middle-income countries at 100%:** 9 of the 44 countries at 100%, including Egypt and Malaysia, are middle-income and do run household surveys. They show only the interval.
 
+42. **Opening frame sources.**
+    - **WHO 99%:** taken from WHO's own 4 April 2022 news release.
+    - **US PM2.5:** EPA's trends data gives medians across monitoring sites, not a single national mean. 8.8 µg/m³ was the all-sites median in 2013–14. The site uses the 2025 median of EPA's long-term trend sites, **7.4 µg/m³**, from `pm25_national_trends_2025.xlsx` (the all-sites median for 2025 is 7.2).
+    - **Household line:** WHO's fact sheet does not compare indoor levels with outdoor ones, so the site uses its wording instead: fine particles "100 times higher than acceptable".
+
+43. **Off-track presentation.**
+    - **What leads:** the eight no-date countries come first, with 94 of 103 missing 2030 as the anchor. The century figures (31, and 29 under all three methods) are labelled as a 76-year projection from 25 years of data.
+    - **95% threshold:** explained wherever it appears, with the 99% check beside it.
+    - **No per-country years anywhere.** `/api/off-track` serves groups only, and a test enforces this.
+    - **Where the detail lives:** method properties and the 16 window-dependent flips are on the evidence page.
+
+44. **Languages: English and French.**
+    - **Ranking, by people without clean cooking (2024), counting the government's official or working language** (bilingual countries count in each):
+
+      | Language | People | Share |
+      |---|---|---|
+      | English | 956M | 48% |
+      | French | 354M | 18% |
+      | Arabic | 94M | 5% |
+      | Portuguese | 57M | 3% |
+      | Spanish | 49M | 2.5% |
+
+      English and French together, counting bilingual countries once, cover about 63.5%. French is second, led by DR Congo (104M), Madagascar, Niger, Mali, Cameroon and Burkina Faso.
+    - **Next language:** Arabic outranks Portuguese, so it comes next (Sudan, Yemen, Chad, Somalia; it also needs right-to-left layout).
+    - **Official terms:** 7.1.2 uses the UN/WHO official French, "proportion de la population utilisant principalement des carburants et technologies propres", checked in the UN's French indicator list and WHO's French fact sheet.
+    - **Terms WHO publishes no French for:** "uncertainty interval" and "modelled estimate" are kept in English with a French gloss.
+    - **What is translated:** navigation, the home page's main sections and the off-track page. The maps and analytical pages stay in English, and the site says so.
+    - **The control:** a small EN · FR switch, remembered on the device and never set by IP. Each component renders English until it has mounted, to avoid hydration mismatches.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.
