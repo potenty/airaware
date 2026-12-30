@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { EvidenceTag, Reveal } from "../ui";
 import { api } from "@/lib/api";
-import { peopleIn, useLang } from "@/lib/i18n";
+import { FRENCH_ENABLED, peopleIn, useLang } from "@/lib/i18n";
 import { useAsync } from "@/lib/useApi";
 
 const SRC = {
@@ -11,6 +11,7 @@ const SRC = {
   whoHapFr: "https://www.who.int/fr/news-room/fact-sheets/detail/household-air-pollution-and-health",
   chest: "https://www.who.int/tools/clean-household-energy-solutions-toolkit",
   cca: "https://cleancooking.org/about/",
+  whoAmbient: "https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health",
 };
 
 const ROLES: { who: [string, string]; decides: [string, string] }[] = [
@@ -41,8 +42,19 @@ export default function WhoFor({ peopleWithout, top10Share }: { peopleWithout: n
         <Reveal>
           <p className="kicker">{fr ? "À qui s’adresse AirAware" : "Who this is for"}</p>
           <h2 id="who-h" className="font-display mt-3 max-w-4xl text-[clamp(2rem,4vw,3.2rem)] font-light lowercase leading-[1.02]">
-            {fr ? "les ménages ont besoin de foyers et de combustibles, pas d’un site web" : "households need stoves and fuel, not a website"}
+            {fr ? "deux publics, deux rôles" : "two audiences, two jobs"}
           </h2>
+          <p className="mt-5 max-w-3xl text-lg text-ink-2">
+            {fr ? "L’outil est conçu pour celles et ceux qui répartissent les foyers et les combustibles. Le site est écrit pour tout le monde."
+              : "The tool is built for the people who allocate stoves and fuel. The site is written for everyone else."}
+          </p>
+        </Reveal>
+
+        <Reveal className="mt-16">
+          <p className="kicker">{fr ? "L’outil · pour les décideurs" : "The tool · for allocators"}</p>
+          <h3 className="font-display mt-3 max-w-4xl text-[clamp(1.6rem,3vw,2.4rem)] font-light lowercase leading-[1.05]">
+            {fr ? "les ménages ont besoin de foyers et de combustibles, pas d’un site web" : "households need stoves and fuel, not a website"}
+          </h3>
           <p className="mt-5 max-w-3xl text-lg text-ink-2">
             {fr ? "AirAware est conçu pour celles et ceux qui décident où vont les foyers et les combustibles." : "AirAware is built for the people who decide where the stoves and fuel go."}
           </p>
@@ -99,12 +111,67 @@ export default function WhoFor({ peopleWithout, top10Share }: { peopleWithout: n
               </> : <>
                 <li>Every country has a stable link (<span className="font-mono text-[12.5px]">/country/NGA</span>) that drops into a briefing note, and every table exports to CSV. No login.</li>
                 <li>The route in runs through the <a className={a} href={SRC.cca}>Clean Cooking Alliance</a>, which supports governments in designing clean-cooking policy, and through the community using WHO&rsquo;s <a className={a} href={SRC.chest}>CHEST toolkit</a>. CHEST helps a country plan a programme; AirAware adds the step before it, which countries to start with.</li>
-                <li>Available in English and French, the working languages of the ministries that decide for nearly two-thirds of the people in the data. French is second only to English, from DR Congo to Senegal. In French: navigation, the home page&rsquo;s main sections and the off-track analysis; the maps and detailed analytical pages stay in English for now.</li>
+                {FRENCH_ENABLED
+                  ? <li>Available in English and French, the working languages of the ministries that decide for nearly two-thirds of the people in the data. French is second only to English, from DR Congo to Senegal. In French: navigation, the home page&rsquo;s main sections and the off-track analysis; the maps and detailed analytical pages stay in English for now.</li>
+                  : <li>Published in English. French comes next: it is the working language of the governments behind 18% of the people in the data, second only to English, from DR Congo to Senegal. The French version is prepared and goes live after review by a native speaker. <Link className={a} href="/evidence#languages">How the languages were chosen</Link>.</li>}
               </>}
             </ul>
           </Reveal>
         </div>
+
+        <Public fr={fr} a={a} />
       </div>
     </section>
+  );
+}
+
+const SOLVED = "the United States, the United Kingdom, France, Germany and Japan";
+
+/** The second audience: the general public, who the site (not the tool) is written for. */
+function Public({ fr, a }: { fr: boolean; a: string }) {
+  const nd = useAsync(() => api.offTrack(), []).data?.no_date;
+  const items: { h: string; body: React.ReactNode }[] = [
+    { h: "The smoke is indoors.", body: <>Household air pollution comes from what is burned to cook, not from the air outside. In a poorly ventilated home, indoor smoke can carry fine particles at levels 100 times higher than acceptable (<a className={a} href={SRC.whoHap}>WHO</a>).</> },
+    { h: "Where you live, it is solved.", body: <>WHO&rsquo;s central estimate puts clean cooking at 100% in {SOLVED}. <EvidenceTag e="modeled" /></> },
+    { h: "It has a known fix.", body: <>Cooking with what WHO defines as clean for health: electricity, LPG, natural gas, biogas, solar and alcohol fuels (<a className={a} href={SRC.whoHap}>WHO</a>). That switch is what SDG 7.1.2 counts.</> },
+    { h: "Who is not on a path to it.", body: nd ? <>In {nd.count} countries ({nd.countries.map((c) => c.name).join(", ")}) the 2000–2024 trend is flat or falling, so at the current rate it never arrives. <EvidenceTag e="derived" /></> : <>The countries whose own trend is flat or falling.</> },
+  ];
+  return (
+    <div className="mt-20 border-t border-[var(--hair-2)] pt-16">
+      <Reveal>
+        <p className="kicker">{fr ? "Le site · pour le grand public" : "The site · for the general public"}</p>
+        <h3 className="font-display mt-3 max-w-4xl text-[clamp(1.6rem,3vw,2.4rem)] font-light lowercase leading-[1.05]">
+          a death toll most readers never see
+        </h3>
+      </Reveal>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+        <Reveal className="space-y-4 text-ink-2">
+          <p>
+            Household air pollution was associated with an estimated <span className="tnum text-ink">2.9 million</span> deaths in 2021, including
+            more than <span className="tnum text-ink">309,000</span> children under five. Outdoor air pollution: an estimated{" "}
+            <span className="tnum text-ink">4.5 million</span> in 2023 (<a className={a} href={SRC.whoHap}>WHO</a>, <a className={a} href={SRC.whoAmbient}>WHO</a>).
+            The years differ, but the scale does not: household smoke accounts for roughly two deaths for every three from outdoor air.
+          </p>
+          <p>
+            In the countries where most conversation about air quality happens, household smoke is a solved problem, so it is easy to
+            overlook from there. That is why the site is written for a general reader as well as for the people who allocate.
+          </p>
+          <p className="text-[14px] text-ink-3">
+            How it reaches them: the site itself, and a stable link for every country that can be shared as it is. No login.
+          </p>
+        </Reveal>
+        <Reveal delay={80}>
+          <p className="kicker mb-4">What a reader leaves knowing</p>
+          <ol className="space-y-4">
+            {items.map((it, k) => (
+              <li key={it.h} className="grid grid-cols-[2rem_1fr] gap-2 text-[15px] leading-relaxed">
+                <span className="tnum text-ink-3">{String(k + 1).padStart(2, "0")}</span>
+                <p><span className="text-ink">{it.h}</span> <span className="text-ink-2">{it.body}</span></p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      </div>
+    </div>
   );
 }

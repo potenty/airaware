@@ -24,6 +24,7 @@ from airaware.analytics import alerts as alerts_mod
 from airaware.analytics import dots as dots_mod
 from airaware.analytics import vintage as vintage_mod
 from airaware.analytics import off_track as off_track_mod
+from airaware.analytics import languages as languages_mod
 from airaware.analytics import engine, overview, panel, profile, scenarios, sensitivity, vulnerability
 from airaware.analytics.allocation import RULES, AllocationParams
 from airaware.analytics.engine import Config, Scope
@@ -237,6 +238,11 @@ def _breaks(v: pd.Series, unit: str, kind: str) -> list[float]:
 @app.get("/api/off-track")
 def off_track_route():
     return ok(off_track_mod.off_track())
+
+
+@app.get("/api/languages")
+def languages_route(year: int = Query(2024)):
+    return ok(languages_mod.ranking(year))
 
 
 @app.get("/api/dots")

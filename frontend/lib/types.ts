@@ -210,3 +210,10 @@ export interface OffTrack {
   direction_counts: Record<string, number>;
   methods: { primary: string; comparators: string[]; prespecified_in: string };
 }
+
+export interface LangRow { language: string; people_without: number; share: number; countries: number; largest: { iso3: string; name: string; people_without: number }[] }
+export interface Languages {
+  year: number; evidence: "derived"; people_without_total: number; ranking: LangRow[];
+  published: string[]; prepared: string[]; share_published: number; share_published_and_prepared: number;
+  other: { share: number; largest: { iso3: string; name: string; people_without: number }[] }; rule: string;
+}

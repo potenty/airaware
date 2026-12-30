@@ -9,6 +9,10 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 // kept and glossed. See docs/DECISIONS.md.
 
 export type Lang = "en" | "fr";
+
+/** French is built but held until a native speaker has reviewed it. Set to true to release it:
+ *  the EN · FR switch appears and saved choices take effect. While false the site is English-only. */
+export const FRENCH_ENABLED = false;
 const KEY = "airaware:lang";
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "en", setLang: () => {} });
 
@@ -17,7 +21,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem(KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restore the visitor's saved choice after mount
-    if (saved === "fr" || saved === "en") setLangS(saved);
+    if (FRENCH_ENABLED && (saved === "fr" || saved === "en")) setLangS(saved);
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -36,7 +40,7 @@ export function useLang() {
   const [mounted, setMounted] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time mount flag
   useEffect(() => setMounted(true), []);
-  return mounted ? c : { ...c, lang: "en" as Lang };
+  return mounted && FRENCH_ENABLED ? c : { ...c, lang: "en" as Lang };
 }
 
 /** Pick the string for the current language. */
@@ -63,6 +67,7 @@ export function peopleIn(x: number | null | undefined, lang: Lang): string {
 
 export function LangSwitch({ className = "" }: { className?: string }) {
   const { lang, setLang } = useLang();
+  if (!FRENCH_ENABLED) return null;
   const b = (l: Lang, label: string, name: string) => (
     <button type="button" lang={l} aria-pressed={lang === l} aria-label={name} onClick={() => setLang(l)}
       className={lang === l ? "text-ink" : "text-ink-3 hover:text-ink-2"}>{label}</button>

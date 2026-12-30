@@ -5,7 +5,7 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 ## Data & science
 1. ⚑ **Canonical WHO series.** WHO's clean-fuel share (2000–2024) drives all scoring. The fuel-type series is an older vintage (to 2023) that can disagree by up to ~33 pp, so it is used only for descriptive fuel mixes, with a visible note. Deficit = 100 − clean share, with the interval inverted.
 2. ⚑ **People counts** = deficit × World Bank/UN population, not WHO's own population-count series (older vintage).
-3. ⚑ **Eligibility floor 10% deficit.** At 5%, feasibility-first picked near-universal-access countries. At 20%, China (~170m people) drops out. 10% keeps 89 countries and ~98% of people without clean cooking. The floor can be adjusted in the UI.
+3. ⚑ **Eligibility floor 10% deficit.** At 5%, feasibility-first picked near-universal-access countries. At 20%, China (141M people in 2024, at exactly a 10% deficit) drops out. 10% keeps 89 countries and ~98% of people without clean cooking. The floor can be adjusted in the UI.
 4. ⚑ **Pillars and weights.** Five pillars, each the mean of its normalised indicators to avoid double counting: exposure, reach, vulnerability, access-disadvantage, readiness. Equity-first weights are exposure .35, vulnerability .40, access .25. These are **illustrative**, labelled as such everywhere, and not validated.
 5. **HAP death rate is context only**, never scored: it is modeled largely from the same fuel data, so scoring it would double-count exposure.
 6. **"Pace of progress"** (share of the 10-year-earlier deficit closed) stands in as an outcome-based access signal. It is undefined if the earlier deficit was under 5%. It is *not* programme coverage, which is shown as unavailable.
@@ -121,6 +121,14 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **Terms WHO publishes no French for:** "uncertainty interval" and "modelled estimate" are kept in English with a French gloss.
     - **What is translated:** navigation, the home page's main sections and the off-track page. The maps and analytical pages stay in English, and the site says so.
     - **The control:** a small EN · FR switch, remembered on the device and never set by IP. Each component renders English until it has mounted, to avoid hydration mismatches.
+
+45. **Two audiences.**
+    - **The tool is for allocators;** the site is also written for the general public. The allocator half is unchanged.
+    - **The public comparison uses WHO's own figures:** 2.9 million household air pollution deaths (2021, under country consultation) against 4.5 million from ambient air (2023). The years differ, so the site says "roughly two for every three", not "comparable" and not a sum.
+    - **Not stated:** the site does not claim that low public attention causes underfunding. No source for that causal claim was checked.
+    - **"Solved where you live":** the five named countries sit at 100% in WHO's 2024 central estimate.
+
+46. **French held behind a flag.** `FRENCH_ENABLED` in `frontend/lib/i18n.tsx` is false until a native speaker reviews the French. While false, the EN · FR switch is hidden, saved choices are ignored, and the site is English-only. The language ranking is published on the evidence page (`/api/languages`) either way.
 
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.

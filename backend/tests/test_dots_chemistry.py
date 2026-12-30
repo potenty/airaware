@@ -115,3 +115,11 @@ def test_off_track_serves_groups_not_dates():
     assert j["off_2030"]["spread"][0] <= j["off_2030"]["primary"] <= j["off_2030"]["spread"][1]
     body = r.text
     assert '"logistic_year"' not in body and "_year\"" not in body  # no per-country projected years
+
+
+def test_language_ranking_from_data():
+    j = client.get("/api/languages?year=2024").json()
+    order = [r["language"] for r in j["ranking"]]
+    assert order[:2] == ["English", "French"]  # the data, not a preset list, decides
+    assert order.index("Arabic") < order.index("Portuguese")
+    assert 0 < j["share_published"] < j["share_published_and_prepared"] <= 1

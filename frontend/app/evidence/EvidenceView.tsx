@@ -6,7 +6,7 @@ import { isNum } from "@/lib/format";
 import { PILLAR_LABEL, PILLAR_ORDER, STRATEGY_COLOR, STRATEGY_LABEL, STRATEGY_ORDER } from "@/lib/palette";
 import type { Evidence, PillarId, StrategyId } from "@/lib/types";
 import { useAsync } from "@/lib/useApi";
-import { JudgementCalls, OffTrackMethod, Roadmap, Scope, VintageStrip } from "./EvidenceSections";
+import { JudgementCalls, LanguageChoice, OffTrackMethod, Roadmap, Scope, VintageStrip } from "./EvidenceSections";
 
 const CLASSES: { e: Evidence; title: string; body: string; example: string }[] = [
   { e: "observed", title: "Observed", body: "Values reported by a source from a census, survey or registry, used as published.", example: "UN population; World Bank poverty headcount from a household survey year." },
@@ -66,6 +66,7 @@ export default function EvidenceView() {
   const meta = useAsync(() => api.meta(), []);
   const q = useAsync(() => api.quality(), []);
   const ot = useAsync(() => api.offTrack(), []);
+  const langs = useAsync(() => api.languages(), []);
   if (meta.loading && !meta.data) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><Loading /></div>;
   if (meta.error) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><ErrorState error={meta.error} /></div>;
   const m = meta.data!;
@@ -79,7 +80,7 @@ export default function EvidenceView() {
       </PageHeader>
 
       <nav aria-label="On this page" className="rule flex flex-wrap gap-x-6 gap-y-2 py-4 text-[13px] text-ink-2">
-        {[["datasets", "Sources & vintage"], ["scope", "Scope"], ["classes", "Evidence classes"], ["uncertainty", "Uncertainty intervals"], ["off-track", "Off-track method"], ["calls", "Judgement calls"], ["methodology", "Methodology"], ["dots", "Dot map"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["roadmap", "Roadmap"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
+        {[["datasets", "Sources & vintage"], ["scope", "Scope"], ["classes", "Evidence classes"], ["uncertainty", "Uncertainty intervals"], ["off-track", "Off-track method"], ["calls", "Judgement calls"], ["methodology", "Methodology"], ["dots", "Dot map"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["languages", "Languages"], ["roadmap", "Roadmap"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
       </nav>
 
       <Section id="datasets" kicker="Every source, with its vintage" title="sources">
@@ -329,6 +330,8 @@ export default function EvidenceView() {
         </ul>
         <Caveat className="mt-4">Descriptions were checked on 28 December 2026 against each project&rsquo;s own pages, linked under each entry; points those pages did not confirm were removed. Projects change, so check the linked sources before citing.</Caveat>
       </Section>
+
+      <LanguageChoice d={langs.data} />
 
       <Roadmap />
 

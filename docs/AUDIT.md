@@ -39,7 +39,7 @@ All analytical logic is in Python. The frontend only renders API results.
 - Three kinds of sensitivity: seeded Dirichlet weight perturbation, WHO-interval data uncertainty, and one-at-a-time weight changes.
 - Vulnerability intersections with tri-state flags (unknown ≠ no) and adjustable thresholds.
 - Overlooked-country detection, scenario comparison with threshold-gated narrative, and computed alerts.
-- Seven pages, an atlas with 30+ layers, CSV export everywhere results are tabular.
+- Seven pages, an atlas with 30 layers (28 available, 2 shown as unavailable), CSV export everywhere results are tabular.
 
 ## Key assumptions (details in DECISIONS.md)
 - Deficit = 100 − WHO clean-fuel share; people without = deficit × UN population.

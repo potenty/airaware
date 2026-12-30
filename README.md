@@ -29,7 +29,7 @@ Open http://localhost:3210.
 | Route | Page |
 |---|---|
 | `/` | Global intelligence: hero, exposure dots, trends, globe, overlooked countries, alerts |
-| `/atlas` | Geographic atlas: 30+ layers in 6 groups, year slider, fixed/quantile classes, table view, CSV |
+| `/atlas` | Geographic atlas: 30 layers in 6 groups (28 available, 2 shown as unavailable), year slider, fixed/quantile classes, table view, CSV |
 | `/country`, `/country/[iso3]` | Regional intelligence profiles |
 | `/equity` | Vulnerability intersections, overlooked countries, strategy comparison, explainability, sensitivity |
 | `/allocate` | Allocation engine |
@@ -40,7 +40,7 @@ Open http://localhost:3210.
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q     # 45 tests: data foundation, normalisation, scoring, allocation, engine, API
+cd backend && .venv/bin/python -m pytest -q     # 57 tests: data foundation, normalisation, scoring, allocation, engine, API, dots, off-track
 cd frontend && npm test                          # 13 tests: formatting, scales, layers, numeric contrast
 cd frontend && npm run contrast                  # prints every text/surface contrast ratio
 cd frontend && npx tsc --noEmit && npx eslint . && npx next build

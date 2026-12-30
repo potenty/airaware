@@ -2,7 +2,7 @@
 
 import { EvidenceTag, Section } from "@/components/ui";
 import { people } from "@/lib/format";
-import type { OffTrack, Vintage } from "@/lib/types";
+import type { Languages, OffTrack, Vintage } from "@/lib/types";
 
 const REPO = "https://github.com/potenty/airaware/blob/main";
 const lk = "underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember";
@@ -158,6 +158,37 @@ export function Roadmap() {
           </li>
         ))}
       </ol>
+    </Section>
+  );
+}
+
+export function LanguageChoice({ d }: { d: Languages | null }) {
+  if (!d) return null;
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+  return (
+    <Section id="languages" kicker="Chosen from the data" title="languages">
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div className="space-y-3 text-[14px] leading-relaxed text-ink-2">
+          <p>The people who allocate clean-cooking funding work in their government&rsquo;s working language, so the languages AirAware publishes in were chosen by ranking governments&rsquo; working languages by the people without clean cooking behind them. <EvidenceTag e="derived" /></p>
+          <p>{d.rule} The language table is recorded in the code and in <Ext href={`${REPO}/docs/DECISIONS.md`}>DECISIONS.md</Ext>.</p>
+          <p><span className="text-ink">Live:</span> {d.published.join(", ")} ({pct(d.share_published)} of people without clean cooking). <span className="text-ink">Prepared and held for native-speaker review:</span> {d.prepared.join(", ")}; with it, {pct(d.share_published_and_prepared)}. Technical terms follow the UN and WHO official French where it exists; terms WHO publishes no French for stay in English with a gloss. <span className="text-ink">Next by the data:</span> {d.ranking.find((r) => !d.published.includes(r.language) && !d.prepared.includes(r.language))?.language}.</p>
+          <p className="text-ink-3">The remaining {pct(d.other.share)} sit behind governments working in other languages, led by {d.other.largest.slice(0, 4).map((c) => c.name).join(", ")}.</p>
+        </div>
+        <table className="w-full self-start text-[13px]">
+          <caption className="sr-only">People without clean cooking by government working language, {d.year}</caption>
+          <thead className="text-left text-ink-3"><tr><th className="py-1 font-normal">Language</th><th className="py-1 text-right font-normal">People</th><th className="py-1 text-right font-normal">Share</th><th className="py-1 pl-4 font-normal">Largest</th></tr></thead>
+          <tbody>
+            {d.ranking.map((r) => (
+              <tr key={r.language} className="rule align-top">
+                <td className="py-1.5 text-ink">{r.language}</td>
+                <td className="tnum py-1.5 text-right text-ink-2">{people(r.people_without)}</td>
+                <td className="tnum py-1.5 text-right text-ink-2">{pct(r.share)}</td>
+                <td className="py-1.5 pl-4 text-[12px] text-ink-3">{r.largest.slice(0, 4).map((c) => c.name).join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Section>
   );
 }
