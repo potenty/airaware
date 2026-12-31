@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import LookupResult from "./LookupResult";
 import CountrySearch from "../CountrySearch";
 import { people } from "@/lib/format";
 import type { Vintage } from "@/lib/types";
@@ -9,8 +11,11 @@ import { peopleIn, useLang } from "@/lib/i18n";
 
 export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: number | null; year: number; vintage?: Vintage }) {
   const fr = useLang().lang === "fr";
+  const [iso, setIso] = useState<string | null>(null);
+  const result = iso ? <LookupResult iso={iso} onClose={() => setIso(null)} /> : null;
   return (
-    <section aria-labelledby="hero-h" className="relative px-5 pb-10 pt-20 sm:px-10">
+    <section aria-labelledby="hero-h" className="relative grid gap-10 px-5 pb-10 pt-20 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)]">
+      <div className="min-w-0">
       <div className="pt-[2vh]">
         <h1 id="hero-h" className="font-display halo font-extralight lowercase leading-[0.84] tracking-[-0.045em] text-ink" style={{ fontSize: "clamp(3rem, min(11vw, 14vh), 12.5rem)" }}>
           {fr ? <>la fumée
@@ -25,9 +30,10 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
         </h1>
         <p className="font-display halo mt-4 text-[clamp(1.3rem,2.4vw,2rem)] font-light lowercase text-ink-2 sm:mt-5">{fr ? "Tout commence dans la cuisine." : "It starts in the kitchen."}</p>
         <div className="mt-5 max-w-2xl">
-          <CountrySearch size="hero" label={fr ? "Rechercher un pays pour ouvrir son profil" : "Search a country to open its profile"} />
-          <p className="halo mt-3 text-[13px] text-ink-3">{fr ? "Combien de personnes y cuisinent encore à la fumée, comment cela a évolué depuis 2000, et ce que les données ne disent pas. (Profils en anglais.)" : <>How many people there still cook over smoke, how that has changed since 2000, and what the data can&rsquo;t tell you.</>}</p>
+          <CountrySearch size="hero" label={fr ? "Cherchez votre pays" : "Look up your country"} placeholder={fr ? "Cherchez votre pays" : "Look up your country"} onPick={(c) => setIso(c.iso3)} />
+          <p className="halo mt-3 text-[14px] text-ink-2">{fr ? "Puis cherchez le pays d’origine de votre famille." : "Then look up where your family is from."}</p>
         </div>
+        {result && <div className="mt-6 lg:hidden">{result}</div>}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/breathing" className="aa-btn halo">{fr ? "Qu’y a-t-il dans la fumée ?" : "What’s in the smoke?"}</Link>
           <Link href="/off-track" className="aa-btn halo">{fr ? "Qui est hors trajectoire ?" : "Who is off track?"}</Link>
@@ -49,6 +55,8 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
         </p>
         <VintageNote v={vintage} short className="halo mt-3" />
       </div>
+      </div>
+      <div className="hidden lg:flex lg:items-center">{result && <div className="w-full">{result}</div>}</div>
     </section>
   );
 }

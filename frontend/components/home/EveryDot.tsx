@@ -22,6 +22,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
   const el = useRef<HTMLDivElement>(null);
   const pickRef = useRef<(iso3: string, name: string) => void>(() => {});
   const mapRef = useRef<MLMap | null>(null);
+  const stopDrift = useRef<(() => void) | null>(null);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [data, setData] = useState<Dots | null>(null);
@@ -59,11 +60,13 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           container: el.current,
           style: {
             version: 8, sources: {},
-            layers: [{ id: "bg", type: "background", paint: { "background-color": "rgba(0,0,0,0)" } }],
-            projection: { type: "mercator" },
-            sky: { "sky-color": "#0e0a08", "horizon-color": "#1a120d", "fog-color": "#0e0a08", "atmosphere-blend": 0.25 },
+            layers: [{ id: "bg", type: "background", paint: { "background-color": "#130e0b" } }],
+            projection: { type: "globe" },
+            // a warm rim of atmosphere so the dots sit on a sphere, not on a flat sheet
+            sky: { "sky-color": "#2a160c", "horizon-color": "#8a4a22", "fog-color": "#1a0f09", "sky-horizon-blend": 0.7, "horizon-fog-blend": 0.7, "fog-ground-blend": 0.9,
+              "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.55, 4, 0.35, 6, 0] as never },
           },
-          center: [40, 12], zoom: small ? 0.4 : 1.3, minZoom: 0.3, maxZoom: 7,
+          center: [55, 10], zoom: small ? 1.05 : 1.9, minZoom: 0.6, maxZoom: 7,
           attributionControl: { compact: true, customAttribution: "Boundaries: Natural Earth · Data: WHO, UN" },
           renderWorldCopies: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
           canvasContextAttributes: { antialias: true },
@@ -71,13 +74,14 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
         mapRef.current = map;
         // open close in on the band from West Africa to South-East Asia, where most dots are; the rest of
         // the world is a drag or zoom away. The headline sits over the Atlantic and Sahara (few dots).
-        map.fitBounds(small ? [[-18, -34], [122, 38]] : [[-66, -34], [126, 40]], { padding: small ? 8 : { top: 40, bottom: 30, left: 0, right: 20 }, animate: false });
+        // globe sits right of the headline on wide screens; centred on phones
+        if (!small) map.setPadding({ top: 40, bottom: 40, left: Math.min(620, window.innerWidth * 0.42), right: 0 });
         map.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
         map.on("load", () => {
           if (!map) return;
           map.addSource("land", { type: "geojson", data: geo, promoteId: "iso3" });
-          map.addLayer({ id: "land", type: "fill", source: "land", paint: { "fill-color": "#17110e", "fill-opacity": 0.92 } });
-          map.addLayer({ id: "border", type: "line", source: "land", paint: { "line-color": "#2e2520", "line-width": 0.5 } });
+          map.addLayer({ id: "land", type: "fill", source: "land", paint: { "fill-color": "#211913", "fill-opacity": 1 } });
+          map.addLayer({ id: "border", type: "line", source: "land", paint: { "line-color": "#3a2c22", "line-width": 0.5 } });
           map.addLayer({ id: "selb", type: "line", source: "land", filter: ["==", ["get", "iso3"], ""], paint: { "line-color": "#f0e8de", "line-width": 1.4 } });
           map.on("click", "land", (e) => {
             const f = e.features?.[0];
@@ -87,12 +91,21 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           map.on("mouseenter", "land", () => { map!.getCanvas().style.cursor = "pointer"; });
           map.on("mouseleave", "land", () => { map!.getCanvas().style.cursor = ""; });
           map.addSource("dots", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          // soft glow under each dot: smoke catching light
+          map.addLayer({
+            id: "dots-glow", type: "circle", source: "dots",
+            paint: {
+              "circle-radius": ["interpolate", ["exponential", 1.6], ["zoom"], 0.5, 2.2, 2, 3.4, 4, 6, 7, 10],
+              "circle-color": ["match", ["get", "f"], ...Object.entries(FUEL_COLOR).flat(), "#6e5f54"] as never,
+              "circle-opacity": 0.12, "circle-blur": 1,
+            },
+          });
           map.addLayer({
             id: "dots", type: "circle", source: "dots",
             paint: {
-              "circle-radius": ["interpolate", ["exponential", 1.6], ["zoom"], 0.5, 0.7, 2, 1.25, 4, 2.6, 7, 4.5],
+              "circle-radius": ["interpolate", ["exponential", 1.6], ["zoom"], 0.5, 0.9, 2, 1.45, 4, 2.8, 7, 4.8],
               "circle-color": ["match", ["get", "f"], ...Object.entries(FUEL_COLOR).flat(), "#6e5f54"] as never,
-              "circle-opacity": 0.9,
+              "circle-opacity": 0.92, "circle-blur": 0.15,
               "circle-stroke-width": 0,
             },
           });
@@ -107,10 +120,30 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
             },
           });
           setReady(true);
+          // slow drift while on screen; stops for good at the first touch; none with reduced motion
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            let visible = false, last = 0, raf = 0, t0: number | undefined;
+            const stop = () => { stopped = true; cancelAnimationFrame(raf); };
+            let stopped = false;
+            const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !stopped) raf = requestAnimationFrame(step); }, { threshold: 0.3 });
+            const step = (now: number) => {
+              if (stopped || !visible || !map) return;
+              if (now - last > 50) { // ~20 fps is plenty for a drift and keeps the GPU cool
+                // sway over the band where most dots are (West Africa to South-East Asia) rather than spinning to empty ocean
+                t0 ??= now;
+                map.jumpTo({ center: [55 + 32 * Math.sin((now - t0) / 9000), 10] });
+                last = now;
+              }
+              raf = requestAnimationFrame(step);
+            };
+            io.observe(el.current!);
+            ["mousedown", "touchstart", "wheel", "keydown"].forEach((ev) => el.current?.addEventListener(ev, stop, { once: true, passive: true }));
+            stopDrift.current = () => { stop(); io.disconnect(); };
+          }
         });
       } catch (e) { setErr((e as Error).message); }
     })();
-    return () => { disposed = true; map?.remove(); mapRef.current = null; setReady(false); };
+    return () => { disposed = true; stopDrift.current?.(); map?.remove(); mapRef.current = null; setReady(false); };
   }, []);
 
   useEffect(() => {
@@ -124,7 +157,8 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
     const map = mapRef.current;
     if (!ready || !map || !data) return;
     const k = sel ? data.countries.findIndex((c) => c.iso3 === sel.iso3) : -1;
-    map.setPaintProperty("dots", "circle-opacity", k < 0 ? 0.9 : 0.16);
+    map.setPaintProperty("dots", "circle-opacity", k < 0 ? 0.92 : 0.16);
+    map.setPaintProperty("dots-glow", "circle-opacity", k < 0 ? 0.12 : 0.03);
     map.setFilter("dots-sel", ["==", ["get", "k"], k]);
     map.setFilter("selb", ["==", ["get", "iso3"], sel?.iso3 ?? ""]);
     if (sel?.lon != null && sel.lat != null && sel.bbox) {
@@ -139,6 +173,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
   }, [sel, ready, data]);
 
   const pick = (iso3: string, name: string) => {
+    stopDrift.current?.();
     const c = data?.countries.find((x) => x.iso3 === iso3) ?? null;
     setSel(c);
     setMissing(c ? null : name);

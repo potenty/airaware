@@ -186,6 +186,12 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **Framing:** two defensible strategies reaching different people. It is not a comparison against a baseline or chance.
     - **Where it appears:** on /equity, section C, and in the home page's equity teaser.
 
+54. **The look-up lives in the hero; the dot map is a globe.**
+    - **Hero search:** labelled "Look up your country", with "Then look up where your family is from." under it. It answers in place: in the empty right-hand column on wide screens, under the search on phones. The answer links to the full country profile, and the separate look-up section is removed.
+    - **Dot map search:** kept, because it is a map control.
+    - **The globe:** the dot map is drawn on a globe with a warm atmosphere rim and a soft glow under each dot.
+    - **The drift:** it sways over the West Africa–South-East Asia band at about 20 fps, only while on screen. It stops for good at the first interaction and never runs with reduced motion.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

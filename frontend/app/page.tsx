@@ -11,7 +11,6 @@ import Breathing from "@/components/home/Breathing";
 import OpeningFrame from "@/components/home/OpeningFrame";
 import OffTrackTeaser from "@/components/home/OffTrackTeaser";
 import WhoFor from "@/components/home/WhoFor";
-import CountryLookup from "@/components/home/CountryLookup";
 import VintageNote from "@/components/home/Vintage";
 import OverlookedSlope from "@/components/home/OverlookedSlope";
 import LineChart from "@/components/charts/LineChart";
@@ -60,8 +59,6 @@ export default function Home() {
       <OpeningFrame />
 
       <EveryDot year={year} vintage={ov.data?.vintage} />
-
-      <CountryLookup />
 
       <OffTrackTeaser />
 
