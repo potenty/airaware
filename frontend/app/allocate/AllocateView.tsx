@@ -1,5 +1,6 @@
 "use client";
 
+import HowItWorks from "@/components/home/HowItWorks";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -71,6 +72,8 @@ export default function AllocateView() {
         Choose a strategy, scope and rule, and AirAware distributes a hypothetical budget of resource units across the highest-priority countries.
         Units are abstract — no intervention cost data is integrated — so results describe <em>relative</em> priority, not money, households reached or lives saved.
       </PageHeader>
+
+      <div className="-mx-5 sm:-mx-10"><HowItWorks /></div>
 
       <div className="grid gap-12 pb-16 lg:grid-cols-[360px_1fr]">
         <aside aria-label="Allocation settings" className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-2 scrollbar-thin">

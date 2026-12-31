@@ -28,11 +28,12 @@ Open http://localhost:3210.
 
 | Route | Page |
 |---|---|
-| `/` | Global intelligence: hero, exposure dots, trends, globe, overlooked countries, alerts |
+| `/` | The spine: hero, two kinds of air, dot map, country look-up, the off-track finding, rising numbers, two audiences, continue |
+| `/off-track` | Countries not converging on clean cooking (groups, never per-country years) |
 | `/atlas` | Geographic atlas: 30 layers in 6 groups (28 available, 2 shown as unavailable), year slider, fixed/quantile classes, table view, CSV |
-| `/country`, `/country/[iso3]` | Regional intelligence profiles |
-| `/equity` | Vulnerability intersections, overlooked countries, strategy comparison, explainability, sensitivity |
-| `/allocate` | Allocation engine |
+| `/country`, `/country/[iso3]` | Countries & regions: index plus the global picture (global numbers, map, where the people are, rural gap, regions, signals, 1,000 dots); country profiles |
+| `/equity` | Feasibility-vs-equity slope, vulnerability intersections, poverty scatter, overlooked countries, strategy comparison, explainability, sensitivity |
+| `/allocate` | How it works (six real countries), allocation engine |
 | `/scenarios` | Scenario laboratory (2–4 scenarios side by side) |
 | `/breathing` | What polluting fuels emit and what each species does, every claim cited (descriptive, not scored) |
 | `/evidence` | Datasets, methodology, data quality, missing-data diagnostic, what is unavailable, related tools |

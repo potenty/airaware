@@ -131,3 +131,11 @@ def test_how_it_works_uses_real_countries_and_real_strategies():
     assert set(j["strategies"]) == {"equity", "exposure"}
     for c in j["countries"]:
         assert all(0 <= x <= 1 for x in c["v"].values())
+
+
+def test_lookup_gives_groups_not_years():
+    j = client.get("/api/lookup/MWI").json()
+    assert j["status"]["group"] == "no_date"
+    assert "year" not in j["status"]
+    assert client.get("/api/lookup/GBR").json()["status"]["group"] == "already"
+    assert client.get("/api/lookup/XXX").status_code == 404

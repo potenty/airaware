@@ -223,3 +223,12 @@ export interface HowItWorks {
   countries: { iso3: string; name: string; v: Record<"exposure" | "vulnerability" | "access", number> }[];
   strategies: Record<"equity" | "exposure", { label: string; weights: Record<"exposure" | "vulnerability" | "access", number>; rank: Record<string, number> }>;
 }
+
+export interface Lookup {
+  iso3: string; name: string; year: number; income_level: string | null;
+  clean: { value: number | null; low: number | null; high: number | null; evidence: "modeled" };
+  people_without: { value: number | null; evidence: "derived" };
+  series: { year: number; value: number; low: number | null; high: number | null }[];
+  top_polluting_fuel: { label: string; value: number; low: number | null; high: number | null; year: number | null; evidence: "modeled" } | null;
+  status: { group: "already" | "by_2030" | "after_2030" | "after_2100" | "no_date"; window_sensitive: boolean } | null;
+}

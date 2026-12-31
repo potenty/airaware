@@ -12,8 +12,12 @@ type L = { href: string; label: string; fr: string };
 /** Five groups. Pages that were top-level before are kept, one click down, under the group they belong to. */
 const LINKS: (L & { sub?: L[] })[] = [
   { href: "/off-track", label: "Off track", fr: "Hors trajectoire" },
-  { href: "/atlas", label: "Atlas", fr: "Atlas", sub: [{ href: "/country", label: "Countries & regions", fr: "Pays et régions" }] },
+  { href: "/atlas", label: "Atlas", fr: "Atlas", sub: [
+    { href: "/atlas", label: "Atlas: the globe, 30 layers", fr: "Atlas : le globe, 30 couches" },
+    { href: "/country", label: "Countries & regions, the global picture", fr: "Pays et régions, vue mondiale" },
+  ] },
   { href: "/allocate", label: "Allocate", fr: "Allocation", sub: [
+    { href: "/allocate", label: "Allocation engine", fr: "Moteur d’allocation" },
     { href: "/equity", label: "Who gets overlooked (equity)", fr: "Qui est oublié (équité)" },
     { href: "/scenarios", label: "Compare scenarios", fr: "Comparer des scénarios" },
   ] },
@@ -35,15 +39,32 @@ export default function TopNav() {
   const focus = mounted ? app.focus : null;
   const [fresh, setFresh] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !(e.target as HTMLElement).closest("[data-navgroup]")) setOpen(null);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [open]);
   useEffect(() => {
     api.meta().then((m) => setFresh(m.retrieved_latest.slice(0, 10)), () => setFresh(null));
   }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu on navigation
-  useEffect(() => setMenu(false), [path]);
+  useEffect(() => { setMenu(false); setOpen(null); }, [path]);
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const groupActive = (l: L & { sub?: L[] }) => isActive(l.href) || !!l.sub?.some((x) => isActive(x.href));
   const hrefOf = (l: L) => (l.href === "/country" && focus ? `/country/${focus}` : l.href);
-  const home = path === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  const home = path === "/" && !scrolled;
 
   return (
     <header className={`fixed inset-x-0 top-0 z-40 ${home ? "" : "bg-bg/80 backdrop-blur-md rule-b"}`}>
@@ -64,16 +85,21 @@ export default function TopNav() {
         </Link>
         <ul className="hidden items-center gap-5 text-[13px] lg:flex">
           {LINKS.map((l) => (
-            <li key={l.href} className="group relative">
-              <Link
-                href={l.href}
-                aria-current={isActive(l.href) ? "page" : undefined}
-                className={`transition-colors ${groupActive(l) ? "text-ember-hi" : "text-ink-2 hover:text-ink"}`}
-              >
-                {lang === "fr" ? l.fr : l.label}{l.sub && <span aria-hidden className="ml-1 text-ink-3">▾</span>}
-              </Link>
-              {l.sub && (
-                <ul className="invisible absolute left-0 top-full z-50 min-w-[15rem] pt-3 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+            <li key={l.href} className="relative" data-navgroup>
+              {l.sub ? (
+                <button type="button" aria-expanded={open === l.href} aria-haspopup="true" onClick={() => setOpen(open === l.href ? null : l.href)}
+                  className={`flex items-center gap-1 transition-colors ${groupActive(l) ? "text-ember-hi" : "text-ink-2 hover:text-ink"}`}>
+                  {lang === "fr" ? l.fr : l.label}
+                  <svg aria-hidden viewBox="0 0 10 6" className={`h-2 w-2.5 transition-transform ${open === l.href ? "rotate-180" : ""}`}><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+                </button>
+              ) : (
+                <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined}
+                  className={`transition-colors ${groupActive(l) ? "text-ember-hi" : "text-ink-2 hover:text-ink"}`}>
+                  {lang === "fr" ? l.fr : l.label}
+                </Link>
+              )}
+              {l.sub && open === l.href && (
+                <ul className="absolute left-0 top-full z-50 min-w-[17rem] pt-3">
                   <li className="rounded-md bg-raise p-2 ring-1 ring-[var(--hair)]">
                     <ul>
                       {l.sub.map((x) => (
@@ -129,7 +155,7 @@ export default function TopNav() {
                 </Link>
                 {l.sub && (
                   <ul className="mb-2 ml-4 space-y-0.5">
-                    {l.sub.map((x) => (
+                    {l.sub.filter((x) => x.href !== l.href).map((x) => (
                       <li key={x.href}><Link href={hrefOf(x)} className={`block py-1 text-[15px] ${isActive(x.href) ? "text-ember-hi" : "text-ink-2"}`}>{lang === "fr" ? x.fr : x.label}</Link></li>
                     ))}
                   </ul>

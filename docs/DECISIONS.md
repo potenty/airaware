@@ -160,6 +160,25 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **The report's own comparison:** it sets these against the IEA's estimate of USD 8 billion a year needed. The scopes differ, so the site presents this as scale, not as a precise gap.
     - **Not used:** the 2021 edition's 2019 figure.
 
+51. **Home page cut to a spine; nothing deleted.**
+    - **Home keeps:** hero, two kinds of air, the dot map, a public country look-up, the off-track finding with rising numbers directly under it, two audiences, and continue + footer.
+    - **Moved to Countries & regions (`/country#global`):** global intelligence, the map, where the people are, the rural gap, regions, signals and the 1,000 dots. The full-screen /atlas globe captures the scroll wheel, so sections below it would be hard to reach; Countries & regions sits under Atlas in the nav.
+    - **Moved to /equity:** the feasibility-vs-equity slope (top of the page) and the poverty scatter (bottom).
+    - **Moved to /allocate:** how it works (top).
+    - **Dropped from home:** the "five things in the smoke" condensation, because /breathing already carries those species.
+    - **Rising numbers:** kept on home under the off-track finding, because it is the second trajectory finding.
+    - **Hero:** the buttons sit under the search box, above the fold, and the paragraph has its full width back.
+    - **Nav:** groups open on click, not hover, and list their own page first.
+
+52. **Public country look-up (`/api/lookup/{iso3}`).** In plain words:
+    - the share cooking mainly with polluting fuels (100 − WHO's clean share, with WHO's range);
+    - people without clean cooking;
+    - the most common polluting fuel;
+    - the 2000–2024 trend line;
+    - the country's off-track group. The group is named only (already ≥95%, by 2030, after 2030, after 2100, no projected date), never a year, flagged where the 2015–2024 window changes it.
+
+    Each answer ends with a shareable link. It is national WHO estimates, not a measurement of any home and not a forecast.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

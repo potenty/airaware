@@ -246,6 +246,29 @@ def how_it_works_route():
     return ok(_sc.how_it_works(panel.build_panel(panel.YEAR_MAX)))
 
 
+@app.get("/api/lookup/{iso3}")
+def lookup(iso3: str):
+    """Plain-language country card for the public look-up: WHO values as published, plus the off-track group."""
+    iso3 = iso3.upper()
+    p = panel.build_panel(panel.YEAR_MAX)
+    if iso3 not in p.index:
+        raise HTTPException(404, "Unknown country")
+    r = p.loc[iso3]
+    num = lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
+    prof = profile.profile(iso3, Config(year=panel.YEAR_MAX))
+    series = prof.get("trends", {}).get("clean_total", [])
+    fuels = [f for f in prof.get("fuel_mix", []) if not f.get("clean") and f.get("value") is not None]
+    top = max(fuels, key=lambda f: f["value"]) if fuels else None
+    return ok({
+        "iso3": iso3, "name": str(r["name"]), "year": panel.YEAR_MAX, "income_level": r.get("income_level"),
+        "clean": {"value": num(r.get("clean_share_total")), "low": num(r.get("clean_share_total__low")), "high": num(r.get("clean_share_total__high")), "evidence": "modeled"},
+        "people_without": {"value": num(r.get("people_without")), "evidence": "derived"},
+        "series": series,
+        "top_polluting_fuel": ({"label": top["short"], "value": top["value"], "low": top.get("low"), "high": top.get("high"), "year": top.get("year"), "evidence": "modeled"} if top else None),
+        "status": off_track_mod.country_status(iso3),
+    })
+
+
 @app.get("/api/languages")
 def languages_route(year: int = Query(2024)):
     return ok(languages_mod.ranking(year))

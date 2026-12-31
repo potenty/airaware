@@ -79,3 +79,29 @@ def off_track() -> dict:
             "prespecified_in": "backend/analysis/off_track/PRESPECIFICATION.md",
         },
     }
+
+
+def _group(year, label) -> str:
+    if label == "already >=95%":
+        return "already"
+    if label == "no projected date at current rate":
+        return "no_date"
+    if label == "after 2100":
+        return "after_2100"
+    return "by_2030" if float(year) <= 2030 else "after_2030"
+
+
+@lru_cache(maxsize=1)
+def _status_table() -> dict:
+    d = pd.read_csv(DIR / "results" / "projections.csv")
+    out = {}
+    for r in d.itertuples():
+        g = _group(r.logistic_year, r.logistic_label)
+        g15 = _group(r.logistic_2015_year, r.logistic_2015_label)
+        out[r.iso3] = {"group": g, "window_sensitive": g != g15}
+    return out
+
+
+def country_status(iso3: str) -> dict | None:
+    """Which off-track group a country falls in under the pre-specified method. Groups only, never a year."""
+    return _status_table().get(iso3)

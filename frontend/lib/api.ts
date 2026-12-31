@@ -75,6 +75,7 @@ export const api = {
   chemistry: () => cached("chemistry", () => req<T.Chemistry>("/chemistry")),
   offTrack: () => cached("offTrack", () => req<T.OffTrack>("/off-track")),
   howItWorks: () => cached("howItWorks", () => req<T.HowItWorks>("/how-it-works")),
+  lookup: (iso3: string) => cached(`lookup:${iso3}`, () => req<T.Lookup>(`/lookup/${iso3}`)),
   languages: () => cached("languages", () => req<T.Languages>("/languages?year=2024")),
   quality: () => cached("quality", () => req<T.Quality>("/quality")),
   vulnerability: (year: number, thresholds?: Record<string, number>) =>
