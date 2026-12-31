@@ -234,6 +234,15 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
    Reproduction: at WHO's published targets our Monte Carlo gives 83/88% of kitchens meeting 10 µg/m³ where WHO reports 90/90%, and 46/50% meeting 35 µg/m³ at the intermediate targets where WHO reports 60/60%. The page shows this table. A test holds the gap within 15 points. The cause is not known, because WHO's full method (Review 3) was unreadable. Matching code is a software check, not scientific validation.
 
+61. **The simulator names four measured stoves, from Johnson et al. 2011.** The project owner supplied the paper's full text. Its Table 1 gives inputs for a traditional wood chulha and a rocket stove (Envirofit G3300), both measured in Indian homes, plus the same rocket stove and an LPG stove measured in the laboratory.
+   - Each preset button sets the smoke rate and daily burn hours worked out from the Table 1 averages with the paper's equations 2 and 3. They are tagged derived. The chulha comes out at 84.9 mg/min for 4.5 h.
+   - Charcoal, kerosene and three-stone fires outside India have no readable source, so they are not offered.
+   - Running the paper's own inputs through our code lands near its published Table 2 medians: chulha 1496 vs 1320, rocket stove in homes 944 vs 831, in the lab 205 vs 197, LPG 10 vs 10. The share of LPG kitchens meeting 35 µg/m³ is 91% vs 91%. A test holds the medians within 20% and the shares within 5 points.
+   - The page reports the paper's own field checks against real kitchens: carbon monoxide overestimated 8-fold for charcoal and 3-fold for kerosene in Kenya, and underestimated by about half for wood stoves in India.
+   - The simulator keeps WHO 2014's kitchen settings (15 air changes an hour) rather than the paper's (25), and says so.
+
+   We checked NCBI Bookshelf: it holds only the guideline and its annexes, not WHO's Review 3.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.

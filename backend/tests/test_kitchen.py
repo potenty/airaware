@@ -40,3 +40,18 @@ def test_rejects_out_of_range():
     import pytest
     with pytest.raises(ValueError):
         k.simulate(-1, False, 30, 15, 4)
+
+
+def test_stove_presets_follow_johnson_equations():
+    st = {s["id"]: s for s in k.stove_presets()}
+    # Eq. 2 at Table 1 means: 5.2 g/kg / 18 MJ/kg x 0.294 MJ/min = 84.9 mg/min
+    assert math.isclose(st["chulha"]["pm25_mg_min"], 84.9, abs_tol=0.1)
+    assert st["lpg"]["pm25_mg_min"] < 1 and all(s["evidence"] == "derived" for s in st.values())
+
+
+def test_reproduces_johnson_table2():
+    # Our run of the paper's own inputs lands within 20% of its published medians,
+    # and within 5 points of its share meeting 35 ug/m3.
+    for row in k.johnson_reproduction():
+        assert abs(row["ours_median"] - row["paper_median"]) <= 0.2 * row["paper_median"] + 1, row
+        assert abs(row["ours_35"] - row["paper_35"]) <= 5, row

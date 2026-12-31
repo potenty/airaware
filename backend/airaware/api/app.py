@@ -289,7 +289,7 @@ def _kitchen_reproduction():
     global _REPRO
     if _REPRO is None:
         from airaware.analytics import kitchen as _k
-        _REPRO = _k.reproduction()
+        _REPRO = {"who": _k.reproduction(), "johnson": _k.johnson_reproduction()}
     return _REPRO
 
 

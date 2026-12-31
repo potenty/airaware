@@ -246,6 +246,10 @@ export interface Kitchen {
   kitchens: { evidence: "modeled"; n: number; share_meeting_10: number; share_meeting_35: number; median: number };
   reference: { guideline: number; it1: number; observed_solid_fuel: { mean: number; sd: number; note: string } };
   targets: { id: string; label: string; vented: boolean; pm25_mg_min: number; co_g_min: number; who_share_meeting_10: number; who_share_meeting_35: number }[];
-  reproduction: { id: string; label: string; ours_10: number; who_10: number; ours_35: number; who_35: number }[];
+  stoves: { id: string; label: string; basis: string; evidence: "derived"; pm25_mg_min: number; burn_h: number }[];
+  reproduction: {
+    who: { id: string; label: string; ours_10: number; who_10: number; ours_35: number; who_35: number }[];
+    johnson: { id: string; label: string; ours_median: number; paper_median: number; ours_35: number; paper_35: number }[];
+  };
   sources: Record<string, string>; checked: string;
 }

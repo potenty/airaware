@@ -10,8 +10,8 @@ type P = { emission: number; vented: boolean; volume: number; aer: number; burn:
 const DEFAULTS: P = { emission: 1.75, vented: false, volume: 30, aer: 15, burn: 4 };
 const a = "underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember";
 
-// Emission slider on a log scale, 0.1 to 50 mg/min.
-const E_MIN = Math.log10(0.1), E_MAX = Math.log10(50);
+// Emission slider on a log scale, 0.1 to 200 mg/min.
+const E_MIN = Math.log10(0.1), E_MAX = Math.log10(200);
 const toE = (t: number) => Number((10 ** (E_MIN + (t / 1000) * (E_MAX - E_MIN))).toPrecision(2));
 const fromE = (e: number) => Math.round(((Math.log10(e) - E_MIN) / (E_MAX - E_MIN)) * 1000);
 
@@ -106,6 +106,25 @@ export default function KitchenSim() {
   return (
     <div className="mt-10 grid gap-10 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <div className="space-y-7">
+        {d && (
+          <fieldset>
+            <legend className="text-[14px] text-ink">Start from a measured stove</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {d.stoves.map((st) => {
+                const on = p.emission === st.pm25_mg_min && p.burn === st.burn_h;
+                return (
+                  <button key={st.id} type="button" aria-pressed={on} onClick={() => set({ emission: st.pm25_mg_min, burn: st.burn_h, vented: false })}
+                    className={`rounded-lg px-3 py-1.5 text-left text-[12.5px] leading-snug ring-1 ${on ? "bg-raise text-ink ring-ember" : "text-ink-2 ring-[var(--hair)] hover:text-ink"}`}>
+                    {st.label}<span className="block text-[11px] text-ink-3">{st.basis}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
+              Sets the smoke and hours from stoves measured in India (Johnson et al. 2011, Table 1 averages). <EvidenceTag e="derived" />
+            </p>
+          </fieldset>
+        )}
         <div>
           <Slider label="Smoke from the stove" value={fromE(p.emission)} min={0} max={1000} step={1} onChange={(t) => set({ emission: toE(t) })}
             format={() => `${p.emission} mg/min`} note="Milligrams of fine particles the fire gives off each minute." />
@@ -185,21 +204,37 @@ export default function KitchenSim() {
               Outdoor air is set to zero so only the stove is counted.
             </p>
             <p>
-              No stove is named on the slider. WHO&rsquo;s emission rates for particular stoves, such as an open wood fire, are in a database this project could not read, and
-              AirAware does not make up a figure. WHO&rsquo;s own targets are marked instead.
+              The four measured stoves come from the study the model is built on:{" "}
+              <a className={a} href={d.sources.johnson2011} target="_blank" rel="noreferrer">Johnson et al. 2011</a>, Atmospheric Environment, Table 1. Each
+              button uses the average smoke rate and daily cooking time worked out from that table&rsquo;s averages (the paper&rsquo;s equations 2 and 3).
+              Other stoves, such as charcoal, kerosene or a three-stone fire outside India, are not offered because no readable source gives their rates.
             </p>
-            <p>Running our version at WHO&rsquo;s targets, next to WHO&rsquo;s published results (share of kitchens meeting each level):</p>
+            <p>
+              The paper is frank about error. Checked against real kitchens, the model overestimated carbon monoxide 8-fold for charcoal and 3-fold for kerosene
+              in Kenya, and underestimated it by about half for wood stoves in India. The authors think the main cause is the assumption that smoke mixes evenly through the room.
+            </p>
+            <p>Running the paper&rsquo;s own inputs through our code, next to the paper&rsquo;s published results (24-hour kitchen PM2.5):</p>
+            <table className="tnum w-full max-w-xl text-left">
+              <thead><tr className="text-ink-2"><th className="py-1 font-normal">Stove</th><th className="font-normal">Median: ours / paper</th><th className="font-normal">≤ 35: ours / paper</th></tr></thead>
+              <tbody>
+                {d.reproduction.johnson.map((row) => (
+                  <tr key={row.id} className="border-t border-[var(--hair-2)]"><td className="py-1">{row.label}</td><td>{row.ours_median} / {row.paper_median}</td><td>{row.ours_35}% / {row.paper_35}%</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p>And at WHO&rsquo;s 2014 targets, next to WHO&rsquo;s published results (share of kitchens meeting each level). WHO used kitchens with less fresh air than the paper (15 against 25 air changes an hour), and this simulator follows WHO:</p>
             <table className="tnum w-full max-w-xl text-left">
               <thead><tr className="text-ink-2"><th className="py-1 font-normal">Target</th><th className="font-normal">≤ 10: ours / WHO</th><th className="font-normal">≤ 35: ours / WHO</th></tr></thead>
               <tbody>
-                {d.reproduction.map((row) => (
+                {d.reproduction.who.map((row) => (
                   <tr key={row.id} className="border-t border-[var(--hair-2)]"><td className="py-1">{row.label}</td><td>{row.ours_10}% / {row.who_10}%</td><td>{row.ours_35}% / {row.who_35}%</td></tr>
                 ))}
               </tbody>
             </table>
             <p>
-              Ours comes out a few points lower at the targets and up to 14 points lower at the intermediate targets. WHO&rsquo;s full method was not readable, so
-              exactly how it shaped and cut off its distributions is unknown. Matching code is a software check, not scientific validation.
+              Against the paper, ours runs within about 13% for the wood stoves in homes and almost exactly for the lab rocket stove and LPG. Against WHO, ours comes out a few points
+              lower at the targets and up to 14 points lower at the intermediate targets; WHO&rsquo;s full method was not readable, so exactly how it shaped its distributions is unknown.
+              Matching published numbers is a software check, not scientific validation.
             </p>
             <p>WHO notes that kitchens with clean fuels often measure higher than this model predicts, because of other stoves still in use, lamps, and outdoor smoke.</p>
           </div>

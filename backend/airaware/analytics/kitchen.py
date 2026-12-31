@@ -16,10 +16,17 @@ Every input distribution and equation comes from WHO documents, read 2026-12-31:
   minute-by-minute single-zone equation, emissions in three evenly spaced periods a day, and
   lognormal shapes for air exchange and volume, normal for cooking time (p. 11).
 
+* Johnson M, Lam N, Brant S, Gray C, Pennise D. Modeling indoor air pollution from cookstove
+  emissions in developing countries using a Monte Carlo single-box model. Atmos Environ
+  2011;45:3237-3243, doi:10.1016/j.atmosenv.2011.03.044 (full text supplied by the project owner,
+  read 2026-12-31): Table 1 inputs for four stoves measured in India, Table 2 outputs, and
+  Eq. 2-3 (emission rate = EF / ED x P; daily burn time = cooking energy / (P x efficiency)).
+
 What this cannot do (scope, with reasons):
-* No emission rate for a named stove such as an open wood fire: WHO's per-device rates sit in an
-  online database this project could not read, and AirAware does not invent one. The emission rate
-  is a free input, with WHO's own targets marked on it.
+* Named stoves are only the four Johnson et al. measured in India (Table 1), at their mean inputs.
+  Other stoves (charcoal, kerosene, three-stone fires elsewhere) have no readable source here, so they
+  are not offered. The paper itself reports the model overestimated measured kitchen CO 8-fold for
+  charcoal and 3-fold for kerosene in Kenya, and underestimated wood-stove CO in India by about half.
 * Our Monte Carlo reproduces WHO's published shares only approximately (see REPRODUCTION): WHO's
   full method (Review 3) was not readable, so the exact distribution handling is unknown.
 * It models a kitchen, not a person: no exposure, dose or health outcome is computed.
@@ -56,9 +63,63 @@ GUIDELINE_PM25 = 10.0   # WHO annual AQG at the time (2005), ug/m3
 IT1_PM25 = 35.0         # WHO interim target 1, ug/m3
 OBSERVED_SOLID_FUEL = {"mean": 972, "sd": 876, "note": "Measured 24-hour kitchen PM2.5, solid-fuel homes, global (WHO 2014, Annex 5, from Review 5)."}
 
+# Johnson et al. 2011, Table 1 (means, min, max, COV). India.
+J_AER = (25.0, 3.0, 60.0, 0.6)          # per hour
+J_VOL = (30.0, 3.0, 100.0, 0.5)         # m3
+J_EDC = (11.0, 3.0, 30.0, 0.5)          # MJ delivered per day
+J_STOVES = {
+    "chulha": {"label": "Traditional wood chulha", "basis": "in Indian homes", "ED": 18.0,
+               "P": (4.9, 2, 15, 0.7), "eta": (14, 5, 35, 0.1), "EF": (5.2, 1, 10, 0.2), "paper_median": 1320, "paper_35": 0},
+    "g3300_field": {"label": "Rocket stove (Envirofit G3300)", "basis": "in Indian homes", "ED": 18.0,
+                    "P": (3.8, 2, 10, 0.3), "eta": (22, 10, 45, 0.3), "EF": (5.0, 0.2, 10, 0.2), "paper_median": 831, "paper_35": 0},
+    "g3300_lab": {"label": "Rocket stove (Envirofit G3300)", "basis": "in the laboratory", "ED": 18.0,
+                  "P": (3.1, 2, 10, 0.1), "eta": (29, 20, 45, 0.1), "EF": (1.6, 0.5, 5, 0.5), "paper_median": 197, "paper_35": 4},
+    "lpg": {"label": "LPG stove", "basis": "in the laboratory", "ED": 46.0,
+            "P": (1.6, 0.5, 5, 0.1), "eta": (54, 40, 60, 0.1), "EF": (0.36, 0.05, 1, 0.4), "paper_median": 10, "paper_35": 91},
+}
+
+
+def stove_presets() -> list[dict]:
+    """Emission rate and daily burn time at the mean of each Johnson et al. Table 1 input (Eq. 2-3). Derived."""
+    out = []
+    for k, st in J_STOVES.items():
+        p_mj_min = st["P"][0] * 60 / 1000                       # kJ/s -> MJ/min
+        g = st["EF"][0] * 1000 / st["ED"] * p_mj_min            # mg/min
+        burn_h = J_EDC[0] / (p_mj_min * st["eta"][0] / 100) / 60
+        out.append({"id": k, "label": st["label"], "basis": st["basis"], "evidence": "derived",
+                    "pm25_mg_min": round(g, 2 if g < 1 else 1), "burn_h": round(burn_h * 4) / 4})
+    return out
+
+
+def _ln_cov(t: tuple, n: int, rng) -> np.ndarray:
+    mean, lo, hi, cov = t
+    s = math.sqrt(math.log(1 + cov ** 2))
+    return _trunc(lambda r, k: np.exp(r.normal(math.log(mean) - s * s / 2, s, k)), lo, hi, n, rng)
+
+
+def johnson_reproduction(n: int = 20000, seed: int = 11) -> list[dict]:
+    """Johnson et al.'s own Monte Carlo (Table 1 inputs) next to their published Table 2."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for k, st in J_STOVES.items():
+        a = _ln_cov(J_AER, n, rng) / 60
+        v = _ln_cov(J_VOL, n, rng)
+        edc = _ln_cov(J_EDC, n, rng)
+        p = _ln_cov(st["P"], n, rng) * 60 / 1000
+        eta = _ln_cov(st["eta"], n, rng) / 100
+        ef = _ln_cov(st["EF"], n, rng) * 1000
+        g = ef / st["ED"] * p
+        c = g / (a * v) * (edc / (p * eta)) / 1440 * 1000
+        out.append({"id": k, "label": f'{st["label"]}, {st["basis"]}',
+                    "ours_median": round(float(np.median(c))), "paper_median": st["paper_median"],
+                    "ours_35": round(float((c <= 35).mean()) * 100), "paper_35": st["paper_35"]})
+    return out
+
+
 SOURCES = {
     "who2014": "https://www.who.int/publications/i/item/9789241548885",
     "homes": "https://www.who.int/publications/m/item/household-multiple-mission-sources-homes-model",
+    "johnson2011": "https://doi.org/10.1016/j.atmosenv.2011.03.044",
 }
 
 
@@ -143,7 +204,7 @@ def simulate(emission_mg_min: float, vented: bool, volume_m3: float, aer_per_h: 
             "median": round(float(np.median(pop)), 1),
         },
         "reference": {"guideline": GUIDELINE_PM25, "it1": IT1_PM25, "observed_solid_fuel": OBSERVED_SOLID_FUEL},
-        "targets": TARGETS, "sources": SOURCES, "checked": CHECKED,
+        "targets": TARGETS, "stoves": stove_presets(), "sources": SOURCES, "checked": CHECKED,
     }
 
 
