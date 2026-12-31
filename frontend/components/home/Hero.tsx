@@ -35,7 +35,7 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
         </div>
         {result && <div className="mt-6 max-w-2xl min-[1400px]:hidden">{result}</div>}
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/breathing" className="aa-btn halo">{fr ? "Qu’y a-t-il dans la fumée ?" : "What’s in the smoke?"}</Link>
+          <Link href="/at-home" className="aa-btn halo">{fr ? "Ce qu’un foyer peut faire" : "What can a household do?"}</Link>
           <Link href="/off-track" className="aa-btn halo">{fr ? "Qui est hors trajectoire ?" : "Who is off track?"}</Link>
           <Link href="/atlas" className="aa-btn halo">{fr ? "Explorer l’atlas" : "Explore the atlas"}</Link>
           <Link href="/equity" className="aa-btn halo">{fr ? "Qui est oublié ?" : "Who gets overlooked?"}</Link>

@@ -21,7 +21,10 @@ const LINKS: (L & { sub?: L[] })[] = [
     { href: "/equity", label: "Who gets overlooked (equity)", fr: "Qui est oublié (équité)" },
     { href: "/scenarios", label: "Compare scenarios", fr: "Comparer des scénarios" },
   ] },
-  { href: "/breathing", label: "What’s in the smoke", fr: "Dans la fumée" },
+  { href: "/at-home", label: "At home", fr: "À la maison", sub: [
+    { href: "/at-home", label: "What a household can do", fr: "Ce qu’un foyer peut faire" },
+    { href: "/breathing", label: "What’s in the smoke", fr: "Dans la fumée" },
+  ] },
   { href: "/evidence", label: "Evidence", fr: "Méthodes" },
 ];
 
