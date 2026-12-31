@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import CountrySearch from "@/components/CountrySearch";
-import GlobalPicture from "@/components/global/GlobalPicture";
 import { ErrorState, Loading, PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAsync } from "@/lib/useApi";
@@ -17,11 +16,11 @@ export default function CountryIndex() {
   }, [c.data]);
   return (
     <div className="mx-auto max-w-7xl px-5 sm:px-10">
-      <PageHeader kicker="Countries &amp; regions" title="choose a country">
+      <PageHeader kicker="Regional intelligence" title="choose a country">
         Each profile explains the country&rsquo;s clean-cooking context from the data: access and its trend, urban–rural differences, fuel mix, vulnerability,
         neighbours, priority under each strategy and every data limitation. Profiles are national — the underlying data have no subnational resolution.
       </PageHeader>
-      <div className="flex flex-wrap items-center gap-6"><div className="w-full max-w-xl"><CountrySearch size="md" /></div><a href="#global" className="aa-btn">The global picture ↓</a></div>
+      <div className="max-w-xl"><CountrySearch size="md" /></div>
       {c.loading && <Loading />}
       {c.error && <ErrorState error={c.error} />}
       <div className="mt-14 grid gap-10 pb-20 sm:grid-cols-2 lg:grid-cols-3">
@@ -38,7 +37,6 @@ export default function CountryIndex() {
           </section>
         ))}
       </div>
-      <div className="-mx-5 sm:-mx-10"><GlobalPicture /></div>
     </div>
   );
 }

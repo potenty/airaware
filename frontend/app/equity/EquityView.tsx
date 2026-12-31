@@ -1,7 +1,5 @@
 "use client";
 
-import OverlookedSlope from "@/components/home/OverlookedSlope";
-import PovertyScatter from "@/components/global/PovertyScatter";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -30,7 +28,6 @@ function Flag({ v }: { v: boolean | null }) {
 }
 
 export default function EquityView() {
-  const slope = useAsync(() => api.compareStrategies({ year: 2024, strategy: "equity", scope: { type: "all", values: [] }, min_deficit: 10, missing_rule: "renormalize" }, 15), []);
   const sp = useSearchParams();
   const { year, scope, focus, setFocus } = useAppState();
   const [k, setK] = useState(15);
@@ -75,8 +72,6 @@ export default function EquityView() {
         Conventional allocation tends to favour places where delivery is easiest or populations are largest. This page shows where exposure, poverty, weak health
         systems, rurality and slow progress overlap — using transparent thresholds, not a hidden score — and which countries each strategy would pass over.
       </PageHeader>
-
-      {slope.data && <div className="-mx-5 sm:-mx-10"><OverlookedSlope cmp={slope.data} /></div>}
 
       <Section id="map" kicker="A · Vulnerability mapping" title="one dimension at a time">
         <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Dimension">
@@ -288,8 +283,6 @@ export default function EquityView() {
           </div>
         )}
       </Section>
-
-      <div className="-mx-5 sm:-mx-10"><PovertyScatter /></div>
     </div>
   );
 }

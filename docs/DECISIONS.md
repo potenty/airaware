@@ -160,7 +160,7 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **The report's own comparison:** it sets these against the IEA's estimate of USD 8 billion a year needed. The scopes differ, so the site presents this as scale, not as a precise gap.
     - **Not used:** the 2021 edition's 2019 figure.
 
-51. **Home page cut to a spine; nothing deleted.**
+51. **Home page cut to a spine; nothing deleted.** *Reverted the same day at the owner's request (the shorter page read as blander). The full home page is restored, with the look-up added after the dot map. The hero and nav fixes stay.*
     - **Home keeps:** hero, two kinds of air, the dot map, a public country look-up, the off-track finding with rising numbers directly under it, two audiences, and continue + footer.
     - **Moved to Countries & regions (`/country#global`):** global intelligence, the map, where the people are, the rural gap, regions, signals and the 1,000 dots. The full-screen /atlas globe captures the scroll wheel, so sections below it would be hard to reach; Countries & regions sits under Atlas in the nav.
     - **Moved to /equity:** the feasibility-vs-equity slope (top of the page) and the poverty scatter (bottom).
