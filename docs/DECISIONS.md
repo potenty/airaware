@@ -221,6 +221,8 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.
 23. The MapLibre worker is copied into `public/` (Turbopack can't bundle it). The copy is gitignored and also excluded from lint.
 
+58. **"What a household can do" on the home page, limited to what WHO says.** The home page spoke mostly to planners and funders, so a section for families now sits right after the dot globe. Every point restates WHO's household air pollution fact sheet (December 2025) or the 2014 household fuel combustion guidelines: which fuels WHO counts as clean, against unprocessed coal and kerosene, that lighting and heating count too, who is most exposed, and ventilation as one WHO strategy among several. Common tips such as cooking outdoors, drying wood or using pot lids are left out because those sources don't make them, and the page says so. The section has no numbers, so it needs no evidence tag. English only, like the rest of the new home copy, while French stays behind its flag.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.
