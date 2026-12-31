@@ -8,11 +8,12 @@ import { peopleIn, useLang, type Lang } from "@/lib/i18n";
 import type { OffTrack, OffTrackCountry } from "@/lib/types";
 import { useAsync } from "@/lib/useApi";
 
-const W = 220, H = 76, PAD = 4;
+const W = 220, PAD = 4;
 const num = (x: number, lang: Lang, d = 2) => x.toLocaleString(lang === "fr" ? "fr-FR" : "en", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /** 2000–2024 clean-cooking share on a fixed 0–100 scale, with WHO's uncertainty interval as a band. */
-function Spark({ c, label }: { c: OffTrackCountry; label: string }) {
+function Spark({ c, label, big }: { c: OffTrackCountry; label: string; big?: boolean }) {
+  const H = big ? 120 : 76;
   const s = c.series;
   if (!s.length) return null;
   const x = (yr: number) => PAD + ((yr - 2000) / 24) * (W - 2 * PAD);
@@ -21,16 +22,16 @@ function Spark({ c, label }: { c: OffTrackCountry; label: string }) {
   const band = s.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p.high).toFixed(1)}`).join("")
     + [...s].reverse().map((p) => `L${x(p.year).toFixed(1)},${y(p.low).toFixed(1)}`).join("") + "Z";
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-[76px] w-full" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={`${big ? "h-[200px]" : "h-[76px]"} w-full`} role="img" aria-label={label}>
       <line x1={PAD} x2={W - PAD} y1={y(100)} y2={y(100)} stroke="var(--hair)" strokeDasharray="2 3" />
       <line x1={PAD} x2={W - PAD} y1={y(0)} y2={y(0)} stroke="var(--hair)" />
       <path d={band} fill="var(--ember)" opacity={0.14} />
-      <path d={line} fill="none" stroke="var(--ember-hi)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={line} fill="none" stroke="var(--ember-hi)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
 
-function Card({ c, lang }: { c: OffTrackCountry; lang: Lang }) {
+function Card({ c, lang, big }: { c: OffTrackCountry; lang: Lang; big?: boolean }) {
   const fr = lang === "fr";
   const name = countryName(c.name, lang);
   const rising = c.name === "Senegal"; // the one U-shaped series; said plainly rather than left for the reader to spot
@@ -38,15 +39,15 @@ function Card({ c, lang }: { c: OffTrackCountry; lang: Lang }) {
     <li className="flex flex-col bg-[var(--bg)] p-5">
       <div className="flex items-baseline justify-between gap-2">
         <Link href={`/country/${c.iso3}`} className="text-[15px] text-ink hover:text-ember-hi">{name}</Link>
-        <span className="text-[11px] uppercase tracking-[0.14em] text-ink-3">{c.direction === "negative" ? (fr ? "en baisse" : "falling") : (fr ? "stagnant" : "flat")}</span>
+        <span className="text-[11px] uppercase tracking-[0.14em] text-ink-3">{fr ? "tendance 2000–2024 : " : "2000–2024 trend: "}{c.direction === "negative" ? (fr ? "en baisse" : "falling") : (fr ? "stagnante" : "flat")}</span>
       </div>
-      <Spark c={c} label={fr ? `${name} : ${c.clean_2000} % en 2000, ${c.clean_2024} % en 2024` : `${name}: ${c.clean_2000}% clean cooking in 2000, ${c.clean_2024}% in 2024`} />
+      <Spark big={big} c={c} label={fr ? `${name} : ${c.clean_2000} % en 2000, ${c.clean_2024} % en 2024` : `${name}: ${c.clean_2000}% clean cooking in 2000, ${c.clean_2024}% in 2024`} />
       <p className="tnum text-[13px] text-ink-2">
         {fr ? `${c.clean_2000} % → ${c.clean_2024} %, 2000→2024` : `${c.clean_2000}% → ${c.clean_2024}% clean, 2000→2024`}
         <span className="text-ink-3"> · {c.slope_pp_per_yr > 0 ? "+" : ""}{num(c.slope_pp_per_yr, lang)} {fr ? "pt/an" : "pts/yr"}</span>
       </p>
+      {rising && <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">{fr ? "En hausse depuis 2018 après une longue baisse ; la tendance 2000–2024 reste négative." : "Rising again since 2018 after a long fall; the 2000–2024 trend is still negative."}</p>}
       <p className="tnum mt-1 text-[13px] text-ink-3">{fr ? `${peopleIn(c.people_without_2024, "fr")} de personnes sans cuisson propre` : `${peopleIn(c.people_without_2024, "en")} without clean cooking`}</p>
-      {rising && <p className="mt-2 text-[12px] leading-relaxed text-ink-3">{fr ? "En hausse depuis 2018 après une longue baisse ; la tendance 2000–2024 reste négative." : "Rising again since 2018 after a long fall; the 2000–2024 trend is still negative."}</p>}
     </li>
   );
 }
@@ -89,12 +90,21 @@ export default function OffTrackView() {
       </header>
 
       <section aria-labelledby="nd-h" className="rule py-12">
+        {(() => {
+          const ven = nd.countries.find((x) => x.iso3 === "VEN"), mwi = nd.countries.find((x) => x.iso3 === "MWI");
+          return ven && mwi ? (
+            <p className="mb-8 max-w-3xl text-ink-2">
+              {fr ? <>Deux situations différentes. <span className="text-ink">En baisse</span> signifie un recul : le Venezuela est passé de {ven.clean_2000} % à {ven.clean_2024} %. <span className="text-ink">Stagnant</span> signifie que l&rsquo;accès n&rsquo;a jamais démarré : le Malawi était à {mwi.clean_2000} % en 2000 et à {mwi.clean_2024} % en 2024.</>
+                : <>Two different situations. <span className="text-ink">Falling</span> means backsliding: Venezuela went from {ven.clean_2000}% to {ven.clean_2024}% clean cooking. <span className="text-ink">Flat</span> means access never started: Malawi was at {mwi.clean_2000}% in 2000 and {mwi.clean_2024}% in 2024.</>}
+            </p>
+          ) : null;
+        })()}
         <h2 id="nd-h" className="sr-only">{fr ? "Pays sans date projetée au rythme actuel" : "Countries with no projected date at current rate"}</h2>
         {([["falling", falling], ["flat", flat]] as const).map(([label, list]) => (
           <div key={label} className="mb-10">
             <p className="kicker mb-4">{label === "falling" ? (fr ? `En baisse : ${list.length} pays` : `Falling: ${list.length} countries`) : (fr ? `Stagnants : ${list.length} pays` : `Flat: ${list.length} countries`)}</p>
-            <ul className="grid gap-px overflow-hidden sm:grid-cols-2 lg:grid-cols-4" style={{ background: "var(--hair-2)" }}>
-              {list.map((x) => <Card key={x.iso3} c={x} lang={lang} />)}
+            <ul className={`grid gap-px overflow-hidden sm:grid-cols-2 ${label === "falling" ? "" : "lg:grid-cols-4"}`} style={{ background: "var(--hair-2)" }}>
+              {list.map((x) => <Card key={x.iso3} c={x} lang={lang} big={label === "falling"} />)}
             </ul>
           </div>
         ))}
@@ -158,7 +168,15 @@ export default function OffTrackView() {
               ({P(c.core_people_without_2024)}) fail under all three methods:
             </>}
           </p>
-          <p className="text-[14px] leading-relaxed text-ink">{c.core_countries.map((n) => countryName(n, lang)).join(" · ")}</p>
+          <ol className="gap-x-8 text-[14px] sm:columns-2" aria-label={fr ? "Pays, par nombre de personnes sans cuisson propre en 2024" : "Countries, ordered by people without clean cooking in 2024"}>
+            {c.core_detail.map((x) => (
+              <li key={x.iso3} className="flex break-inside-avoid items-baseline justify-between gap-4 border-b border-[var(--hair-2)] py-1">
+                <Link href={`/country/${x.iso3}`} className="text-ink hover:text-ember-hi">{countryName(x.name, lang)}</Link>
+                <span className="tnum text-[13px] text-ink-3">{x.people_without_2024 == null ? (fr ? "population non publiée" : "population not published") : peopleIn(x.people_without_2024, lang)}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-[12px] text-ink-3">{fr ? "Ordonnés par nombre de personnes sans cuisson propre en 2024." : "Ordered by people without clean cooking in 2024."} <EvidenceTag e="derived" /></p>
           <p className="text-[14px] text-ink-3">
             {fr ? <>
               En ajustant les bornes basse et haute publiées par l&rsquo;OMS (<span lang="en">WHO uncertainty interval</span>) au lieu de l&rsquo;estimation centrale, on obtient

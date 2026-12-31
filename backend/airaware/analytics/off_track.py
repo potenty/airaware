@@ -65,6 +65,8 @@ def off_track() -> dict:
                     "core_all_methods": int(len(core)),
                     "core_people_without_2024": float(core.people_without_2024.sum()),
                     "core_countries": sorted(core.name.tolist()),
+                    "core_detail": [{"iso3": r.iso3, "name": r.name, "people_without_2024": (None if r.people_without_2024 != r.people_without_2024 else float(r.people_without_2024))}
+                                    for r in core.sort_values("people_without_2024", ascending=False, na_position="last").itertuples()],
                     "bound_paths": [h1["logistic_upper_bound_path"], h1["logistic_lower_bound_path"]],
                     "window_2015_2024": h1["logistic_2015_2024"],
                     "threshold_99": h1["logistic_99pct"],

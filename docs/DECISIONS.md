@@ -130,6 +130,31 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
 46. **French held behind a flag.** `FRENCH_ENABLED` in `frontend/lib/i18n.tsx` is false until a native speaker reviews the French. While false, the EN · FR switch is hidden, saved choices are ignored, and the site is English-only. The language ranking is published on the evidence page (`/api/languages`) either way.
 
+47. **How-it-works uses real countries.**
+    - **What changed:** the schematic now shows DR Congo, Uganda, Haiti, Nigeria, Bangladesh and Pakistan. They were fixed in advance to span the range, not picked for their results.
+    - **Values and strategies:** real 2024 pillar scores (exposure, vulnerability, access), ranked among these six only under Equity-first and Exposure-first, two of the five strategies. Served by `/api/how-it-works`.
+    - **Still illustrative:** only the twelve-unit budget.
+    - **Removed:** the pinned desktop version with invented countries A–F.
+
+48. **Navigation grouped to five.** The groups are Off track, Atlas, Allocate, What's in the smoke, and Evidence.
+    - **Atlas:** Countries & regions sits under it.
+    - **Allocate:** Equity and Scenarios sit under it.
+    - **Home:** the logo leads home.
+    - **Routes:** none were removed.
+
+49. **Indoor-air simulator not built; parameters only partly sourced.**
+    - **Sourced from WHO 2014** (*Guidelines for indoor air quality: household fuel combustion*), all from WHO's own text:
+      - the single-zone, well-mixed model;
+      - Table R1.1 inputs: air exchange 15/h (5–45), kitchen volume 30 m³ (5–100), burn time 4 h/day (0.75–8);
+      - the vented-stove fraction entering the room: mean 25%, range 1–50% (Annex 5);
+      - the guideline values: PM2.5 annual 10 µg/m³, IT-1 35 µg/m³, CO 24-h 7 mg/m³;
+      - the emission rate targets.
+    - **Not in the main document:**
+      - the explicit equation, including any deposition term or how the 24-h average is formed;
+      - emission rates in mg/min or g/min for any real stove or fuel. Only g/MJ appears (traditional biomass 1.2 vs LPG 0.015 PM2.5), and converting it needs a stove power WHO does not give.
+    - **Where they are:** both are in WHO's Review 3 and in Johnson et al. 2011 (*Atmospheric Environment*), neither of which could be retrieved.
+    - **Decision:** per the rule to stop rather than substitute plausible numbers, the simulator was not built.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

@@ -56,13 +56,13 @@ export function peopleIn(x: number | null | undefined, lang: Lang): string {
     if (x >= 1e9) return `${(x / 1e9).toFixed(2)} billion`;
     if (x >= 1e7) return `${Math.round(x / 1e6)} million`;
     if (x >= 1e6) return `${(x / 1e6).toFixed(1)} million`;
-    return Math.round(x).toLocaleString("en");
+    return (Math.round(x / 1e4) * 1e4).toLocaleString("en"); // below a million: nearest 10,000, no false precision
   }
   const nf = (v: number, d: number) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
   if (x >= 1e9) { const v = x / 1e9; return `${nf(v, 2)} ${v >= 2 ? "milliards" : "milliard"}`; }
   if (x >= 1e7) return `${nf(Math.round(x / 1e6), 0)} millions`;
   if (x >= 1e6) { const v = x / 1e6; return `${nf(v, 1)} ${v >= 2 ? "millions" : "million"}`; }
-  return nf(Math.round(x), 0);
+  return nf(Math.round(x / 1e4) * 1e4, 0);
 }
 
 export function LangSwitch({ className = "" }: { className?: string }) {

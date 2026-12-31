@@ -240,6 +240,12 @@ def off_track_route():
     return ok(off_track_mod.off_track())
 
 
+@app.get("/api/how-it-works")
+def how_it_works_route():
+    from airaware.analytics import scoring as _sc
+    return ok(_sc.how_it_works(panel.build_panel(panel.YEAR_MAX)))
+
+
 @app.get("/api/languages")
 def languages_route(year: int = Query(2024)):
     return ok(languages_mod.ranking(year))

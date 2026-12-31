@@ -23,9 +23,10 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
           <br />
           <span className="text-ember-hi">see</span></>}
         </h1>
-        <div className="mt-8 max-w-2xl sm:mt-10">
+        <p className="font-display halo mt-6 text-[clamp(1.4rem,2.6vw,2.2rem)] font-light lowercase text-ink-2 sm:mt-8">{fr ? "Tout commence dans la cuisine." : "It starts in the kitchen."}</p>
+        <div className="mt-6 max-w-2xl sm:mt-8">
           <CountrySearch size="hero" label={fr ? "Rechercher un pays pour ouvrir son profil" : "Search a country to open its profile"} />
-          <p className="halo mt-3 text-[13px] text-ink-3">{fr ? "Ouvre le profil du pays (en anglais) : exposition, vulnérabilité, lacunes de données et priorité selon cinq stratégies d’allocation." : <>Opens the country&rsquo;s clean-cooking profile — exposure, vulnerability, data gaps and priority under five allocation strategies.</>}</p>
+          <p className="halo mt-3 text-[13px] text-ink-3">{fr ? "Combien de personnes y cuisinent encore à la fumée, comment cela a évolué depuis 2000, et ce que les données ne disent pas. (Profils en anglais.)" : <>How many people there still cook over smoke, how that has changed since 2000, and what the data can&rsquo;t tell you.</>}</p>
         </div>
       </div>
       <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -44,6 +45,7 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
         <VintageNote v={vintage} short className="halo mt-3" />
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
+          <Link href="/breathing" className="aa-btn halo">{fr ? "Qu’y a-t-il dans la fumée ?" : "What’s in the smoke?"}</Link>
           <Link href="/off-track" className="aa-btn halo">{fr ? "Qui est hors trajectoire ?" : "Who is off track?"}</Link>
           <Link href="/atlas" className="aa-btn halo">{fr ? "Explorer l’atlas" : "Explore the atlas"}</Link>
           <Link href="/equity" className="aa-btn halo">{fr ? "Qui est oublié ?" : "Who gets overlooked?"}</Link>

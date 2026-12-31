@@ -8,15 +8,16 @@ import { scopeLabel, useAppState } from "@/lib/state";
 import CountrySearch from "./CountrySearch";
 import { LangSwitch, useLang } from "@/lib/i18n";
 
-const LINKS = [
-  { href: "/", label: "Global", fr: "Monde" },
+type L = { href: string; label: string; fr: string };
+/** Five groups. Pages that were top-level before are kept, one click down, under the group they belong to. */
+const LINKS: (L & { sub?: L[] })[] = [
   { href: "/off-track", label: "Off track", fr: "Hors trajectoire" },
-  { href: "/atlas", label: "Atlas", fr: "Atlas" },
-  { href: "/country", label: "Regions", fr: "Pays" },
-  { href: "/breathing", label: "Breathing", fr: "Fumées" },
-  { href: "/equity", label: "Equity", fr: "Équité" },
-  { href: "/allocate", label: "Allocate", fr: "Allocation" },
-  { href: "/scenarios", label: "Scenarios", fr: "Scénarios" },
+  { href: "/atlas", label: "Atlas", fr: "Atlas", sub: [{ href: "/country", label: "Countries & regions", fr: "Pays et régions" }] },
+  { href: "/allocate", label: "Allocate", fr: "Allocation", sub: [
+    { href: "/equity", label: "Who gets overlooked (equity)", fr: "Qui est oublié (équité)" },
+    { href: "/scenarios", label: "Compare scenarios", fr: "Comparer des scénarios" },
+  ] },
+  { href: "/breathing", label: "What’s in the smoke", fr: "Dans la fumée" },
   { href: "/evidence", label: "Evidence", fr: "Méthodes" },
 ];
 
@@ -40,6 +41,8 @@ export default function TopNav() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu on navigation
   useEffect(() => setMenu(false), [path]);
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const groupActive = (l: L & { sub?: L[] }) => isActive(l.href) || !!l.sub?.some((x) => isActive(x.href));
+  const hrefOf = (l: L) => (l.href === "/country" && focus ? `/country/${focus}` : l.href);
   const home = path === "/";
 
   return (
@@ -61,14 +64,30 @@ export default function TopNav() {
         </Link>
         <ul className="hidden items-center gap-5 text-[13px] lg:flex">
           {LINKS.map((l) => (
-            <li key={l.href}>
+            <li key={l.href} className="group relative">
               <Link
-                href={l.href === "/country" && focus ? `/country/${focus}` : l.href}
+                href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`transition-colors ${isActive(l.href) ? "text-ember-hi" : "text-ink-2 hover:text-ink"}`}
+                className={`transition-colors ${groupActive(l) ? "text-ember-hi" : "text-ink-2 hover:text-ink"}`}
               >
-                {lang === "fr" ? l.fr : l.label}
+                {lang === "fr" ? l.fr : l.label}{l.sub && <span aria-hidden className="ml-1 text-ink-3">▾</span>}
               </Link>
+              {l.sub && (
+                <ul className="invisible absolute left-0 top-full z-50 min-w-[15rem] pt-3 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <li className="rounded-md bg-raise p-2 ring-1 ring-[var(--hair)]">
+                    <ul>
+                      {l.sub.map((x) => (
+                        <li key={x.href}>
+                          <Link href={hrefOf(x)} aria-current={isActive(x.href) ? "page" : undefined}
+                            className={`block rounded px-3 py-1.5 ${isActive(x.href) ? "text-ember-hi" : "text-ink-2 hover:bg-[var(--hair-2)] hover:text-ink"}`}>
+                            {lang === "fr" ? x.fr : x.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                </ul>
+              )}
             </li>
           ))}
         </ul>
@@ -105,9 +124,16 @@ export default function TopNav() {
           <ul className="space-y-1">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href === "/country" && focus ? `/country/${focus}` : l.href} className={`block py-2 font-display text-xl lowercase ${isActive(l.href) ? "text-ember-hi" : "text-ink"}`}>
+                <Link href={l.href} className={`block py-2 font-display text-xl lowercase ${isActive(l.href) ? "text-ember-hi" : "text-ink"}`}>
                   {lang === "fr" ? l.fr : l.label}
                 </Link>
+                {l.sub && (
+                  <ul className="mb-2 ml-4 space-y-0.5">
+                    {l.sub.map((x) => (
+                      <li key={x.href}><Link href={hrefOf(x)} className={`block py-1 text-[15px] ${isActive(x.href) ? "text-ember-hi" : "text-ink-2"}`}>{lang === "fr" ? x.fr : x.label}</Link></li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

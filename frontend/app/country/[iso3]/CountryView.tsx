@@ -52,7 +52,8 @@ function ProfileBody({ p, year, setYear }: { p: Profile; year: number; setYear: 
             </select>
           </label>
         </div>
-        <p className="mt-3 text-[13px] text-ink-3">Resolution: {p.identification.resolution} · ISO {p.iso3}{p.identification.wb_region ? ` · World Bank region: ${p.identification.wb_region}` : ""}</p>
+        <p className="mt-3 text-[14px] text-ink-2">Clean-cooking profile: exposure, vulnerability, data gaps and priority under five allocation strategies.</p>
+        <p className="mt-1 text-[13px] text-ink-3">Resolution: {p.identification.resolution} · ISO {p.iso3}{p.identification.wb_region ? ` · World Bank region: ${p.identification.wb_region}` : ""}</p>
         <div className="mt-8 max-w-3xl space-y-2 text-lg leading-relaxed text-ink-2">
           {p.summary.map((s, i) => <p key={i}>{s}</p>)}
         </div>

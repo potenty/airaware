@@ -211,3 +211,28 @@ def rank(scores: pd.DataFrame, eligible: pd.Series, missing_rule: str = "renorma
     d = d.sort_values(["v", "t", "iso"], ascending=[False, False, True])
     r = pd.Series(np.arange(1, len(d) + 1, dtype=float), index=d.index)
     return r.reindex(scores.index)
+
+
+HOW_IT_WORKS_COUNTRIES = ("COD", "UGA", "HTI", "NGA", "BGD", "PAK")  # chosen to span the range; fixed, not result-picked
+HOW_IT_WORKS_STRATEGIES = ("equity", "exposure")
+
+
+def how_it_works(panel: pd.DataFrame) -> dict:
+    """Real pillar values for six countries, ranked among themselves under two of the five strategies.
+
+    Feeds the home-page schematic. Ranks are within these six only, not the global ranking."""
+    pil, _ = compute_pillars(panel)
+    sig = ("exposure", "vulnerability", "access")
+    rows = []
+    for iso in HOW_IT_WORKS_COUNTRIES:
+        v = {s: float(pil.loc[iso, s]) for s in sig}
+        rows.append({"iso3": iso, "name": str(panel.loc[iso, "name"]), "v": v})
+    strategies = {}
+    for sid in HOW_IT_WORKS_STRATEGIES:
+        w = normalise_weights(STRATEGIES[sid].weights)
+        w = {s: w.get(s, 0.0) for s in sig}
+        order = sorted(rows, key=lambda r: -sum(w[s] * r["v"][s] for s in sig))
+        strategies[sid] = {"label": STRATEGIES[sid].label, "weights": w,
+                           "rank": {r["iso3"]: i for i, r in enumerate(order)}}
+    return {"evidence": "derived", "countries": rows, "strategies": strategies,
+            "note": "Ranks are among these six countries only. Equity-first and Exposure-first are two of AirAware's five strategies."}

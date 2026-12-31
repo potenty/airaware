@@ -123,3 +123,11 @@ def test_language_ranking_from_data():
     assert order[:2] == ["English", "French"]  # the data, not a preset list, decides
     assert order.index("Arabic") < order.index("Portuguese")
     assert 0 < j["share_published"] < j["share_published_and_prepared"] <= 1
+
+
+def test_how_it_works_uses_real_countries_and_real_strategies():
+    j = client.get("/api/how-it-works").json()
+    assert [c["iso3"] for c in j["countries"]] == ["COD", "UGA", "HTI", "NGA", "BGD", "PAK"]
+    assert set(j["strategies"]) == {"equity", "exposure"}
+    for c in j["countries"]:
+        assert all(0 <= x <= 1 for x in c["v"].values())

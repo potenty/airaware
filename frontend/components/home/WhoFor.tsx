@@ -45,12 +45,14 @@ export default function WhoFor({ peopleWithout, top10Share }: { peopleWithout: n
             {fr ? "deux publics, deux rôles" : "two audiences, two jobs"}
           </h2>
           <p className="mt-5 max-w-3xl text-lg text-ink-2">
-            {fr ? "L’outil est conçu pour celles et ceux qui répartissent les foyers et les combustibles. Le site est écrit pour tout le monde."
-              : "The tool is built for the people who allocate stoves and fuel. The site is written for everyone else."}
+            {fr ? "Le site est écrit pour tout le monde. L’outil est conçu pour celles et ceux qui répartissent les foyers et les combustibles."
+              : "The site is written for anyone. The tool is built for the people who allocate stoves and fuel."}
           </p>
         </Reveal>
 
-        <Reveal className="mt-16">
+        <Public fr={fr} a={a} />
+
+        <Reveal className="mt-20 border-t border-[var(--hair-2)] pt-16">
           <p className="kicker">{fr ? "L’outil · pour les décideurs" : "The tool · for allocators"}</p>
           <h3 className="font-display mt-3 max-w-4xl text-[clamp(1.6rem,3vw,2.4rem)] font-light lowercase leading-[1.05]">
             {fr ? "les ménages ont besoin de foyers et de combustibles, pas d’un site web" : "households need stoves and fuel, not a website"}
@@ -119,7 +121,6 @@ export default function WhoFor({ peopleWithout, top10Share }: { peopleWithout: n
           </Reveal>
         </div>
 
-        <Public fr={fr} a={a} />
       </div>
     </section>
   );
@@ -137,7 +138,7 @@ function Public({ fr, a }: { fr: boolean; a: string }) {
     { h: "Who is not on a path to it.", body: nd ? <>In {nd.count} countries ({nd.countries.map((c) => c.name).join(", ")}) the 2000–2024 trend is flat or falling, so at the current rate it never arrives. <EvidenceTag e="derived" /></> : <>The countries whose own trend is flat or falling.</> },
   ];
   return (
-    <div className="mt-20 border-t border-[var(--hair-2)] pt-16">
+    <div className="mt-16">
       <Reveal>
         <p className="kicker">{fr ? "Le site · pour le grand public" : "The site · for the general public"}</p>
         <h3 className="font-display mt-3 max-w-4xl text-[clamp(1.6rem,3vw,2.4rem)] font-light lowercase leading-[1.05]">
@@ -158,6 +159,11 @@ function Public({ fr, a }: { fr: boolean; a: string }) {
           </p>
           <p className="text-[14px] text-ink-3">
             How it reaches them: the site itself, and a stable link for every country that can be shared as it is. No login.
+          </p>
+          <p className="text-[14px] text-ink-2">
+            One thing to do with it: pass a country&rsquo;s page on. Every country has its own link, such as{" "}
+            <Link className={a} href="/country/NGA">/country/NGA</Link>. The <a className={a} href={SRC.cca}>Clean Cooking Alliance</a> is
+            one of the organisations working with governments on clean-cooking policy.
           </p>
         </Reveal>
         <Reveal delay={80}>

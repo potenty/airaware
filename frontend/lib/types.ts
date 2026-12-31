@@ -204,7 +204,7 @@ export interface OffTrack {
   off_2030: { primary: number; by_method: Record<string, number>; spread: [number, number]; people_without_2024_primary: number; bound_paths: [number, number] };
   century: {
     primary: number; by_method: Record<string, number>; spread: [number, number]; people_without_2024_primary: number;
-    core_all_methods: number; core_people_without_2024: number; core_countries: string[]; bound_paths: [number, number];
+    core_all_methods: number; core_people_without_2024: number; core_countries: string[]; core_detail: { iso3: string; name: string; people_without_2024: number | null }[]; bound_paths: [number, number];
     window_2015_2024: number; threshold_99: number; window_flips: number; horizon_years: number; data_years: number;
   };
   direction_counts: Record<string, number>;
@@ -216,4 +216,10 @@ export interface Languages {
   year: number; evidence: "derived"; people_without_total: number; ranking: LangRow[];
   published: string[]; prepared: string[]; share_published: number; share_published_and_prepared: number;
   other: { share: number; largest: { iso3: string; name: string; people_without: number }[] }; rule: string;
+}
+
+export interface HowItWorks {
+  evidence: "derived"; note: string;
+  countries: { iso3: string; name: string; v: Record<"exposure" | "vulnerability" | "access", number> }[];
+  strategies: Record<"equity" | "exposure", { label: string; weights: Record<"exposure" | "vulnerability" | "access", number>; rank: Record<string, number> }>;
 }
