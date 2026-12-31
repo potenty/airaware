@@ -14,7 +14,7 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
   const [iso, setIso] = useState<string | null>(null);
   const result = iso ? <LookupResult iso={iso} onClose={() => setIso(null)} /> : null;
   return (
-    <section aria-labelledby="hero-h" className="relative grid gap-10 px-5 pb-10 pt-20 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)]">
+    <section aria-labelledby="hero-h" className="relative grid gap-10 px-5 pb-10 pt-20 sm:px-10 min-[1400px]:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)]">
       <div className="min-w-0">
       <div className="pt-[2vh]">
         <h1 id="hero-h" className="font-display halo font-extralight lowercase leading-[0.84] tracking-[-0.045em] text-ink" style={{ fontSize: "clamp(3rem, min(11vw, 14vh), 12.5rem)" }}>
@@ -33,7 +33,7 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
           <CountrySearch size="hero" label={fr ? "Cherchez votre pays" : "Look up your country"} placeholder={fr ? "Cherchez votre pays" : "Look up your country"} onPick={(c) => setIso(c.iso3)} />
           <p className="halo mt-3 text-[14px] text-ink-2">{fr ? "Puis cherchez le pays d’origine de votre famille." : "Then look up where your family is from."}</p>
         </div>
-        {result && <div className="mt-6 lg:hidden">{result}</div>}
+        {result && <div className="mt-6 max-w-2xl min-[1400px]:hidden">{result}</div>}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/breathing" className="aa-btn halo">{fr ? "Qu’y a-t-il dans la fumée ?" : "What’s in the smoke?"}</Link>
           <Link href="/off-track" className="aa-btn halo">{fr ? "Qui est hors trajectoire ?" : "Who is off track?"}</Link>
@@ -56,7 +56,7 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
         <VintageNote v={vintage} short className="halo mt-3" />
       </div>
       </div>
-      <div className="hidden lg:flex lg:items-center">{result && <div className="w-full">{result}</div>}</div>
+      <div className="hidden min-[1400px]:flex min-[1400px]:items-center">{result && <div className="w-full">{result}</div>}</div>
     </section>
   );
 }

@@ -187,7 +187,7 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **Where it appears:** on /equity, section C, and in the home page's equity teaser.
 
 54. **The look-up lives in the hero; the dot map is a globe.**
-    - **Hero search:** labelled "Look up your country", with "Then look up where your family is from." under it. It answers in place: in the empty right-hand column on wide screens, under the search on phones. The answer links to the full country profile, and the separate look-up section is removed.
+    - **Hero search:** labelled "Look up your country", with "Then look up where your family is from." under it. It answers in place: in a right-hand column from 1400px wide, and under the search below that. The side-by-side layout starts at 1400px because below about 1300px the reserved column squeezed the headline to five lines, wrapped the buttons and clipped the placeholder. Checked at 1024, 1280, 1366 and 1440. The answer links to the full country profile, and the separate look-up section is removed.
     - **Dot map search:** kept, because it is a map control.
     - **The globe:** the dot map is drawn on a globe with a warm atmosphere rim and a soft glow under each dot.
     - **The drift:** it sways over the West Africa–South-East Asia band at about 20 fps, only while on screen. It stops for good at the first interaction and never runs with reduced motion.
