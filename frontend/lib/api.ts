@@ -75,6 +75,8 @@ export const api = {
   chemistry: () => cached("chemistry", () => req<T.Chemistry>("/chemistry")),
   offTrack: () => cached("offTrack", () => req<T.OffTrack>("/off-track")),
   howItWorks: () => cached("howItWorks", () => req<T.HowItWorks>("/how-it-works")),
+  kitchen: (p: { emission: number; vented: boolean; volume: number; aer: number; burn: number }) =>
+    cached(`kitchen:${p.emission}:${p.vented}:${p.volume}:${p.aer}:${p.burn}`, () => req<T.Kitchen>(`/kitchen?emission=${p.emission}&vented=${p.vented}&volume=${p.volume}&aer=${p.aer}&burn=${p.burn}`)),
   lookup: (iso3: string) => cached(`lookup:${iso3}`, () => req<T.Lookup>(`/lookup/${iso3}`)),
   feasVsEquity: () => cached("feasVsEquity", () => req<T.FeasVsEquity>("/feasibility-vs-equity?year=2024")),
   languages: () => cached("languages", () => req<T.Languages>("/languages?year=2024")),

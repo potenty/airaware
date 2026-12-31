@@ -4,6 +4,7 @@ import Link from "next/link";
 export default function AtHome() {
   const steps: [string, string][] = [
     ["Check your fuels", "Pick what you cook, light and heat with, and see what WHO says about each."],
+    ["One kitchen, simulated", "WHO's model of a kitchen: change the smoke, add a chimney, open the room up."],
     ["Two countries, side by side", "Where you live next to where your family is from."],
     ["Pass it on", "A plain message for a family group, a community meeting or a local leader."],
   ];
@@ -15,7 +16,7 @@ export default function AtHome() {
         <p className="mt-5 max-w-2xl text-ink-2">
           WHO&rsquo;s advice to families is mostly about what is burned, not how it is burned. Women and children, who spend the most time near the hearth, breathe the most smoke.
         </p>
-        <ol className="mt-10 grid gap-8 sm:grid-cols-3">
+        <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([h, d], i) => (
             <li key={h} className="border-t border-[var(--hair)] pt-4">
               <p className="tnum text-[13px] text-ink-3">{i + 1}</p>

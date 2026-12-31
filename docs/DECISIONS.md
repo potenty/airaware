@@ -225,6 +225,15 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
 59. **"At home" becomes its own page, /at-home, with three interactive parts.** (1) A fuel checker: pick what the household cooks, lights and heats with, and each choice shows WHO's classification: clean, clean only if the stove meets WHO's emission targets, polluting, or advised against. Fuels WHO doesn't classify are marked "not covered" rather than guessed at. There are no scores or risk numbers, and nothing is sent or saved. (2) Two country look-ups side by side, "where you live" and "where your family is from", reusing the hero's look-up card. (3) A ready-to-send message built from the first country looked up, with copy, the phone's share sheet and WhatsApp. The country figure keeps its modeled tag. The home section is now a short teaser for the page. The nav keeps five groups: "What's in the smoke" moves under a new "At home" group. In the hero, "What can a household do?" replaces "What's in the smoke?", and the buttons still fit on one row at 1024, 1280, 1366 and 1440px.
 
+60. **"One kitchen, simulated" on /at-home: WHO's own single-zone model, no invented stove.** Before, the simulator was blocked until WHO Review 3 or Johnson et al. 2011 could be read. Neither could, but WHO's 2014 guideline full text (Table R1.1, Recommendation 1, Annex 5) and the HOMES model documentation (2021) publish the equation and every input distribution. The model runs in the backend (`analytics/kitchen.py`, `/api/kitchen`), following the rule that analysis lives server-side. Each run gives a minute-by-minute day with three cooking periods, plus a 5,000-kitchen Monte Carlo over WHO's spread of kitchen sizes, fresh air and cooking times. Scope decisions:
+   - The emission-rate slider names no stove. WHO's per-stove rates are in an online database this project could not read, so WHO's emission-rate targets are marked on it instead.
+   - The chimney uses WHO's mean fraction of smoke entering the room (25%).
+   - The 24-hour average is compared only with the levels WHO 2014 used with this model (10 and 35 µg/m³). The peak is shown but never compared with a guideline.
+   - Personal exposure, dose and health outcomes are not computed.
+   - The tags are hypothetical for the user's kitchen, modeled for the kitchen spread, and observed for the 972 µg/m³ measured mean.
+
+   Reproduction: at WHO's published targets our Monte Carlo gives 83/88% of kitchens meeting 10 µg/m³ where WHO reports 90/90%, and 46/50% meeting 35 µg/m³ at the intermediate targets where WHO reports 60/60%. The page shows this table. A test holds the gap within 15 points. The cause is not known, because WHO's full method (Review 3) was unreadable. Matching code is a software check, not scientific validation.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.

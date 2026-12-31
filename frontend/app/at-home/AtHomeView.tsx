@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import CountrySearch from "@/components/CountrySearch";
 import FuelGlyph from "@/components/FuelGlyph";
 import LookupResult from "@/components/home/LookupResult";
+import KitchenSim from "@/components/KitchenSim";
 import { EvidenceTag } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAsync } from "@/lib/useApi";
@@ -172,7 +173,7 @@ function PassItOn({ iso }: { iso: string | null }) {
 
   return (
     <section aria-labelledby="pass-h" className="rule py-16">
-      <p className="kicker">3 · Pass it on</p>
+      <p className="kicker">4 · Pass it on</p>
       <h2 id="pass-h" className="font-display mt-3 text-3xl font-light lowercase sm:text-4xl">a message for your group chat</h2>
       <p className="mt-4 max-w-2xl text-ink-2">
         A few plain lines for a family group, a community meeting or a local leader. {iso ? "It uses the first country you looked up above." : "Look up a country above and it fills in that country's figure."}
@@ -205,13 +206,23 @@ export default function AtHomeView() {
       <p className="kicker">At home</p>
       <h1 className="font-display mt-3 text-[clamp(2.6rem,6vw,5rem)] font-extralight lowercase leading-[0.95] text-ink">what a household can do</h1>
       <p className="mt-6 max-w-2xl text-lg text-ink-2">
-        WHO&rsquo;s advice to families is mostly about what is burned, not how it is burned. Check your own fuels, look up your country and where your family is from, and pass it on.
+        WHO&rsquo;s advice to families is mostly about what is burned, not how it is burned. Check your own fuels, see what changes the smoke in a kitchen, look up your country and where your family is from, and pass it on.
       </p>
 
       <YourHome />
 
+      <section aria-labelledby="sim-h" className="rule py-16">
+        <p className="kicker">2 · One kitchen, simulated</p>
+        <h2 id="sim-h" className="font-display mt-3 text-3xl font-light lowercase sm:text-4xl">what changes the smoke in the room</h2>
+        <p className="mt-4 max-w-2xl text-ink-2">
+          The model WHO used to set its stove targets. Change the stove&rsquo;s smoke, add a chimney, open the room up, and see the air over a day.
+          A model kitchen, not a measurement of yours.
+        </p>
+        <KitchenSim />
+      </section>
+
       <section aria-labelledby="ctry-h" className="rule py-16">
-        <p className="kicker">2 · Your country, and your family&rsquo;s</p>
+        <p className="kicker">3 · Your country, and your family&rsquo;s</p>
         <h2 id="ctry-h" className="font-display mt-3 text-3xl font-light lowercase sm:text-4xl">side by side</h2>
         <p className="mt-4 max-w-2xl text-ink-2">WHO&rsquo;s national estimates, one country next to another. Country level only: no town or village figures exist in these data.</p>
         <div className="mt-10 grid gap-10 md:grid-cols-2">
