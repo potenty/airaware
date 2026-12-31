@@ -180,8 +180,33 @@ def curve(emission_mg_min: float, vented: bool, volume_m3: float, aer_per_h: flo
     return out
 
 
+def stove_spread(stove: str, vented: bool, n: int = 5000, seed: int = 13) -> dict:
+    """Kitchens AND stove use both varying: WHO 2014 kitchen spread (Table R1.1) with the stove's own
+    measured spread from Johnson et al. 2011 Table 1 (emission factor, power, efficiency, daily cooking
+    energy). Daily burn time follows from cooking energy / (power x efficiency), the paper's Eq. 3."""
+    st = J_STOVES[stove]
+    rng = np.random.default_rng(seed)
+    a = _lognormal(AER, n, rng) / 60
+    v = _lognormal(VOL, n, rng)
+    edc = _ln_cov(J_EDC, n, rng)
+    p = _ln_cov(st["P"], n, rng) * 60 / 1000
+    eta = _ln_cov(st["eta"], n, rng) / 100
+    ef = _ln_cov(st["EF"], n, rng) * 1000
+    f = _fraction(n, rng) if vented else 1.0
+    g = ef / st["ED"] * p
+    minutes = np.minimum(edc / (p * eta), 1440.0)
+    c = g * f / (a * v) * minutes / 1440 * 1000
+    q = lambda x: round(float(np.percentile(c, x)))
+    return {"stove": stove, "label": f'{st["label"]}, {st["basis"]}', "evidence": "modeled", "n": n,
+            "p10": q(10), "median": q(50), "p90": q(90),
+            "share_meeting_10": round(float((c <= GUIDELINE_PM25).mean()) * 100),
+            "share_meeting_35": round(float((c <= IT1_PM25).mean()) * 100)}
+
+
 def simulate(emission_mg_min: float, vented: bool, volume_m3: float, aer_per_h: float, burn_h: float,
-             n: int = 5000, seed: int = 7) -> dict:
+             n: int = 5000, seed: int = 7, stove: str | None = None) -> dict:
+    if stove is not None and stove not in J_STOVES:
+        raise ValueError("unknown stove")
     if not (0 < emission_mg_min <= 1000 and 1 <= volume_m3 <= 500 and 0.5 <= aer_per_h <= 100 and 0 < burn_h <= 24):
         raise ValueError("input out of range")
     c = curve(emission_mg_min, vented, volume_m3, aer_per_h, burn_h)
@@ -202,7 +227,9 @@ def simulate(emission_mg_min: float, vented: bool, volume_m3: float, aer_per_h: 
             "share_meeting_10": round(float((pop <= GUIDELINE_PM25).mean()) * 100),
             "share_meeting_35": round(float((pop <= IT1_PM25).mean()) * 100),
             "median": round(float(np.median(pop)), 1),
+            "p10": round(float(np.percentile(pop, 10)), 1), "p90": round(float(np.percentile(pop, 90)), 1),
         },
+        "stove_spread": stove_spread(stove, vented) if stove else None,
         "reference": {"guideline": GUIDELINE_PM25, "it1": IT1_PM25, "observed_solid_fuel": OBSERVED_SOLID_FUEL},
         "targets": TARGETS, "stoves": stove_presets(), "sources": SOURCES, "checked": CHECKED,
     }

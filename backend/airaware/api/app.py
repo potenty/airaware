@@ -271,11 +271,11 @@ def lookup(iso3: str):
 
 @app.get("/api/kitchen")
 def kitchen_route(emission: float = Query(1.75), vented: bool = Query(False), volume: float = Query(30.0),
-                  aer: float = Query(15.0), burn: float = Query(4.0)):
+                  aer: float = Query(15.0), burn: float = Query(4.0), stove: str | None = Query(None)):
     """One simulated kitchen (WHO single-zone model). Hypothetical: a model, not a measurement of any home."""
     from airaware.analytics import kitchen as _k
     try:
-        r = _k.simulate(emission, vented, volume, aer, burn)
+        r = _k.simulate(emission, vented, volume, aer, burn, stove=stove)
     except ValueError as e:
         raise HTTPException(422, str(e))
     r["reproduction"] = _kitchen_reproduction()

@@ -243,6 +243,13 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
    We checked NCBI Bookshelf: it holds only the guideline and its annexes, not WHO's Review 3.
 
+62. **For a measured stove, the simulator now varies the stove as well as the kitchen.** When a stove button is active, a second 5,000-run Monte Carlo draws the stove's emission factor, power, efficiency and daily cooking energy from Johnson et al. 2011 Table 1, alongside WHO 2014's spread of kitchens. Daily burn time follows from the paper's Eq. 3.
+   - The page reports the middle 80% and the median of 24-hour kitchen PM2.5, plus the shares at or below 10 and 35 µg/m³. These are tagged modeled.
+   - A log-scale range strip marks 10, 35 and the measured solid-fuel mean of 972.
+   - Example: wood chulha 673–5,047 µg/m³, median 1,848; LPG 4–36, median 13. The chulha median is about twice the measured mean, which fits the paper's own warning that the model likely overestimates.
+   - With a custom smoke rate there is no stove spread, because no source gives its variation.
+   - No new data was added: this only propagates ranges the paper already publishes.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.

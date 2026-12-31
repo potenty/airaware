@@ -89,6 +89,41 @@ function Curve({ now, pinned }: { now: Kitchen; pinned: Kitchen | null }) {
   );
 }
 
+const SHORT: Record<string, string> = { chulha: "Wood chulha", g3300_field: "Rocket, in homes", g3300_lab: "Rocket, lab", lpg: "LPG" };
+
+// Log scale 1 to 10,000 ug/m3, as a CSS percentage.
+const logX = (v: number) => `${(Math.log10(Math.max(1, Math.min(10000, v))) / 4) * 100}%`;
+
+function RangeBar({ r, cls }: { r: { p10: number; median: number; p90: number }; cls: string }) {
+  return (
+    <div className="relative h-3">
+      <div className={`absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full ${cls}`} style={{ left: logX(r.p10), width: `calc(${logX(r.p90)} - ${logX(r.p10)})` }} />
+      <div className="absolute top-0 h-3 w-0.5 bg-ink" style={{ left: logX(r.median) }} />
+    </div>
+  );
+}
+
+/** The stove's 10th-90th percentile range on a log scale, with WHO's levels and the measured solid-fuel mean marked. */
+function Spread({ s, pinned }: { s: NonNullable<Kitchen["stove_spread"]>; pinned: Kitchen["stove_spread"] }) {
+  const marks: [number, string][] = [[10, "10"], [35, "35"], [972, "972 measured (solid fuel)"]];
+  return (
+    <figure className="mt-4" aria-label={`Middle 80% of kitchens from ${s.p10} to ${s.p90} micrograms per cubic metre, median ${s.median}.`}>
+      <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-[11.5px]">
+        {pinned && pinned.stove !== s.stove && (<><span className="truncate text-ink-3" title={pinned.label}>Pinned: {SHORT[pinned.stove] ?? pinned.label}</span><RangeBar r={pinned} cls="bg-[var(--ink-3)] opacity-70" /></>)}
+        <span className="truncate text-ink-2" title={s.label}>{SHORT[s.stove] ?? s.label}</span><RangeBar r={s} cls="bg-ember" />
+        <span />
+        <div className="relative h-8">
+          {marks.map(([v, t]) => (
+            <span key={v} className={`absolute top-0 whitespace-nowrap border-l border-dashed border-[var(--ink-3)] pl-1 pt-1 text-[11px] text-ink-3`} style={{ left: logX(v) }}>{t}</span>
+          ))}
+        </div>
+        <span />
+        <p className="flex justify-between text-[11px] text-ink-3"><span>1</span><span>µg/m³, 24-hour kitchen average, log scale</span><span>10,000</span></p>
+      </div>
+    </figure>
+  );
+}
+
 /**
  * One kitchen, simulated with WHO's single-zone model (backend: airaware/analytics/kitchen.py).
  * Hypothetical: a model kitchen, never a measurement of a real home. No stove is named, because
@@ -98,8 +133,13 @@ export default function KitchenSim() {
   const [p, setP] = useState<P>(DEFAULTS);
   const [pinned, setPinned] = useState<Kitchen | null>(null);
   const q = useDebounced(p);
-  const r = useAsync(() => api.kitchen(q), [q.emission, q.vented, q.volume, q.aer, q.burn]);
+  // Stove presets come back with every answer; remember them so a matching setting can ask for the stove's own spread.
+  const [stoves, setStoves] = useState<Kitchen["stoves"]>([]);
+  const stoveId = stoves.find((st) => st.pm25_mg_min === q.emission && st.burn_h === q.burn)?.id ?? null;
+  const r = useAsync(() => api.kitchen({ ...q, stove: stoveId }), [q.emission, q.vented, q.volume, q.aer, q.burn, stoveId]);
   const d = r.data;
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- keep the preset list once it arrives
+  useEffect(() => { if (d && !stoves.length) setStoves(d.stoves); }, [d, stoves.length]);
   const set = (patch: Partial<P>) => setP((s) => ({ ...s, ...patch }));
   const presets = d?.targets.filter((t) => t.vented === p.vented) ?? [];
 
@@ -188,6 +228,17 @@ export default function KitchenSim() {
                 <span className="tnum">{d.kitchens.share_meeting_10}%</span> stay at or below {d.reference.guideline} µg/m³ and <span className="tnum">{d.kitchens.share_meeting_35}%</span> at or below {d.reference.it1}.
               </p>
               <p className="mt-1 flex items-center gap-2 text-[12px] text-ink-3">That spread of kitchens is WHO&rsquo;s input data, measured in India. <EvidenceTag e="modeled" /></p>
+              {d.stove_spread && (
+                <div className="mt-4 border-t border-[var(--hair)] pt-4">
+                  <p className="text-[15px] text-ink">
+                    Letting the stove vary too, as it did when measured (its smoke, power, efficiency and how much cooking a day): for this stove ({d.stove_spread.label}{p.vented ? ", with a chimney" : ""}), the middle 80% of kitchens average between <span className="tnum">{d.stove_spread.p10.toLocaleString("en")}</span> and{" "}
+                    <span className="tnum">{d.stove_spread.p90.toLocaleString("en")}</span> µg/m³ over a day, with half below <span className="tnum">{d.stove_spread.median.toLocaleString("en")}</span>.
+                    {" "}<span className="tnum">{d.stove_spread.share_meeting_10}%</span> stay at or below {d.reference.guideline} and <span className="tnum">{d.stove_spread.share_meeting_35}%</span> at or below {d.reference.it1}.
+                  </p>
+                  <Spread s={d.stove_spread} pinned={pinned?.stove_spread ?? null} />
+                  <p className="mt-1 flex items-center gap-2 text-[12px] text-ink-3">Stove spread from Johnson et al. 2011, Table 1; kitchens from WHO 2014. {d.stove_spread.n.toLocaleString("en")} runs. <EvidenceTag e="modeled" /></p>
+                </div>
+              )}
             </div>
           </>
         )}

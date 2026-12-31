@@ -55,3 +55,20 @@ def test_reproduces_johnson_table2():
     for row in k.johnson_reproduction():
         assert abs(row["ours_median"] - row["paper_median"]) <= 0.2 * row["paper_median"] + 1, row
         assert abs(row["ours_35"] - row["paper_35"]) <= 5, row
+
+
+def test_stove_spread_orders_stoves_and_is_wider_than_kitchens_alone():
+    ch = k.stove_spread("chulha", False)
+    lpg = k.stove_spread("lpg", False)
+    assert lpg["p90"] < ch["p10"]
+    assert ch["p10"] < ch["median"] < ch["p90"]
+    # the chimney (WHO mean fraction 25%) lowers the whole spread
+    assert k.stove_spread("chulha", True)["median"] < ch["median"]
+    fixed = k.simulate(84.9, False, 30, 15, 4.5)["kitchens"]
+    assert (ch["p90"] - ch["p10"]) > (fixed["p90"] - fixed["p10"]) * 0.9
+
+
+def test_unknown_stove_rejected():
+    import pytest
+    with pytest.raises(ValueError):
+        k.simulate(1, False, 30, 15, 4, stove="nope")

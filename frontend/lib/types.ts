@@ -243,7 +243,8 @@ export interface Kitchen {
   inputs: { emission_mg_min: number; vented: boolean; volume_m3: number; aer_per_h: number; burn_h: number };
   evidence: "hypothetical";
   curve: number[]; step_min: number; mean24: number; peak: number;
-  kitchens: { evidence: "modeled"; n: number; share_meeting_10: number; share_meeting_35: number; median: number };
+  kitchens: { evidence: "modeled"; n: number; share_meeting_10: number; share_meeting_35: number; median: number; p10: number; p90: number };
+  stove_spread: { stove: string; label: string; evidence: "modeled"; n: number; p10: number; median: number; p90: number; share_meeting_10: number; share_meeting_35: number } | null;
   reference: { guideline: number; it1: number; observed_solid_fuel: { mean: number; sd: number; note: string } };
   targets: { id: string; label: string; vented: boolean; pm25_mg_min: number; co_g_min: number; who_share_meeting_10: number; who_share_meeting_35: number }[];
   stoves: { id: string; label: string; basis: string; evidence: "derived"; pm25_mg_min: number; burn_h: number }[];
