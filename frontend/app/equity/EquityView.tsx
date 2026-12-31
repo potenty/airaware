@@ -1,5 +1,6 @@
 "use client";
 
+import StrategyDisagreement from "@/components/StrategyDisagreement";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -181,6 +182,7 @@ export default function EquityView() {
         aside={<label className="flex items-center gap-3 text-[13px] text-ink-2">Top <input aria-label="Number of countries selected per strategy" type="number" min={5} max={40} value={k} onChange={(e) => setK(Math.max(5, Math.min(40, Number(e.target.value) || 15)))} className="aa-input tnum w-14 text-center" /> per strategy</label>}>
         {cmp.loading && !cmp.data && <Loading />}
         {cmp.error && <ErrorState error={cmp.error} />}
+        <StrategyDisagreement />
         {cmp.data && (
           <>
             <p className="mb-8 max-w-3xl text-ink-2">In the equity-first top {k}, but in neither the feasibility-first nor the population-first top {k}: <span className="text-ink">{cmp.data.overlooked.length} countries</span>, holding {people(cmp.data.overlooked.reduce((s, o) => s + (o.people_without ?? 0), 0))} people without clean cooking.</p>

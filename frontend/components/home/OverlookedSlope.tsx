@@ -5,6 +5,7 @@ import { STRATEGY_COLOR } from "@/lib/palette";
 import { people, pct } from "@/lib/format";
 import type { StrategyComparison } from "@/lib/types";
 import Slope from "../charts/Slope";
+import StrategyDisagreement from "../StrategyDisagreement";
 import { Pinned, stageOf, useScrolly } from "../Scrolly";
 import { Caveat, EvidenceTag } from "../ui";
 
@@ -15,7 +16,6 @@ export default function OverlookedSlope({ cmp }: { cmp: StrategyComparison }) {
   const rows = cmp.table
     .filter((t) => (t.ranks.feasibility != null && t.ranks.feasibility <= k) || (t.ranks.equity != null && t.ranks.equity <= k))
     .map((t) => ({ iso3: t.iso3, name: t.name, a: t.ranks.feasibility, b: t.ranks.equity, flag: over.has(t.iso3) }));
-  const shared = cmp.overlap.feasibility.equity;
   const overPeople = cmp.overlooked.reduce((a, o) => a + (o.people_without ?? 0), 0);
   const stage = sc.pinned ? stageOf(sc.progress, 3) : 2;
   const texts = [
@@ -27,7 +27,8 @@ export default function OverlookedSlope({ cmp }: { cmp: StrategyComparison }) {
     <>
       <p className="kicker">Allocation lens 2 · equity-first</p>
       <p className="font-display mt-4 text-3xl font-light lowercase leading-tight">start where disadvantage overlaps.</p>
-      <p className="mt-4 text-ink-2">Weighting exposure, vulnerability and access disadvantage instead produces a different list. Only <span className="tnum text-ink">{shared}</span> of {k} countries appear in both.</p>
+      <p className="mt-4 text-ink-2">Weighting exposure, vulnerability and access disadvantage instead produces a different list.</p>
+      <StrategyDisagreement compact />
     </>,
     <>
       <p className="kicker">The overlooked</p>

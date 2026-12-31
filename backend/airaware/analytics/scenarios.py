@@ -269,3 +269,29 @@ def _pair(a: dict, b: dict) -> dict:
             "only_a_iso": [r["iso3"] for r in only_a], "only_b_iso": [r["iso3"] for r in only_b],
             "both": both, "jaccard": jac, "moves": rank_moves, "sentences": sentences,
             "text": " ".join(sentences)}
+
+
+DISAGREEMENT_CUTOFFS = (10, 15, 20)  # fixed before computing; 15 is the headline because the page already shows top-15 lists
+
+
+def feasibility_vs_equity(cfg: Config) -> dict:
+    """How many countries feasibility-first and equity-first both put in their top N, at three fixed cutoffs.
+
+    Not a test against a baseline: both strategies are defensible, and the figure shows they reach different people.
+    """
+    p = panel_mod.build_panel(cfg.year)
+    ranks = all_strategy_ranks(cfg)
+    order = {s: list(ranks[s].dropna().sort_values().index) for s in ("feasibility", "equity")}
+    out = []
+    for n in DISAGREEMENT_CUTOFFS:
+        f, e = set(order["feasibility"][:n]), set(order["equity"][:n])
+        both = f & e
+        out.append({"n": n, "both": len(both), "only_feasibility": len(f - e), "only_equity": len(e - f),
+                    "both_countries": sorted(p.loc[list(both), "name"].tolist())})
+    first = lambda s: [{"iso3": i, "name": str(p.loc[i, "name"])} for i in order[s][:3]]
+    m = min(len(order["feasibility"]), len(order["equity"]))
+    first_shared = next((n for n in range(1, m + 1) if set(order["feasibility"][:n]) & set(order["equity"][:n])), None)
+    return {"year": cfg.year, "eligible": int(ranks.dropna(how="all").shape[0]), "headline_n": 15,
+            "cutoffs": out, "first_shared_n": first_shared, "first_three": {"feasibility": first("feasibility"), "equity": first("equity")},
+            "evidence": "derived",
+            "cutoff_rule": "Cutoffs 10, 15 and 20 were fixed before computing; 15 is the headline because the page already compares top-15 lists."}

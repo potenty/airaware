@@ -232,3 +232,9 @@ export interface Lookup {
   top_polluting_fuel: { label: string; value: number; low: number | null; high: number | null; year: number | null; evidence: "modeled" } | null;
   status: { group: "already" | "by_2030" | "after_2030" | "after_2100" | "no_date"; window_sensitive: boolean } | null;
 }
+
+export interface FeasVsEquity {
+  year: number; eligible: number; headline_n: number; first_shared_n: number | null; evidence: "derived"; cutoff_rule: string;
+  cutoffs: { n: number; both: number; only_feasibility: number; only_equity: number; both_countries: string[] }[];
+  first_three: Record<"feasibility" | "equity", { iso3: string; name: string }[]>;
+}

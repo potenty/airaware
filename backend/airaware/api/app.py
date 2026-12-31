@@ -397,6 +397,11 @@ def explain_country(iso3: str, cfg: ConfigIn):
     return ok(explain(iso3, p.loc[iso3, "name"], c.strategy, r, ranks, pil, int(r["rank"].notna().sum())))
 
 
+@app.get("/api/feasibility-vs-equity")
+def feasibility_vs_equity_route(year: int = Query(panel.YEAR_MAX, ge=panel.YEAR_MIN, le=panel.YEAR_MAX)):
+    return ok(scenarios.feasibility_vs_equity(Config(year=year)))
+
+
 @app.post("/api/compare-strategies")
 def compare_strategies(cfg: ConfigIn, k: int = Query(15, ge=1, le=60)):
     return ok(scenarios.compare_strategies(cfg.to_config(), k))

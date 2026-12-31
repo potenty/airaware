@@ -76,6 +76,7 @@ export const api = {
   offTrack: () => cached("offTrack", () => req<T.OffTrack>("/off-track")),
   howItWorks: () => cached("howItWorks", () => req<T.HowItWorks>("/how-it-works")),
   lookup: (iso3: string) => cached(`lookup:${iso3}`, () => req<T.Lookup>(`/lookup/${iso3}`)),
+  feasVsEquity: () => cached("feasVsEquity", () => req<T.FeasVsEquity>("/feasibility-vs-equity?year=2024")),
   languages: () => cached("languages", () => req<T.Languages>("/languages?year=2024")),
   quality: () => cached("quality", () => req<T.Quality>("/quality")),
   vulnerability: (year: number, thresholds?: Record<string, number>) =>

@@ -179,6 +179,13 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
     Each answer ends with a shareable link. It is national WHO estimates, not a measurement of any home and not a forecast.
 
+53. **"Same budget, different people reached."**
+    - **What it counts:** countries in both the feasibility-first and equity-first top-N lists (2024, 89 eligible, default illustrative weights), via `/api/feasibility-vs-equity`.
+    - **Cutoff rule:** cutoffs 10, 15 and 20 were fixed before computing. 15 is the headline because the page already compares top-15 lists.
+    - **Result:** 0 shared at all three cutoffs. The lists first share a country at top 39.
+    - **Framing:** two defensible strategies reaching different people. It is not a comparison against a baseline or chance.
+    - **Where it appears:** on /equity, section C, and in the home page's equity teaser.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

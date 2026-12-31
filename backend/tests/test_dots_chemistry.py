@@ -139,3 +139,19 @@ def test_lookup_gives_groups_not_years():
     assert "year" not in j["status"]
     assert client.get("/api/lookup/GBR").json()["status"]["group"] == "already"
     assert client.get("/api/lookup/XXX").status_code == 404
+
+
+def test_feasibility_vs_equity_overlap_count():
+    from airaware.analytics import scenarios
+    from airaware.analytics.engine import Config, all_strategy_ranks
+    j = client.get("/api/feasibility-vs-equity?year=2024").json()
+    assert [c["n"] for c in j["cutoffs"]] == [10, 15, 20] and j["headline_n"] == 15
+    r = all_strategy_ranks(Config(year=2024))
+    f, e = list(r.feasibility.dropna().sort_values().index), list(r.equity.dropna().sort_values().index)
+    for c in j["cutoffs"]:
+        both = set(f[:c["n"]]) & set(e[:c["n"]])
+        assert c["both"] == len(both) and c["only_feasibility"] == c["n"] - len(both) == c["only_equity"]
+    # agrees with the comparison the page already draws
+    assert j["cutoffs"][1]["both"] == scenarios.compare_strategies(Config(year=2024), 15)["overlap"]["feasibility"]["equity"]
+    assert j["cutoffs"][1]["both"] == 0  # 2024 data: no country in both top-15 lists
+    assert [x["iso3"] for x in j["first_three"]["equity"]] == e[:3]
