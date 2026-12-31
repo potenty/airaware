@@ -197,7 +197,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
     <section aria-labelledby="dots-h" className="rule relative">
       <div className="relative md:h-[100svh] md:min-h-[560px]">
         {/* headline + search */}
-        <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:left-0 md:top-0 md:w-[min(46rem,60%)] md:pt-20">
+        <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:left-[max(0px,calc((100%-80rem)/2))] md:top-0 md:w-[min(46rem,60%)] md:pt-20">
           {/* text lets clicks through to the map; only the search takes them */}
           <div className="halo">
             <p className="kicker">Every dot is real · {year}</p>
@@ -221,7 +221,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
 
         {/* selected country panel */}
         {(sel || missing) && (
-          <div className="absolute right-3 bottom-3 z-20 w-[min(22rem,calc(100%-1.5rem))] bg-raise/95 p-4 sm:p-5 md:bottom-auto md:right-10 md:top-1/2 md:-translate-y-1/2" style={{ boxShadow: "0 0 0 1px var(--hair)" }}>
+          <div className="absolute right-3 bottom-3 z-20 w-[min(22rem,calc(100%-1.5rem))] bg-raise/95 p-4 sm:p-5 md:bottom-auto md:right-[max(2.5rem,calc((100%-80rem)/2+2.5rem))] md:top-1/2 md:-translate-y-1/2" style={{ boxShadow: "0 0 0 1px var(--hair)" }}>
             <div className="flex items-start justify-between gap-3">
               <p className="font-display text-2xl font-light">{sel?.name ?? missing}</p>
               <button type="button" onClick={() => { setSel(null); setMissing(null); }} className="text-ink-3 hover:text-ink" aria-label="Clear selection">✕</button>
@@ -270,8 +270,8 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
 
         </div>
         {/* legend + derivation */}
-        <div className="pointer-events-none relative z-10 px-5 pt-4 pb-10 sm:px-10 md:absolute md:inset-x-0 md:bottom-0 md:bg-gradient-to-t md:from-[var(--bg)] md:via-[rgba(14,10,8,0.75)] md:to-transparent md:pt-20 md:pb-6">
-          <div className="halo mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-5">
+        <div className="pointer-events-none relative z-10 pt-4 pb-10 md:absolute md:inset-x-0 md:bottom-0 md:bg-gradient-to-t md:from-[var(--bg)] md:via-[rgba(14,10,8,0.75)] md:to-transparent md:pt-20 md:pb-6">
+          <div className="halo mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-5 px-5 sm:px-10">
             <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-ink-2" aria-label="Dot colours: primary polluting cooking fuel">
               {fuelTotals.map((f) => (
                 <li key={f.code} className="flex items-center gap-2"><FuelGlyph fuel={f.code} className="h-6 w-6" />{FUEL_SHORT[f.code]} <span className="tnum text-ink-3">{f.n.toLocaleString("en")}</span></li>

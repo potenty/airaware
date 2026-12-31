@@ -210,6 +210,12 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **The indoor figure:** WHO's "100 times higher than acceptable" stays in the text with its citation and is not drawn. It describes concentrations during burning, not an annual mean, so sharing the axis would be an averaging-time error. WHO's fact sheet also gives no concentration or averaging period for it, so a separate indoor scale would need numbers the source does not state.
     - **The hero fire:** toned down. The drawing is smaller and dimmer, and 22% of particles are smoke (was 40%), fainter and rising about two-thirds as far.
 
+57. **The hero fire is removed; everything sits on one column.**
+    - **The fire:** the hearth drawing and its smoke plume are gone. The particle field is back to its ambient drift and pointer reveal, keeping the 30 fps cap.
+    - **The hero:** now uses the same centred 1280px column as every other section. Its country answer panel is a fixed 24rem, so the four buttons stay on one row.
+    - **The dot map:** the heading overlay, legend and country panel align to that column instead of the screen edge.
+    - **The off-track teaser:** its button sits under the paragraph.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

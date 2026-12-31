@@ -18,7 +18,7 @@ export default function OffTrackTeaser() {
   const names = (dir: string) => nd.countries.filter((c) => c.direction === dir).map((c) => countryName(c.name, lang)).join(", ");
   return (
     <section aria-labelledby="ot-h" className="rule">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-20 sm:px-10">
         <Reveal>
           <p className="kicker">{fr ? "Qui n’est pas sur la bonne trajectoire" : "Who is not on a path"}</p>
           <h2 id="ot-h" className="font-display mt-3 text-[clamp(2rem,4vw,3.2rem)] font-light lowercase leading-[1.02]">

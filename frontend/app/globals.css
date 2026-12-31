@@ -173,14 +173,3 @@ html.gl-ok {
 @media (min-width: 1280px) {
   .atlas-map .maplibregl-ctrl-bottom-right { right: 350px; }
 }
-
-/* Hearth (home hero): CSS-only flicker; nothing moves under reduced motion */
-@media (prefers-reduced-motion: no-preference) {
-  .hearth-flame { animation: hearth-flick 1.9s ease-in-out infinite; }
-  .hearth-flame-2 { animation: hearth-flick 1.3s ease-in-out infinite reverse; }
-  .hearth-ember { animation: hearth-ember 2.8s ease-in-out infinite; }
-  .hearth-glow { animation: hearth-glow 3.2s ease-in-out infinite; }
-}
-@keyframes hearth-flick { 0%,100% { transform: scale(1, 1); opacity: 1; } 35% { transform: scale(0.94, 1.08); opacity: 0.85; } 70% { transform: scale(1.04, 0.95); opacity: 0.95; } }
-@keyframes hearth-ember { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
-@keyframes hearth-glow { 0%,100% { opacity: 0.6; } 50% { opacity: 0.8; } }

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import LookupResult from "./LookupResult";
-import Hearth from "./Hearth";
 import CountrySearch from "../CountrySearch";
 import { people } from "@/lib/format";
 import type { Vintage } from "@/lib/types";
@@ -15,7 +14,7 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
   const [iso, setIso] = useState<string | null>(null);
   const result = iso ? <LookupResult iso={iso} onClose={() => setIso(null)} /> : null;
   return (
-    <section aria-labelledby="hero-h" className="relative grid gap-10 px-5 pb-10 pt-20 sm:px-10 min-[1400px]:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)]">
+    <section aria-labelledby="hero-h" className="relative mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-20 sm:px-10 min-[1400px]:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="min-w-0">
       <div className="pt-[2vh]">
         <h1 id="hero-h" className="font-display halo font-extralight lowercase leading-[0.84] tracking-[-0.045em] text-ink" style={{ fontSize: "clamp(3rem, min(11vw, 14vh), 12.5rem)" }}>
@@ -58,9 +57,6 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
       </div>
       </div>
       <div className="relative z-10 hidden min-[1400px]:flex min-[1400px]:items-center">{result && <div className="w-full">{result}</div>}</div>
-      {/* the fire sits on the bottom edge of the first screen; smoke from the particle field rises off it */}
-      <Hearth className={`absolute right-[3%] hidden w-[clamp(150px,14vw,220px)] opacity-70 lg:block xl:right-[7%] ${result ? "min-[1400px]:hidden" : ""}`}
-        style={{ top: "calc(min(100svh, 1000px) - 2rem - clamp(150px, 14vw, 220px) * 0.71)" }} />
     </section>
   );
 }
