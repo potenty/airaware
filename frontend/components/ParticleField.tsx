@@ -25,8 +25,12 @@ uniform vec3 trail[${TRAIL}];
 uniform float base;
 uniform float gain;
 uniform float dpr;
+uniform vec2 src;      // hearth smoke source, CSS px
+uniform float smoke;   // 0 = ambient field, 1 = this share of particles rises from the hearth
+uniform float plumeH;  // how far the plume rises, CSS px
 varying float vL;
 varying float vZ;
+varying float vWarm;
 void main() {
   float z = a.z;
   vec2 p = a.xy;
@@ -34,7 +38,20 @@ void main() {
   p.x += t * 0.0035 * (0.35 + z) + sin(t * 0.045 * (0.6 + z) + ph) * 0.018;
   p.y += -t * 0.0050 * (0.30 + z) + cos(t * 0.06 + ph * 1.7) * 0.012;
   p = fract(p);
-  vec2 px = p * res;
+  vec2 pxA = p * res;
+  // smoke: about 55% of particles, each on its own looping life from the fire upward
+  float isS = step(fract(a.w * 7.31 + a.x * 3.17), 0.4);
+  float m = smoke * isS;
+  float life = fract(t * (0.035 + 0.03 * z) + a.y);
+  float rise = life * plumeH;
+  float spread = 5.0 + pow(life, 1.4) * plumeH * 0.6;
+  // eddies, plus a slow lean that changes side over ~half a minute: smoke, not a fountain
+  float sway = sin(t * 0.5 + ph + life * 6.0) * (5.0 + life * 60.0)
+             + sin(t * 0.13 + life * 2.0) * life * life * 160.0 - life * life * 70.0;
+  float rx = (fract(a.x * 13.7 + a.w) + fract(a.y * 7.9 + a.z) - 1.0); // triangular: denser core
+  vec2 pxS = src + vec2(rx * 2.0 * spread + sway, -rise);
+  float env = smoothstep(0.0, 0.05, life) * (1.0 - smoothstep(0.45, 1.0, life));
+  vec2 px = mix(pxA, pxS, m);
   float L = 0.0;
   for (int i = 0; i < ${TRAIL}; i++) {
     vec2 d = px - trail[i].xy;
@@ -44,23 +61,28 @@ void main() {
   L = min(L, 1.0);
   // particles twinkle very slightly so the field reads as air, not a texture
   float tw = 0.75 + 0.25 * sin(t * (0.5 + z) + ph * 3.0);
-  vL = base * tw + L * gain;
+  // smoke is visible on its own near the fire and thins as it rises; the pointer still lights it
+  float sm = mix(1.0, env, m);
+  vL = (base * tw + L * gain) * sm + m * env * (0.035 + 0.13 * (1.0 - life) * (1.0 - life));
   vZ = z;
-  gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
-  gl_PointSize = (0.9 + z * 2.1) * dpr * (1.0 + L * 0.7);
+  vWarm = m * env * (1.0 - smoothstep(0.0, 0.35, life));
+  vec2 q = px / res;
+  gl_Position = vec4(q.x * 2.0 - 1.0, 1.0 - q.y * 2.0, 0.0, 1.0);
+  gl_PointSize = (0.9 + z * 2.1) * dpr * (1.0 + L * 0.7) * mix(1.0, 0.8 + life * 1.5, m);
 }`;
 
 const FS = `
 precision mediump float;
 varying float vL;
 varying float vZ;
+varying float vWarm;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
   float m = smoothstep(0.5, 0.05, d);
   vec3 smoke = vec3(0.78, 0.72, 0.66);
   vec3 lit = vec3(1.0, 0.80, 0.55);
-  float k = clamp((vL - 0.08) * 1.6, 0.0, 1.0);
+  float k = clamp((vL - 0.08) * 1.6 + vWarm * 0.8, 0.0, 1.0);
   vec3 col = mix(smoke, lit, k);
   float alpha = clamp(vL, 0.0, 0.85) * m;
   gl_FragColor = vec4(col * alpha, alpha);
@@ -142,6 +164,17 @@ export default function ParticleField() {
       t: gl.getUniformLocation(prog, "t"), res: gl.getUniformLocation(prog, "res"),
       trail: gl.getUniformLocation(prog, "trail"), base: gl.getUniformLocation(prog, "base"),
       gain: gl.getUniformLocation(prog, "gain"), dpr: gl.getUniformLocation(prog, "dpr"),
+      src: gl.getUniformLocation(prog, "src"), smoke: gl.getUniformLocation(prog, "smoke"), plumeH: gl.getUniformLocation(prog, "plumeH"),
+    };
+    // the hearth in the home hero, if present and on screen, is where the smoke comes from
+    let srcEl: Element | null = null;
+    const hearth = () => {
+      if (!srcEl || !srcEl.isConnected) srcEl = document.querySelector("[data-smoke-src]");
+      if (!srcEl) return null;
+      const r = srcEl.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0 && r.top === 0) return null; // display:none (phones)
+      if (r.top < -50 || r.top > H + 50) return null;
+      return { x: r.left + r.width / 2, y: r.top };
     };
     let W = 0, H = 0;
     const resize = () => {
@@ -190,6 +223,10 @@ export default function ParticleField() {
       gl.uniform1f(U.base, 0.05 + 0.05 * k);
       gl.uniform1f(U.gain, 0.3 + 0.62 * k);
       gl.uniform1f(U.dpr, dpr);
+      const hs = hearth();
+      gl.uniform2f(U.src, hs?.x ?? 0, hs?.y ?? 0);
+      gl.uniform1f(U.smoke, hs ? k : 0);
+      gl.uniform1f(U.plumeH, hs ? Math.max(200, hs.y * 0.92) : 0);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       const count = Math.round(N * (0.45 + 0.55 * k));
@@ -205,7 +242,13 @@ export default function ParticleField() {
       draw(12);
       const onResize = () => { resize(); draw(12); };
       window.addEventListener("resize", onResize);
+      let pending = 0;
+      const onScroll = () => { if (!pending) pending = requestAnimationFrame(() => { pending = 0; intensity = target(); draw(12); }); };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      const late = window.setTimeout(() => draw(12), 800); // hearth mounts after the field
       return () => {
+        window.clearTimeout(late);
+        window.removeEventListener("scroll", onScroll);
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("resize", onResize);
         gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -232,9 +275,9 @@ export default function ParticleField() {
       }
       const decay = Math.exp(-dt / 0.55);
       for (let i = 0; i < TRAIL; i++) if (i !== head || now - lastMove > 120) trail[i * 3 + 2] *= decay;
-      // inner pages: 30 fps is enough for slow drift
+      // capped at 30 fps everywhere: enough for smoke and drift, half the GPU work of 60
       acc += dt;
-      if (intensity < 0.5 && acc < 1 / 30) return;
+      if (acc < 1 / 31) return;
       acc = 0;
       draw((now - t0) / 1000);
     };

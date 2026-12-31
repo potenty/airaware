@@ -9,6 +9,7 @@ import { Caveat, EvidenceTag } from "../ui";
 import { api } from "@/lib/api";
 import { interval, people, pct } from "@/lib/format";
 import { FUEL_COLOR, FUEL_SHORT } from "@/lib/palette";
+import FuelGlyph from "@/components/FuelGlyph";
 import type { DotCountry, Dots, Vintage } from "@/lib/types";
 import VintageNote from "./Vintage";
 
@@ -242,7 +243,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
                     </div>
                     <ul className="mt-2 space-y-0.5 text-[12.5px]">
                       {Object.entries(sel.fuel_dots).sort((a, b) => b[1] - a[1]).map(([f, n]) => (
-                        <li key={f} className="flex justify-between"><span className="text-ink-2"><span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: FUEL_COLOR[f] }} />{FUEL_SHORT[f]}</span><span className="tnum text-ink">{n.toLocaleString("en")}</span></li>
+                        <li key={f} className="flex justify-between"><span className="flex items-center gap-1.5 text-ink-2"><FuelGlyph fuel={f} className="h-4 w-4" />{FUEL_SHORT[f]}</span><span className="tnum text-ink">{n.toLocaleString("en")}</span></li>
                       ))}
                     </ul>
                   </div>
@@ -273,7 +274,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           <div className="halo mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-5">
             <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-ink-2" aria-label="Dot colours: primary polluting cooking fuel">
               {fuelTotals.map((f) => (
-                <li key={f.code} className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: FUEL_COLOR[f.code] }} />{FUEL_SHORT[f.code]} <span className="tnum text-ink-3">{f.n.toLocaleString("en")}</span></li>
+                <li key={f.code} className="flex items-center gap-2"><FuelGlyph fuel={f.code} className="h-6 w-6" />{FUEL_SHORT[f.code]} <span className="tnum text-ink-3">{f.n.toLocaleString("en")}</span></li>
               ))}
             </ul>
             <Caveat className="max-w-xl text-[12px]">

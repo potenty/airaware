@@ -192,6 +192,16 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **The globe:** the dot map is drawn on a globe with a warm atmosphere rim and a soft glow under each dot.
     - **The drift:** it sways over the West Africa–South-East Asia band at about 20 fps, only while on screen. It stops for good at the first interaction and never runs with reduced motion.
 
+55. **A hearth in the hero; glyphs instead of swatches.**
+    - **The fire:** the hero has a drawn three-stone fire with a pot, in the same line style as the /breathing species. It is SVG only, with no photographs anywhere.
+    - **The smoke:** 40% of the existing particles rise from it as smoke. This uses the existing WebGL context, with no second one.
+    - **The light:** smoke is only faintly visible until the pointer lights it, as before.
+    - **Frame rate:** capped at 30 fps everywhere (the hero ran at about 59 before) and paused when the tab is hidden.
+    - **Reduced motion:** one static frame with the plume in place; the flame flicker is CSS and stops too.
+    - **Where it shows:** shown from 1024px wide, where it clears the text; hidden while a country answer occupies the right column. Without the fire the particles drift as before.
+    - **"Two audiences":** line glyphs and numbers for the four allocator roles, large numerals and rules for the four reader items, a stat pair for the two WHO death figures, and ruled asides. No new content.
+    - **Dot-map legend:** a drawn glyph per fuel (log, charcoal lumps, coal heap, wick lamp) in the fuel's colour, so identity is shape plus colour.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

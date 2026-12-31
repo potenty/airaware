@@ -5,6 +5,7 @@ import { EvidenceTag, Reveal } from "../ui";
 import { api } from "@/lib/api";
 import { FRENCH_ENABLED, peopleIn, useLang } from "@/lib/i18n";
 import { useAsync } from "@/lib/useApi";
+import RoleGlyph from "./RoleGlyph";
 
 const SRC = {
   whoHap: "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health",
@@ -65,8 +66,12 @@ export default function WhoFor({ peopleWithout, top10Share }: { peopleWithout: n
 
         <ul className="mt-10 grid gap-px overflow-hidden sm:grid-cols-2 lg:grid-cols-4" style={{ background: "var(--hair-2)" }}>
           {ROLES.map((r, k) => (
-            <Reveal as="li" key={r.who[0]} delay={k * 60} className="bg-[var(--bg)] p-6">
-              <p className="text-[15px] text-ink">{r.who[i]}</p>
+            <Reveal as="li" key={r.who[0]} delay={k * 60} className="flex flex-col bg-[var(--bg)] p-6">
+              <div className="flex items-start justify-between">
+                <RoleGlyph k={k} className="h-10 w-10 text-ember-hi" />
+                <span className="tnum font-mono text-[11px] tracking-[0.18em] text-ink-3">{String(k + 1).padStart(2, "0")}</span>
+              </div>
+              <p className="mt-5 border-t border-[var(--hair)] pt-4 text-[15px] text-ink">{r.who[i]}</p>
               <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{r.decides[i]}</p>
             </Reveal>
           ))}
@@ -147,14 +152,22 @@ function Public({ fr, a }: { fr: boolean; a: string }) {
         </h3>
       </Reveal>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-        <Reveal className="space-y-4 text-ink-2">
+        <Reveal className="space-y-5 text-ink-2">
+          <div className="grid grid-cols-2 gap-px overflow-hidden" style={{ background: "var(--hair-2)" }} aria-hidden="true">
+            {[["2.9 million", "deaths · household air pollution · 2021", "text-ember-hi"], ["4.5 million", "deaths · outdoor air pollution · 2023", "text-ink"]].map(([n, l, c]) => (
+              <div key={n} className="bg-[var(--bg)] py-4 pr-4">
+                <p className={`font-display tnum text-[clamp(2rem,4vw,3rem)] font-light leading-none ${c}`}>{n}</p>
+                <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3">{l}</p>
+              </div>
+            ))}
+          </div>
           <p>
             Household air pollution was associated with an estimated <span className="tnum text-ink">2.9 million</span> deaths in 2021, including
             more than <span className="tnum text-ink">309,000</span> children under five. Outdoor air pollution: an estimated{" "}
             <span className="tnum text-ink">4.5 million</span> in 2023 (<a className={a} href={SRC.whoHap}>WHO</a>, <a className={a} href={SRC.whoAmbient}>WHO</a>).
             The years differ, but the scale does not: household smoke accounts for roughly two deaths for every three from outdoor air.
           </p>
-          <p>
+          <p className="border-l-2 border-[var(--hair)] pl-5">
             The money is small by comparison. International public finance committed to clean cooking in the 20 countries
             SEforALL tracks fell from <span className="tnum text-ink">USD 309 million</span> in 2020 to{" "}
             <span className="tnum text-ink">USD 27 million</span> in 2022. The same report sets this against the IEA&rsquo;s estimate of{" "}
@@ -169,7 +182,7 @@ function Public({ fr, a }: { fr: boolean; a: string }) {
           <p className="text-[14px] text-ink-3">
             How it reaches them: the site itself, and a stable link for every country that can be shared as it is. No login.
           </p>
-          <p className="text-[14px] text-ink-2">
+          <p className="border-l-2 border-ember pl-5 text-[14px] text-ink-2">
             One thing to do with it: pass a country&rsquo;s page on. Every country has its own link, such as{" "}
             <Link className={a} href="/country/NGA">/country/NGA</Link>. The <a className={a} href={SRC.cca}>Clean Cooking Alliance</a> is
             one of the organisations working with governments on clean-cooking policy.
@@ -177,11 +190,14 @@ function Public({ fr, a }: { fr: boolean; a: string }) {
         </Reveal>
         <Reveal delay={80}>
           <p className="kicker mb-4">What a reader leaves knowing</p>
-          <ol className="space-y-4">
+          <ol className="divide-y divide-[var(--hair-2)] border-y border-[var(--hair-2)]">
             {items.map((it, k) => (
-              <li key={it.h} className="grid grid-cols-[2rem_1fr] gap-2 text-[15px] leading-relaxed">
-                <span className="tnum text-ink-3">{String(k + 1).padStart(2, "0")}</span>
-                <p><span className="text-ink">{it.h}</span> <span className="text-ink-2">{it.body}</span></p>
+              <li key={it.h} className="grid grid-cols-[3.5rem_1fr] gap-4 py-5 sm:grid-cols-[4.5rem_1fr]">
+                <span className="font-display tnum text-[clamp(2.2rem,4vw,3.2rem)] font-light leading-none text-ember-hi">{k + 1}</span>
+                <div>
+                  <p className="font-display text-[clamp(1.15rem,1.8vw,1.4rem)] font-light lowercase leading-tight text-ink">{it.h.replace(/\.$/, "")}</p>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{it.body}</p>
+                </div>
               </li>
             ))}
           </ol>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import LookupResult from "./LookupResult";
+import Hearth from "./Hearth";
 import CountrySearch from "../CountrySearch";
 import { people } from "@/lib/format";
 import type { Vintage } from "@/lib/types";
@@ -56,7 +57,10 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
         <VintageNote v={vintage} short className="halo mt-3" />
       </div>
       </div>
-      <div className="hidden min-[1400px]:flex min-[1400px]:items-center">{result && <div className="w-full">{result}</div>}</div>
+      <div className="relative z-10 hidden min-[1400px]:flex min-[1400px]:items-center">{result && <div className="w-full">{result}</div>}</div>
+      {/* the fire sits on the bottom edge of the first screen; smoke from the particle field rises off it */}
+      <Hearth className={`absolute right-[3%] hidden w-[clamp(190px,21vw,320px)] lg:block xl:right-[7%] ${result ? "min-[1400px]:hidden" : ""}`}
+        style={{ top: "calc(min(100svh, 1000px) - 2rem - clamp(190px, 21vw, 320px) * 0.71)" }} />
     </section>
   );
 }
