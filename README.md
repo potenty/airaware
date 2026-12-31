@@ -28,7 +28,7 @@ Open http://localhost:3210.
 
 | Route | Page |
 |---|---|
-| `/` | Hero with country look-up, two kinds of air, dot globe, off-track finding, two audiences, the smoke, how it works, global numbers, trends, map, overlooked countries, signals |
+| `/` | Hero with country look-up, two kinds of air (outdoor scale, deaths, finance), dot globe, off-track finding, links & CSV note, the smoke, how it works, global numbers, trends, map, overlooked countries, signals |
 | `/off-track` | Countries not converging on clean cooking (groups, never per-country years) |
 | `/atlas` | Geographic atlas: 30 layers in 6 groups (28 available, 2 shown as unavailable), year slider, fixed/quantile classes, table view, CSV |
 | `/country`, `/country/[iso3]` | Regional intelligence profiles |

@@ -11,7 +11,7 @@ export default function Hearth({ className = "", style }: { className?: string; 
     <div className={`pointer-events-none ${className}`} style={style} aria-hidden="true">
       {/* warm light on the ground under the fire */}
       <div className="absolute inset-x-[-30%] bottom-[-8%] h-[55%] rounded-[50%] opacity-70 hearth-glow"
-        style={{ background: "radial-gradient(ellipse at center, rgba(255,150,70,0.20) 0%, rgba(255,120,50,0.07) 40%, transparent 70%)" }} />
+        style={{ background: "radial-gradient(ellipse at center, rgba(255,150,70,0.10) 0%, rgba(255,120,50,0.035) 40%, transparent 70%)" }} />
       <svg viewBox="0 0 240 170" className="relative w-full text-ember-hi">
         {/* smoke source: just above the pot rim */}
         <circle data-smoke-src cx={120} cy={40} r={1} fill="none" />

@@ -202,6 +202,14 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **"Two audiences":** line glyphs and numbers for the four allocator roles, large numerals and rules for the four reader items, a stat pair for the two WHO death figures, and ruled asides. No new content.
     - **Dot-map legend:** a drawn glyph per fuel (log, charcoal lumps, coal heap, wick lamp) in the fuel's colour, so identity is shape plus colour.
 
+56. **The home page stops answering the rubric.**
+    - **Removed:** the "two audiences, two jobs" section: the allocator roles, the reader list, "how it reaches them" and the audience framing. The text is kept for the write-up in docs/DEVPOST_AUDIENCES.md.
+    - **Kept:** a short practical note: stable country links, CSV export (atlas, allocation, scenarios, equity; not every table) and no login.
+    - **Moved:** the WHO deaths comparison and the SEforALL finance paragraph now sit under "Two kinds of air".
+    - **"Two kinds of air":** draws one annual-mean PM2.5 scale, WHO's annual guideline (5) against the median US site in 2025 (7.4).
+    - **The indoor figure:** WHO's "100 times higher than acceptable" stays in the text with its citation and is not drawn. It describes concentrations during burning, not an annual mean, so sharing the axis would be an averaging-time error. WHO's fact sheet also gives no concentration or averaging period for it, so a separate indoor scale would need numbers the source does not state.
+    - **The hero fire:** toned down. The drawing is smaller and dimmer, and 22% of particles are smoke (was 40%), fainter and rising about two-thirds as far.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

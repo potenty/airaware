@@ -10,7 +10,7 @@ import HowItWorks from "@/components/home/HowItWorks";
 import Breathing from "@/components/home/Breathing";
 import OpeningFrame from "@/components/home/OpeningFrame";
 import OffTrackTeaser from "@/components/home/OffTrackTeaser";
-import WhoFor from "@/components/home/WhoFor";
+import UseIt from "@/components/home/UseIt";
 import VintageNote from "@/components/home/Vintage";
 import OverlookedSlope from "@/components/home/OverlookedSlope";
 import LineChart from "@/components/charts/LineChart";
@@ -62,7 +62,7 @@ export default function Home() {
 
       <OffTrackTeaser />
 
-      <WhoFor peopleWithout={k?.people_without ?? null} top10Share={k?.top10_share ?? null} />
+      <UseIt />
 
       <Breathing />
 

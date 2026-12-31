@@ -40,7 +40,7 @@ void main() {
   p = fract(p);
   vec2 pxA = p * res;
   // smoke: about 55% of particles, each on its own looping life from the fire upward
-  float isS = step(fract(a.w * 7.31 + a.x * 3.17), 0.4);
+  float isS = step(fract(a.w * 7.31 + a.x * 3.17), 0.22);
   float m = smoke * isS;
   float life = fract(t * (0.035 + 0.03 * z) + a.y);
   float rise = life * plumeH;
@@ -63,7 +63,7 @@ void main() {
   float tw = 0.75 + 0.25 * sin(t * (0.5 + z) + ph * 3.0);
   // smoke is visible on its own near the fire and thins as it rises; the pointer still lights it
   float sm = mix(1.0, env, m);
-  vL = (base * tw + L * gain) * sm + m * env * (0.035 + 0.13 * (1.0 - life) * (1.0 - life));
+  vL = (base * tw + L * gain) * sm + m * env * (0.02 + 0.07 * (1.0 - life) * (1.0 - life));
   vZ = z;
   vWarm = m * env * (1.0 - smoothstep(0.0, 0.35, life));
   vec2 q = px / res;
@@ -82,7 +82,7 @@ void main() {
   float m = smoothstep(0.5, 0.05, d);
   vec3 smoke = vec3(0.78, 0.72, 0.66);
   vec3 lit = vec3(1.0, 0.80, 0.55);
-  float k = clamp((vL - 0.08) * 1.6 + vWarm * 0.8, 0.0, 1.0);
+  float k = clamp((vL - 0.08) * 1.6 + vWarm * 0.4, 0.0, 1.0);
   vec3 col = mix(smoke, lit, k);
   float alpha = clamp(vL, 0.0, 0.85) * m;
   gl_FragColor = vec4(col * alpha, alpha);
@@ -226,7 +226,7 @@ export default function ParticleField() {
       const hs = hearth();
       gl.uniform2f(U.src, hs?.x ?? 0, hs?.y ?? 0);
       gl.uniform1f(U.smoke, hs ? k : 0);
-      gl.uniform1f(U.plumeH, hs ? Math.max(200, hs.y * 0.92) : 0);
+      gl.uniform1f(U.plumeH, hs ? Math.max(180, hs.y * 0.6) : 0);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       const count = Math.round(N * (0.45 + 0.55 * k));
