@@ -155,6 +155,11 @@ Judgement calls made while building overnight without sign-off. Each one can be 
     - **Where they are:** both are in WHO's Review 3 and in Johnson et al. 2011 (*Atmospheric Environment*), neither of which could be retrieved.
     - **Decision:** per the rule to stop rather than substitute plausible numbers, the simulator was not built.
 
+50. **The finance comparison.**
+    - **Source:** SEforALL's *Energizing Finance Report 2024* (published November 2024; commitments 2014–2022; the newest edition on SEforALL's series page). It tracks international public finance commitments (OECD DAC) to clean cooking in 20 countries: USD 309M in 2020, then USD 27M in 2022 (p. 29).
+    - **The report's own comparison:** it sets these against the IEA's estimate of USD 8 billion a year needed. The scopes differ, so the site presents this as scale, not as a precise gap.
+    - **Not used:** the 2021 edition's 2019 figure.
+
 ## Environment
 21. Next dev runs on **port 3210** because port 3000 was already in use by a process I didn't start; I left that process alone.
 22. Frontend tests use Node's built-in test runner (`node --test`, Node 22 type-stripping), so no new test dependencies were added. `allowImportingTsExtensions` is enabled for that, which is safe because of `noEmit`.

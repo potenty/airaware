@@ -11,6 +11,7 @@ const SRC = {
   whoHapFr: "https://www.who.int/fr/news-room/fact-sheets/detail/household-air-pollution-and-health",
   chest: "https://www.who.int/tools/clean-household-energy-solutions-toolkit",
   cca: "https://cleancooking.org/about/",
+  ef2024: "https://www.seforall.org/publications/energizing-finance-report-2024",
   whoAmbient: "https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health",
 };
 
@@ -152,6 +153,14 @@ function Public({ fr, a }: { fr: boolean; a: string }) {
             more than <span className="tnum text-ink">309,000</span> children under five. Outdoor air pollution: an estimated{" "}
             <span className="tnum text-ink">4.5 million</span> in 2023 (<a className={a} href={SRC.whoHap}>WHO</a>, <a className={a} href={SRC.whoAmbient}>WHO</a>).
             The years differ, but the scale does not: household smoke accounts for roughly two deaths for every three from outdoor air.
+          </p>
+          <p>
+            The money is small by comparison. International public finance committed to clean cooking in the 20 countries
+            SEforALL tracks fell from <span className="tnum text-ink">USD 309 million</span> in 2020 to{" "}
+            <span className="tnum text-ink">USD 27 million</span> in 2022. The same report sets this against the IEA&rsquo;s estimate of{" "}
+            <span className="tnum text-ink">USD 8 billion</span> a year needed. The two measure different things (international public
+            commitments to 20 countries, against total investment needed), so this shows the scale, not an exact gap (
+            <a className={a} href={SRC.ef2024}>SEforALL, Energizing Finance 2024</a>). <EvidenceTag e="observed" />
           </p>
           <p>
             In the countries where most conversation about air quality happens, household smoke is a solved problem, so it is easy to
