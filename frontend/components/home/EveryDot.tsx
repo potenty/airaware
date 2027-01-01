@@ -23,8 +23,8 @@ import VintageNote from "./Vintage";
 // Scroll intro (wide screens, motion allowed): the whole globe, then in to Africa, where the largest
 // share of dots sits; after that the map is the reader's. Camera only: no data changes with scroll.
 const START = { lon: 40, lat: 12, zoom: 1.35 };
-const END = { lon: 19, lat: 2, zoom: 2.75 };
-const INTRO_END = 0.7; // share of the pinned scroll spent flying in; the rest is free time on the map
+const AFRICA = { lon: 19, lat: 2, zoom: 2.75 };
+const AT_AFRICA = 0.38, INTRO_END = 0.72; // shares of the pinned scroll: globe → Africa, Africa → one country; the rest is free time
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export default function EveryDot({ year, vintage }: { year: number; vintage?: Vintage }) {
@@ -79,7 +79,8 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           },
           center: small ? [55, 10] : [START.lon, START.lat], zoom: small ? 1.05 : START.zoom, minZoom: 0.6, maxZoom: 7,
           attributionControl: { compact: true, customAttribution: "Boundaries: Natural Earth · Data: WHO, UN" },
-          renderWorldCopies: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
+          // the mouse wheel always scrolls the page (which drives the zoom-in); zoom by pinch, double-click or + / −
+          renderWorldCopies: false, scrollZoom: false, dragRotate: false, pitchWithRotate: false,
           canvasContextAttributes: { antialias: true },
         });
         mapRef.current = map;
@@ -141,14 +142,29 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
     return () => { disposed = true; map?.remove(); mapRef.current = null; setReady(false); };
   }, []);
 
-  // scroll drives the camera from the whole globe into Africa, until the reader moves the map themselves
+  // The African country with the most dots: the last stop of the scroll zoom (computed, not hand-picked).
+  const focus = useMemo(() => {
+    if (!data) return null;
+    const inAfrica = (c: DotCountry) => c.lon != null && c.lat != null && c.lon > -20 && c.lon < 52 && c.lat > -36 && c.lat < 24 && c.bbox != null;
+    const c = data.countries.filter(inAfrica).sort((a, b) => b.dots - a.dots)[0];
+    if (!c || !c.bbox) return null;
+    const [x0, y0, x1, y1] = c.bbox;
+    const zoom = Math.max(3, Math.min(4.2, Math.log2(360 / Math.max(x1 - x0, (y1 - y0) * 1.4, 1)) - 0.9));
+    return { c, lon: c.lon!, lat: c.lat!, zoom };
+  }, [data]);
+
+  // scroll drives the camera: whole globe → Africa → that country, until the reader moves the map themselves
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !scrolly.pinned || userMoved.current || sel) return;
-    const t = easeInOut(Math.min(1, scrolly.progress / INTRO_END));
-    map.jumpTo({ center: [START.lon + (END.lon - START.lon) * t, START.lat + (END.lat - START.lat) * t], zoom: START.zoom + (END.zoom - START.zoom) * t });
-    setYourTurn(scrolly.progress >= INTRO_END);
-  }, [scrolly.progress, scrolly.pinned, ready, sel]);
+    const p = scrolly.progress;
+    const lerp = (a: { lon: number; lat: number; zoom: number }, b: { lon: number; lat: number; zoom: number }, t: number) => {
+      const e = easeInOut(Math.max(0, Math.min(1, t)));
+      return { center: [a.lon + (b.lon - a.lon) * e, a.lat + (b.lat - a.lat) * e] as [number, number], zoom: a.zoom + (b.zoom - a.zoom) * e };
+    };
+    map.jumpTo(p < AT_AFRICA || !focus ? lerp(START, AFRICA, p / AT_AFRICA) : lerp(AFRICA, focus, (p - AT_AFRICA) / (INTRO_END - AT_AFRICA)));
+    setYourTurn(p >= INTRO_END);
+  }, [scrolly.progress, scrolly.pinned, ready, sel, focus]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -193,13 +209,10 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
   }, [data]);
 
   const bn = data ? (data.people_without / 1e9).toFixed(2) : null;
-  const [mac, setMac] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- platform read after mount (no SSR mismatch)
-  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
 
   return (
     <div className="rule relative">
-    <Pinned scrolly={scrolly} label="Every dot is real" length={230}>
+    <Pinned scrolly={scrolly} label="Every dot is real" length={300}>
       <div className="relative w-full md:h-[100svh] md:min-h-[560px]">
         {/* headline + search */}
         <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:left-[max(0px,calc((100%-80rem)/2))] md:top-0 md:w-[min(46rem,60%)] md:pt-20">
@@ -211,10 +224,16 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
             </h2>
             {data && <p className="mt-3 text-[13px] text-ink-2"><span className="tnum text-ink">{data.dots_total.toLocaleString("en")}</span> dots across <span className="tnum text-ink">{data.countries.filter((c) => c.dots > 0).length}</span> countries · <EvidenceTag e="derived" /></p>}
             <VintageNote v={vintage} short className="mt-1 max-w-[22rem]" />
+            {focus && scrolly.pinned && !sel && (
+              <p className="mt-4 max-w-md text-[15px] text-ink-2 transition-opacity duration-500" style={{ opacity: scrolly.progress > AT_AFRICA + 0.12 ? 1 : 0 }} aria-hidden={scrolly.progress <= AT_AFRICA + 0.12}>
+                <span className="text-ink">{focus.c.name}</span> alone: <span className="tnum text-ember-hi">{focus.c.dots.toLocaleString("en")}</span> dots, about{" "}
+                <span className="tnum text-ink">{people(focus.c.people_without, { short: true })}</span> people without clean cooking.
+              </p>
+            )}
             <div className="pointer-events-auto mt-5 max-w-sm"><CountrySearch size="sm" label="Find a country on the dot map" placeholder="Find a country" onPick={(c) => pick(c.iso3, c.name)} /></div>
             <p className="mt-2 flex items-center gap-2 text-[12px] text-ink-3">
               <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full rounded-full bg-ember opacity-60 motion-safe:animate-ping" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ember" /></span>
-              {scrolly.pinned && !yourTurn ? "Keep scrolling to zoom in" : <>Your turn: drag anywhere, zoom with {mac ? "⌘" : "Ctrl"} + scroll or + / −, or click any country</>}
+              {scrolly.pinned && !yourTurn ? "Keep scrolling to zoom in" : "Your turn: drag anywhere, pinch or use + / − to zoom, or click any country"}
             </p>
           </div>
         </div>

@@ -260,6 +260,12 @@ Judgement calls made while building overnight without sign-off. Each one can be 
    - **Dot globe:** on wide screens with motion allowed, the section pins. Scrolling flies the camera from the whole globe into Africa, which holds the largest share of dots, over the first 70% of the pinned scroll. The hint then changes to "Your turn". The reader's first drag, zoom or country pick hands over control, and scroll stops moving the camera. Only the camera moves; the data doesn't change. This replaces the old slow drift, so the map now moves only on the reader's own scroll. Phones and reduced-motion users get the old static view, unpinned. It uses the same single map context: no extra WebGL.
    - **"Polluting is not one thing" (/breathing):** the title and intro are shortened so the five compounds sit on the first screen. The "Descriptive, not scored" caveat moves below the compounds, in line with the rule of no caveats above the fold. It keeps its full text.
 
+65. **Scroll does the zooming; the 1,000-dot section follows the scroll continuously and gains a fourth step.**
+   - **Dot globe:** MapLibre's cooperative gestures ("use ⌘ + scroll to zoom") are off, and so is wheel zoom, so the mouse wheel always scrolls the page. The page scroll itself zooms in three stops: the whole globe, then Africa, then the African country with the most dots. That country is worked out from the data, not hand-picked; today it is Nigeria, with 1,675 dots, about 168 million people. A derived caption names it. Afterwards the reader explores by drag, pinch, double-click or + / −.
+   - **"Scale of exposure" (1,000 dots):** the dots now sit wherever the scroll puts them between stages, staggered by column, instead of playing a timed animation. Scrolling back reverses them. A fourth step fades the clean-fuel dots and regroups the 254 polluting-fuel dots, larger and glowing, into one block per fuel, labelled with fuel glyphs and counts. Its caption is worked out from the data ("214 of them burn wood & biomass: about 1.72 billion people…"). The evidence tags and the caveat stay.
+   
+   Still one 2D canvas, redrawn only when the scroll moves, with no animation loop and no new WebGL. Phones and reduced-motion users get each stage stacked, unpinned.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.
