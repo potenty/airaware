@@ -250,6 +250,12 @@ Judgement calls made while building overnight without sign-off. Each one can be 
    - With a custom smoke rate there is no stove spread, because no source gives its variation.
    - No new data was added: this only propagates ranges the paper already publishes.
 
+63. **Two more scroll sections on the home page; "At home" moves before "Allocate" in the nav.** After the dot globe, three text-only sections in a row made the page read flat again. Two of them now pin and animate as you scroll, using the existing Scrolly pattern. On narrow screens or with reduced motion, each shows its final state unpinned.
+   - **"A day in a kitchen"** (At home teaser): a wood chulha and an LPG stove (Johnson et al. 2011 presets) in WHO's typical kitchen, drawn hour by hour from `/api/kitchen`. A running clock, live readings and the average so far. Tagged hypothetical.
+   - **"Who is not on a path"** (off-track teaser): 194 country dots regroup in four steps. All countries; the 91 at 95% or more against the 103 not yet; the 94 of 103 missing 2030, with the 82–98 method spread stated; then the 8 not moving at all, named. Counts only, no per-country dates, as the off-track rules require. Tagged derived.
+   
+   Neither adds a canvas or a WebGL context: both are SVG.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.

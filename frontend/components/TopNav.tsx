@@ -16,14 +16,14 @@ const LINKS: (L & { sub?: L[] })[] = [
     { href: "/atlas", label: "Atlas: the globe, 30 layers", fr: "Atlas : le globe, 30 couches" },
     { href: "/country", label: "Countries & regions, the global picture", fr: "Pays et régions, vue mondiale" },
   ] },
+  { href: "/at-home", label: "At home", fr: "À la maison", sub: [
+    { href: "/at-home", label: "What a household can do", fr: "Ce qu’un foyer peut faire" },
+    { href: "/breathing", label: "What’s in the smoke", fr: "Dans la fumée" },
+  ] },
   { href: "/allocate", label: "Allocate", fr: "Allocation", sub: [
     { href: "/allocate", label: "Allocation engine", fr: "Moteur d’allocation" },
     { href: "/equity", label: "Who gets overlooked (equity)", fr: "Qui est oublié (équité)" },
     { href: "/scenarios", label: "Compare scenarios", fr: "Comparer des scénarios" },
-  ] },
-  { href: "/at-home", label: "At home", fr: "À la maison", sub: [
-    { href: "/at-home", label: "What a household can do", fr: "Ce qu’un foyer peut faire" },
-    { href: "/breathing", label: "What’s in the smoke", fr: "Dans la fumée" },
   ] },
   { href: "/evidence", label: "Evidence", fr: "Méthodes" },
 ];
