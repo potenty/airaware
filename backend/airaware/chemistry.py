@@ -40,6 +40,36 @@ SOURCES: dict[str, dict] = {
         "url": "https://www.who.int/data/gho/data/themes/air-pollution/household-air-pollution",
         "read_from": "Web page.",
     },
+    "shupler2024": {
+        "short": "Shupler et al. 2024",
+        "citation": "Shupler M, Tawiah T, Nix E, et al. Household concentrations and female and child exposures to air "
+                    "pollution in peri-urban sub-Saharan Africa: measurements from the CLEAN-Air(Africa) study. "
+                    "Lancet Planet Health 2024;8(2):e95–e107. doi:10.1016/S2542-5196(23)00272-3",
+        "url": "https://doi.org/10.1016/S2542-5196(23)00272-3",
+        "read_from": "PubMed abstract (PMID 38331535), read 2026-12-31.",
+    },
+    "titcombe2011": {
+        "short": "Titcombe & Simcik 2011",
+        "citation": "Titcombe ME, Simcik M. Personal and indoor exposure to PM2.5 and polycyclic aromatic hydrocarbons "
+                    "in the southern highlands of Tanzania: a pilot-scale study. Environ Monit Assess "
+                    "2011;180(1–4):461–476. doi:10.1007/s10661-010-1799-3",
+        "url": "https://doi.org/10.1007/s10661-010-1799-3",
+        "read_from": "PubMed abstract (PMID 21136289), read 2026-12-31.",
+    },
+    "ojima2011": {
+        "short": "Ojima 2011",
+        "citation": "Ojima J. Generation rate of carbon monoxide from burning charcoal. Ind Health 2011;49(3):393–395. "
+                    "doi:10.2486/indhealth.ms1189",
+        "url": "https://doi.org/10.2486/indhealth.ms1189",
+        "read_from": "PubMed abstract (PMID 21372432), read 2026-12-31.",
+    },
+    "elsayed2014": {
+        "short": "El Sayed & Tamim 2014",
+        "citation": "El Sayed MJ, Tamim H. Carbon monoxide poisoning in Beirut, Lebanon: patient's characteristics and "
+                    "exposure sources. J Emerg Trauma Shock 2014;7(4):280–284. doi:10.4103/0974-2700.142762",
+        "url": "https://doi.org/10.4103/0974-2700.142762",
+        "read_from": "PubMed abstract (PMID 25400389), read 2026-12-31.",
+    },
     "lam2012": {
         "short": "Lam et al. 2012",
         "citation": "Lam NL, Smith KR, Gauthier A, Bates MN. Kerosene: a review of household uses and their hazards "
@@ -214,13 +244,29 @@ FUELS = [
     },
     {
         "id": "charcoal", "name": "Charcoal", "group": "charcoal", "who_code": "charcoal",
-        "summary": "Burns with little visible smoke, but it is a solid fuel and WHO links it with lung cancer from household use. "
-                   "A source comparing charcoal's CO with other fuels could not be verified, so none is stated.",
+        "summary": "Burns with little visible smoke, but not clean: measured kitchens show carbon monoxide, fine particles and "
+                   "PAHs, and charcoal burned indoors is a documented cause of carbon monoxide poisoning.",
         "distinct": [
+            {"text": "Carbon monoxide is the signature risk. Burning charcoal generates a significant amount of it, enough to poison "
+                     "restaurant cooks and staff in Japan every year.", **c("ojima2011", "Abstract")},
+            {"text": "Burning charcoal indoors was the most common cause (12 of 27) of carbon monoxide poisoning treated at a Beirut "
+                     "emergency department over four years.", **c("elsayed2014", "Abstract, Results")},
+            {"text": "In charcoal-using kitchens in peri-urban Kenya, 24-hour CO averaged 15.8 ppm, above WHO's 24-hour guideline "
+                     "of 6.11 ppm, and PM2.5 averaged 297 µg/m³ against 61 µg/m³ in LPG kitchens. In a Ghanaian community the "
+                     "same comparison came out near the guideline (CO 1.77 ppm; PM2.5 56 vs 52 µg/m³), so how much charcoal "
+                     "adds varies by setting.", **c("shupler2024", "Abstract, Findings")},
+            {"text": "In a small Tanzanian pilot (3 people per fuel), cooks using charcoal alone breathed PM2.5 of 588 µg/m³ and "
+                     "PAHs of 334 ng/m³ (benzo[a]pyrene-equivalent 44 ng/m³): lower than open wood fires (1,574 µg/m³; "
+                     "5,040 ng/m³; 767 ng/m³), far above LPG (14 µg/m³; under 1 ng/m³; 0).", **c("titcombe2011", "Abstract")},
             {"text": "WHO lists lung cancer 'caused by using kerosene or solid fuels like wood, charcoal or coal'.", **c("who_fs", "Impacts on health")},
         ],
-        "matrix": {"pm25": "general", "co": "general", "formaldehyde": "general", "benzene": "general", "pah": "general"},
-        "claims": [c("who_fs", "Lung cancer and solid fuels incl. charcoal")],
+        "matrix": {"pm25": "specific", "co": "specific", "formaldehyde": "general", "benzene": "general", "pah": "specific"},
+        "claims": [
+            c("who_fs", "Lung cancer and solid fuels incl. charcoal"),
+            c("shupler2024", "24-h kitchen CO and PM2.5 in charcoal-using households, Kenya and Ghana"),
+            c("titcombe2011", "Personal PM2.5 and PAH exposure, charcoal vs wood vs LPG"),
+            c("ojima2011", "CO generation from burning charcoal"),
+        ],
     },
     {
         "id": "coal", "name": "Coal", "group": "coal", "who_code": "coal",

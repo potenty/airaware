@@ -187,7 +187,7 @@ export default function BreathingView() {
           <div>
             <h3 className="text-ink">Could not be verified, so not stated</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-ink-2">
-              <li>A published comparison of charcoal&rsquo;s carbon monoxide with other fuels.</li>
+              <li>Charcoal-specific formaldehyde and benzene measurements (only the general statement for combustion applies).</li>
               <li>Fuel-specific emissions for crop residue.</li>
               <li>Benzene from kerosene combustion.</li>
               <li>Specific cancer sites for formaldehyde (only its IARC Group 1 status is shown).</li>
