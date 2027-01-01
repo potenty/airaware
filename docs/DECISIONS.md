@@ -256,6 +256,10 @@ Judgement calls made while building overnight without sign-off. Each one can be 
    
    Neither adds a canvas or a WebGL context: both are SVG.
 
+64. **The dot globe is introduced by scrolling; the smoke page leads with the compounds.**
+   - **Dot globe:** on wide screens with motion allowed, the section pins. Scrolling flies the camera from the whole globe into Africa, which holds the largest share of dots, over the first 70% of the pinned scroll. The hint then changes to "Your turn". The reader's first drag, zoom or country pick hands over control, and scroll stops moving the camera. Only the camera moves; the data doesn't change. This replaces the old slow drift, so the map now moves only on the reader's own scroll. Phones and reduced-motion users get the old static view, unpinned. It uses the same single map context: no extra WebGL.
+   - **"Polluting is not one thing" (/breathing):** the title and intro are shortened so the five compounds sit on the first screen. The "Descriptive, not scored" caveat moves below the compounds, in line with the rule of no caveats above the fold. It keeps its full text.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.

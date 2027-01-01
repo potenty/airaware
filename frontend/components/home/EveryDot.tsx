@@ -4,6 +4,7 @@ import type { Map as MLMap, GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Pinned, useScrolly } from "../Scrolly";
 import CountrySearch from "../CountrySearch";
 import { Caveat, EvidenceTag } from "../ui";
 import { api } from "@/lib/api";
@@ -19,11 +20,20 @@ import VintageNote from "./Vintage";
  * All dots are one GeoJSON source drawn by MapLibre's GPU circle layer — no DOM nodes.
  */
 
+// Scroll intro (wide screens, motion allowed): the whole globe, then in to Africa, where the largest
+// share of dots sits; after that the map is the reader's. Camera only: no data changes with scroll.
+const START = { lon: 40, lat: 12, zoom: 1.35 };
+const END = { lon: 19, lat: 2, zoom: 2.75 };
+const INTRO_END = 0.7; // share of the pinned scroll spent flying in; the rest is free time on the map
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
 export default function EveryDot({ year, vintage }: { year: number; vintage?: Vintage }) {
   const el = useRef<HTMLDivElement>(null);
   const pickRef = useRef<(iso3: string, name: string) => void>(() => {});
   const mapRef = useRef<MLMap | null>(null);
-  const stopDrift = useRef<(() => void) | null>(null);
+  const scrolly = useScrolly();
+  const userMoved = useRef(false);
+  const [yourTurn, setYourTurn] = useState(false);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [data, setData] = useState<Dots | null>(null);
@@ -67,7 +77,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
             sky: { "sky-color": "#2a160c", "horizon-color": "#8a4a22", "fog-color": "#1a0f09", "sky-horizon-blend": 0.7, "horizon-fog-blend": 0.7, "fog-ground-blend": 0.9,
               "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.55, 4, 0.35, 6, 0] as never },
           },
-          center: [55, 10], zoom: small ? 1.05 : 1.9, minZoom: 0.6, maxZoom: 7,
+          center: small ? [55, 10] : [START.lon, START.lat], zoom: small ? 1.05 : START.zoom, minZoom: 0.6, maxZoom: 7,
           attributionControl: { compact: true, customAttribution: "Boundaries: Natural Earth · Data: WHO, UN" },
           renderWorldCopies: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
           canvasContextAttributes: { antialias: true },
@@ -121,31 +131,24 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
             },
           });
           setReady(true);
-          // slow drift while on screen; stops for good at the first touch; none with reduced motion
-          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            let visible = false, last = 0, raf = 0, t0: number | undefined;
-            const stop = () => { stopped = true; cancelAnimationFrame(raf); };
-            let stopped = false;
-            const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !stopped) raf = requestAnimationFrame(step); }, { threshold: 0.3 });
-            const step = (now: number) => {
-              if (stopped || !visible || !map) return;
-              if (now - last > 50) { // ~20 fps is plenty for a drift and keeps the GPU cool
-                // sway over the band where most dots are (West Africa to South-East Asia) rather than spinning to empty ocean
-                t0 ??= now;
-                map.jumpTo({ center: [55 + 32 * Math.sin((now - t0) / 9000), 10] });
-                last = now;
-              }
-              raf = requestAnimationFrame(step);
-            };
-            io.observe(el.current!);
-            ["mousedown", "touchstart", "wheel", "keydown"].forEach((ev) => el.current?.addEventListener(ev, stop, { once: true, passive: true }));
-            stopDrift.current = () => { stop(); io.disconnect(); };
-          }
+          // the reader takes over at their first drag or zoom; scroll then stops driving the camera
+          const takeOver = (e: { originalEvent?: unknown }) => { if (e.originalEvent) { userMoved.current = true; setYourTurn(true); } };
+          map.on("dragstart", takeOver);
+          map.on("zoomstart", takeOver);
         });
       } catch (e) { setErr((e as Error).message); }
     })();
-    return () => { disposed = true; stopDrift.current?.(); map?.remove(); mapRef.current = null; setReady(false); };
+    return () => { disposed = true; map?.remove(); mapRef.current = null; setReady(false); };
   }, []);
+
+  // scroll drives the camera from the whole globe into Africa, until the reader moves the map themselves
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !scrolly.pinned || userMoved.current || sel) return;
+    const t = easeInOut(Math.min(1, scrolly.progress / INTRO_END));
+    map.jumpTo({ center: [START.lon + (END.lon - START.lon) * t, START.lat + (END.lat - START.lat) * t], zoom: START.zoom + (END.zoom - START.zoom) * t });
+    setYourTurn(scrolly.progress >= INTRO_END);
+  }, [scrolly.progress, scrolly.pinned, ready, sel]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -174,7 +177,8 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
   }, [sel, ready, data]);
 
   const pick = (iso3: string, name: string) => {
-    stopDrift.current?.();
+    userMoved.current = true;
+    setYourTurn(true);
     const c = data?.countries.find((x) => x.iso3 === iso3) ?? null;
     setSel(c);
     setMissing(c ? null : name);
@@ -194,8 +198,9 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
   useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
 
   return (
-    <section aria-labelledby="dots-h" className="rule relative">
-      <div className="relative md:h-[100svh] md:min-h-[560px]">
+    <div className="rule relative">
+    <Pinned scrolly={scrolly} label="Every dot is real" length={230}>
+      <div className="relative w-full md:h-[100svh] md:min-h-[560px]">
         {/* headline + search */}
         <div className="pointer-events-none relative z-10 px-5 pt-16 pb-4 sm:px-10 md:absolute md:left-[max(0px,calc((100%-80rem)/2))] md:top-0 md:w-[min(46rem,60%)] md:pt-20">
           {/* text lets clicks through to the map; only the search takes them */}
@@ -209,7 +214,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
             <div className="pointer-events-auto mt-5 max-w-sm"><CountrySearch size="sm" label="Find a country on the dot map" placeholder="Find a country" onPick={(c) => pick(c.iso3, c.name)} /></div>
             <p className="mt-2 flex items-center gap-2 text-[12px] text-ink-3">
               <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full rounded-full bg-ember opacity-60 motion-safe:animate-ping" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ember" /></span>
-              Drag to explore, zoom with {mac ? "⌘" : "Ctrl"} + scroll or + / −, or click any country
+              {scrolly.pinned && !yourTurn ? "Keep scrolling to zoom in" : <>Your turn: drag anywhere, zoom with {mac ? "⌘" : "Ctrl"} + scroll or + / −, or click any country</>}
             </p>
           </div>
         </div>
@@ -283,6 +288,7 @@ export default function EveryDot({ year, vintage }: { year: number; vintage?: Vi
           </div>
         </div>
       </div>
-    </section>
+    </Pinned>
+    </div>
   );
 }

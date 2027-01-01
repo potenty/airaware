@@ -45,18 +45,14 @@ export default function BreathingView() {
 
   return (
     <div className="mx-auto max-w-7xl px-5 sm:px-10">
-      {/* hero */}
-      <header className="grid gap-10 pt-28 pb-16 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      {/* hero: kept short so the five compounds are on the first screen */}
+      <header className="pt-24 pb-2">
         <div className="halo">
           <p className="kicker">What you&rsquo;re actually breathing</p>
-          <h1 className="font-display mt-4 text-[clamp(2.6rem,7vw,6rem)] font-extralight lowercase leading-[0.92]">&ldquo;polluting&rdquo; is not one thing</h1>
-          <p className="mt-6 max-w-2xl text-lg text-ink-2">
-            Incomplete combustion turns fuel into a mixture of particles and gases. Which mixture depends on what is burned, and how. Here are the principal species, what each does to the body, and how wood, dung, crop residue, charcoal, coal and kerosene differ — every statement tied to a published source.
+          <h1 className="font-display mt-3 text-[clamp(2rem,4.2vw,3.4rem)] font-extralight lowercase leading-[0.95]">&ldquo;polluting&rdquo; is not one thing</h1>
+          <p className="mt-3 max-w-3xl text-[15px] text-ink-2">
+            Burning fuel badly makes a mixture of particles and gases, and which mixture depends on what is burned. Here are the five main compounds, then how each fuel differs.
           </p>
-        </div>
-        <div className="space-y-3">
-          <Caveat><span className="text-ink">Descriptive, not scored.</span> {d.not_scored}</Caveat>
-          <p className="text-[12px] text-ink-3">Sources read {d.checked}. <EvidenceTag e="observed" className="ml-1" /> statements as published; nothing here is modelled by AirAware.</p>
         </div>
       </header>
 
@@ -76,6 +72,11 @@ export default function BreathingView() {
           ))}
         </ol>
       </Section>
+
+      <div className="-mt-6 mb-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
+        <Caveat><span className="text-ink">Descriptive, not scored.</span> {d.not_scored}</Caveat>
+        <p className="text-[12px] text-ink-3">Sources read {d.checked}. <EvidenceTag e="observed" className="ml-1" /> statements as published; nothing here is modelled by AirAware. Every statement is tied to a published source.</p>
+      </div>
 
       {/* matrix */}
       <Section id="fuels" kicker="Fuel by fuel" title="the same word, different smoke"
