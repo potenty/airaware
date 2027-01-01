@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ScenarioControls, { RULE_LABEL, defaultScenario } from "@/components/ScenarioControls";
 import WorldMap from "@/components/WorldMap";
+import HowItWorks from "@/components/home/HowItWorks";
 import { Caveat, ErrorState, EvidenceTag, Loading, PageHeader, Section, downloadCsv } from "@/components/ui";
 import { api } from "@/lib/api";
 import { isNum, num, people, pct, score } from "@/lib/format";
@@ -67,10 +68,12 @@ export default function AllocateView() {
   };
 
   return (
+    <>
     <div className="mx-auto max-w-7xl px-5 sm:px-10">
       <PageHeader kicker="Allocation engine" title={<>where would<br />units go?</>}>
         Choose a strategy, scope and rule, and AirAware distributes a hypothetical budget of resource units across the highest-priority countries.
         Units are abstract — no intervention cost data is integrated — so results describe <em>relative</em> priority, not money, households reached or lives saved.
+        <a href="#how" className="mt-3 block text-[14px] text-ink-2 underline decoration-hair underline-offset-4 hover:decoration-ember">How the ranking works ↓</a>
       </PageHeader>
 
       <div className="grid gap-12 pb-16 lg:grid-cols-[360px_1fr]">
@@ -222,5 +225,7 @@ export default function AllocateView() {
         </div>
       </div>
     </div>
+    <div id="how" className="scroll-mt-16"><HowItWorks /></div>
+    </>
   );
 }
