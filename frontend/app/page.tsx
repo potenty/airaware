@@ -67,11 +67,11 @@ export default function Home() {
 
       <OffTrackTeaser />
 
+      <HowItWorks />
+
       <UseIt />
 
       <Breathing />
-
-      <HowItWorks />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-10">
         {ov.error && <ErrorState error={ov.error} />}
