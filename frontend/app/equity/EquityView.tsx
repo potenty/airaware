@@ -91,7 +91,7 @@ export default function EquityView() {
         {vul.loading && !vul.data && <Loading />}
         {vul.error && <ErrorState error={vul.error} />}
         {vul.data && (
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <div>
               <p className="mb-4 text-sm text-ink-2">Thresholds (illustrative, adjustable). Each country is flagged yes / no / unknown per dimension.</p>
               <ul className="space-y-4">
@@ -236,7 +236,7 @@ export default function EquityView() {
         {!explainIso && <p className="text-ink-3">Pick a country above, or click one on the map or in the table.</p>}
         {explainIso && prio.data && !pick && <p className="text-ink-3">No data for this country.</p>}
         {pick && (
-          <div className="grid gap-12 lg:grid-cols-[1fr_1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div>
               <h3 className="font-display text-3xl font-light">{pick.name}</h3>
               <p className="mt-2 text-[13px] text-ink-3">Equity-first · {pick.eligible ? `rank ${pick.rank} of ${prio.data!.eligible}` : pick.reason}</p>

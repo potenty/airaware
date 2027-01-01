@@ -163,7 +163,7 @@ export default function BreathingView() {
 
       {/* ERT benchmark */}
       <Section id="targets" kicker="The benchmark" title="how clean is clean enough: who emission rate targets">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div className="space-y-4">
             <p className="font-display text-xl font-light text-ink">&ldquo;{d.ert.recommendation}&rdquo;<Cite refs={[d.ert]} order={order} /></p>
             <p><span className="rounded-full px-2 py-0.5 text-[10.5px] uppercase tracking-wider text-ember-hi ring-1 ring-[var(--ember)]">WHO · {d.ert.strength}</span></p>

@@ -6,7 +6,7 @@ import { isNum } from "@/lib/format";
 import { PILLAR_LABEL, PILLAR_ORDER, STRATEGY_COLOR, STRATEGY_LABEL, STRATEGY_ORDER } from "@/lib/palette";
 import type { Evidence, PillarId, StrategyId } from "@/lib/types";
 import { useAsync } from "@/lib/useApi";
-import { JudgementCalls, LanguageChoice, OffTrackMethod, Roadmap, Scope, VintageStrip } from "./EvidenceSections";
+import { JudgementCalls, KitchenMethod, LanguageChoice, OffTrackMethod, Roadmap, Scope, VintageStrip } from "./EvidenceSections";
 
 const CLASSES: { e: Evidence; title: string; body: string; example: string }[] = [
   { e: "observed", title: "Observed", body: "Values reported by a source from a census, survey or registry, used as published.", example: "UN population; World Bank poverty headcount from a household survey year." },
@@ -67,6 +67,7 @@ export default function EvidenceView() {
   const q = useAsync(() => api.quality(), []);
   const ot = useAsync(() => api.offTrack(), []);
   const langs = useAsync(() => api.languages(), []);
+  const kitchen = useAsync(() => api.kitchen({ emission: 1.75, vented: false, volume: 30, aer: 15, burn: 4 }), []);
   if (meta.loading && !meta.data) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><Loading /></div>;
   if (meta.error) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><ErrorState error={meta.error} /></div>;
   const m = meta.data!;
@@ -80,7 +81,7 @@ export default function EvidenceView() {
       </PageHeader>
 
       <nav aria-label="On this page" className="rule flex flex-wrap gap-x-6 gap-y-2 py-4 text-[13px] text-ink-2">
-        {[["datasets", "Sources & vintage"], ["scope", "Scope"], ["classes", "Evidence classes"], ["uncertainty", "Uncertainty intervals"], ["off-track", "Off-track method"], ["calls", "Judgement calls"], ["methodology", "Methodology"], ["dots", "Dot map"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["languages", "Languages"], ["roadmap", "Roadmap"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
+        {[["datasets", "Sources & vintage"], ["scope", "Scope"], ["classes", "Evidence classes"], ["uncertainty", "Uncertainty intervals"], ["off-track", "Off-track method"], ["calls", "Judgement calls"], ["methodology", "Methodology"], ["dots", "Dot map"], ["kitchen", "Kitchen simulator"], ["quality", "Coverage & quality"], ["missingness", "Missing-data diagnostic"], ["unavailable", "Not available"], ["landscape", "Related tools"], ["languages", "Languages"], ["roadmap", "Roadmap"], ["validation", "Validation status"]].map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-ink">{l}</a>)}
       </nav>
 
       <Section id="datasets" kicker="Every source, with its vintage" title="sources">
@@ -168,6 +169,8 @@ export default function EvidenceView() {
         </div>
       </Section>
 
+      <KitchenMethod d={kitchen.data ?? null} />
+
       <Section id="methodology" kicker="From indicators to priorities" title="methodology">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
@@ -251,9 +254,9 @@ export default function EvidenceView() {
 
       <Section id="missingness" kicker="Does missing data move rankings?" title="missing-data diagnostic">
         {q.data && (
-          <div className="grid gap-12 lg:grid-cols-[1fr_1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div>
-              <table className="w-full text-[13px]">
+              <div className="overflow-x-auto"><table className="w-full text-[13px]">
                 <caption className="mb-3 text-left text-sm text-ink-2">Incomplete-data countries by strategy and their mean rank percentile (100 = top of the ranking, 50 = middle)</caption>
                 <thead className="text-left text-ink-3"><tr><th className="py-1 font-normal">Strategy</th><th className="py-1 font-normal">Eligible</th><th className="py-1 font-normal">Incomplete</th><th className="py-1 font-normal">Mean pct · complete</th><th className="py-1 font-normal">· incomplete</th></tr></thead>
                 <tbody>
@@ -269,13 +272,13 @@ export default function EvidenceView() {
                     );
                   })}
                 </tbody>
-              </table>
+              </table></div>
               <Caveat className="mt-4">{q.data.missingness_diagnostic.note}</Caveat>
             </div>
             {corr && (
               <div>
                 <p className="mb-3 text-sm text-ink-2">Pillar correlation (Pearson, eligible countries, n = {q.data.missingness_diagnostic.correlation_universe})</p>
-                <table className="text-[12px]">
+                <div className="overflow-x-auto"><table className="text-[12px]">
                   <caption className="sr-only">Pairwise correlation between pillars</caption>
                   <thead><tr><th />{PILLAR_ORDER.map((p) => <th key={p} scope="col" className="px-1 pb-2 align-bottom font-normal text-ink-3"><span className="block w-16 leading-tight">{PILLAR_LABEL[p]}</span></th>)}</tr></thead>
                   <tbody>
@@ -290,7 +293,7 @@ export default function EvidenceView() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
                 <p className="mt-3 text-[12px] text-ink-3">Amber: positive, blue: negative. Strong correlation between pillars means a strategy weighting both partly double-counts the same underlying condition; readiness is expected to correlate negatively with need.</p>
               </div>
             )}
@@ -340,6 +343,7 @@ export default function EvidenceView() {
           <div className="space-y-3 text-[14px] leading-relaxed text-ink-2">
             <p><span className="text-ink">Software tests</span> check that the code does what it claims: normalisation bounds, weight renormalisation, contributions summing to scores, missing data never becoming zero, allocations conserving units, deterministic sensitivity runs, API contracts.</p>
             <p><span className="text-ink">Passing tests is not scientific validation.</span> The pillar design, thresholds and weights have not yet been reviewed externally, and the rankings have not been compared against expert prioritisations or programme outcomes. That review is on the roadmap.</p>
+            <p><span className="text-ink">The kitchen simulator</span> reproduces the published results of Johnson et al. 2011 and WHO 2014 within the gaps shown in its section above. That shows the code matches its sources, not that the model predicts any real kitchen.</p>
           </div>
           <div className="space-y-3">
             <Caveat>AirAware is built to inform an allocation decision and make its trade-offs visible; the decision stays with the people accountable for it.</Caveat>

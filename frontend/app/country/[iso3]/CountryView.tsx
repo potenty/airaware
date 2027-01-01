@@ -19,6 +19,8 @@ export default function CountryView({ params }: { params: Promise<{ iso3: string
   const prof = useAsync<Profile>(() => api.country(iso3, year), [iso3, year]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => setFocus(iso3), [iso3]);
+  const name = prof.data?.name;
+  useEffect(() => { if (name) document.title = `${name} — AirAware`; }, [name]);
   if (prof.loading && !prof.data) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><Loading label="Building the regional profile…" /></div>;
   if (prof.error) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><ErrorState error={prof.error.startsWith("no country") ? `No country with code ${iso3}.` : prof.error} /><Link href="/country" className="aa-btn mt-4">Choose another country</Link></div>;
   const p = prof.data!;
@@ -141,7 +143,7 @@ function ProfileBody({ p, year, setYear }: { p: Profile; year: number; setYear: 
       </Section>
 
       <Section id="priority" kicker="Equity-priority assessment" title="how each strategy sees it">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <div>
             <ul className="space-y-3" aria-label="Rank under each strategy">
               {STRATEGY_ORDER.map((sid) => {

@@ -58,10 +58,13 @@ def run_scenario(sc: Scenario, explain_rows: bool = True) -> dict:
     for iso in res["selected"]:
         r = scored.loc[iso]
         units = float(res["units"][iso])
+        # Need-based rules size a share from people without clean cooking. With no estimate of that number the
+        # split cannot size this country: it is flagged (and shown as "not sized"), never silently a real zero.
+        need_missing = prm.rule != "equal" and _f(p.loc[iso, "people_without"]) is None
         row = {
             "iso3": iso, "name": p.loc[iso, "name"], "rank": int(r["rank"]), "score": _f(r["score"]),
             "score_low": _f(r["score_low"]), "score_high": _f(r["score_high"]), "complete": bool(r["complete"]),
-            "units": units, "unit_share": units / prm.units if prm.units else 0.0,
+            "units": units, "unit_share": units / prm.units if prm.units else 0.0, "need_missing": need_missing,
             "people_without": _f(p.loc[iso, "people_without"]),
             "deficit_total": _f(p.loc[iso, "deficit_total"]),
             "deficit_total__low": _f(p.loc[iso, "deficit_total__low"]),
@@ -121,6 +124,7 @@ def run_scenario(sc: Scenario, explain_rows: bool = True) -> dict:
         "share_selected_most_vulnerable": quartile_counts["4"] / len(sel) if sel else None,
         "share_units_most_vulnerable": units_q4 / prm.units if prm.units else None,
         "incomplete_data": sum(1 for r in rows if not r["complete"]),
+        "not_sized": [r["name"] for r in rows if r["need_missing"]],
         "by_region": by_region,
         "by_income": by_income,
         "potential_reach": None if res["reach"] is None else float(res["reach"].sum()),

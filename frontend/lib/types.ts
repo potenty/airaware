@@ -132,7 +132,7 @@ export interface Sensitivity {
   oat: { applicable: boolean; reason?: string; weights?: Record<string, number>; changes?: { iso3: string; pillar: PillarId; factor: number; rank: number; new_rank: number }[] };
 }
 export interface AllocationRow {
-  iso3: string; name: string; rank: number; score: N; score_low: N; score_high: N; complete: boolean; units: number; unit_share: number;
+  iso3: string; name: string; rank: number; score: N; score_low: N; score_high: N; complete: boolean; units: number; unit_share: number; need_missing?: boolean;
   people_without: N; deficit_total: N; deficit_total__low: N; deficit_total__high: N; who_region: string | null; income_level: string | null;
   pillars: Record<PillarId, N>; vulnerability_quartile: number | null; potential_reach: N; explanation?: Explanation; ranks?: Record<StrategyId, N>;
 }
@@ -144,7 +144,7 @@ export interface ScenarioResult {
     selected: number; eligible: number; units: number; units_allocated: number; units_unallocated: number;
     people_without_selected: number; people_without_scope: number; share_of_scope_need: N; popweighted_deficit: N;
     mean_vulnerability: N; mean_feasibility: N; mean_access: N; vulnerability_quartiles: Record<string, number>; vulnerability_cuts: number[];
-    share_selected_most_vulnerable: N; share_units_most_vulnerable: N; incomplete_data: number;
+    share_selected_most_vulnerable: N; share_units_most_vulnerable: N; incomplete_data: number; not_sized?: string[];
     by_region: Record<string, { countries: number; units: number; people_without: number }>; by_income: Record<string, number>; potential_reach: N;
   };
   evidence: Evidence;

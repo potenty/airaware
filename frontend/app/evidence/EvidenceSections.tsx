@@ -2,7 +2,7 @@
 
 import { EvidenceTag, Section } from "@/components/ui";
 import { people } from "@/lib/format";
-import type { Languages, OffTrack, Vintage } from "@/lib/types";
+import type { Kitchen, Languages, OffTrack, Vintage } from "@/lib/types";
 
 const REPO = "https://github.com/potenty/airaware/blob/main";
 const lk = "underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember";
@@ -81,7 +81,7 @@ export function OffTrackMethod({ d }: { d: OffTrack | null }) {
           <p><span className="text-ink">A trajectory, not a forecast.</span> Each projection holds the country&rsquo;s 2000–2024 pace constant. A country that changes course changes its answer; that is what makes the result a test of whether current effort is enough.</p>
         </div>
         <div>
-          <table className="w-full text-[13px]">
+          <div className="overflow-x-auto"><table className="w-full text-[13px]">
             <caption className="mb-3 text-left text-sm text-ink-2">Countries, of {d.countries_projected} projected, by method</caption>
             <thead className="text-left text-ink-3"><tr><th className="py-1 font-normal">Method</th><th className="py-1 text-right font-normal">Miss 2030</th><th className="py-1 text-right font-normal">No path by 2100</th></tr></thead>
             <tbody>
@@ -90,7 +90,7 @@ export function OffTrackMethod({ d }: { d: OffTrack | null }) {
               ))}
               <tr className="rule"><td className="py-1.5 text-ink-3">Spread</td><td className="tnum py-1.5 text-right text-ink-3">{o.spread[0]}–{o.spread[1]}</td><td className="tnum py-1.5 text-right text-ink-3">{c.spread[0]}–{c.spread[1]}</td></tr>
             </tbody>
-          </table>
+          </table></div>
           <ul className="mt-6 space-y-1.5 text-[13px] text-ink-2">
             <li>No path by 2100 under all three methods: <span className="tnum text-ink">{c.core_all_methods}</span> countries ({people(c.core_people_without_2024)} people)</li>
             <li>No projected date at current rate (flat or falling): <span className="tnum text-ink">{d.no_date.count}</span> countries</li>
@@ -167,7 +167,7 @@ export function LanguageChoice({ d }: { d: Languages | null }) {
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
   return (
     <Section id="languages" kicker="Chosen from the data" title="languages">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="space-y-3 text-[14px] leading-relaxed text-ink-2">
           <p>The people who allocate clean-cooking funding work in their government&rsquo;s working language, so the languages AirAware publishes in were chosen by ranking governments&rsquo; working languages by the people without clean cooking behind them. <EvidenceTag e="derived" /></p>
           <p>{d.rule} The language table is recorded in the code and in <Ext href={`${REPO}/docs/DECISIONS.md`}>DECISIONS.md</Ext>.</p>
@@ -188,6 +188,40 @@ export function LanguageChoice({ d }: { d: Languages | null }) {
             ))}
           </tbody>
         </table>
+      </div>
+    </Section>
+  );
+}
+
+/** The /at-home kitchen simulator: method, sources, and its reproduction of the published results (numbers come from the API). */
+export function KitchenMethod({ d }: { d: Kitchen | null }) {
+  const th = "py-1.5 font-normal";
+  return (
+    <Section id="kitchen" kicker="One kitchen, simulated" title="the kitchen simulator">
+      <div className="grid gap-10 text-[14px] leading-relaxed text-ink-2 lg:grid-cols-2">
+        <div className="space-y-3">
+          <p><span className="text-ink">Model.</span> The simulator on <a href="/at-home" className={lk}>What a household can do</a> is the single-zone box model WHO used to set its 2014 stove emission targets. Smoke enters a room, mixes evenly and leaves at the fresh-air rate, following the equation in WHO&rsquo;s {d ? <Ext href={d.sources.homes}>HOMES documentation</Ext> : "HOMES documentation"}. Kitchen size, fresh air, burn time and the share a chimney lets back in take WHO&rsquo;s ranges from the {d ? <Ext href={d.sources.who2014}>2014 guidelines</Ext> : "2014 guidelines"} (Table R1.1, Annex 5). Outdoor air is set to zero so that only the stove counts. <EvidenceTag e="hypothetical" /></p>
+          <p><span className="text-ink">Stoves.</span> The four stove buttons use the measured stoves in {d ? <Ext href={d.sources.johnson2011}>Johnson et al. 2011</Ext> : "Johnson et al. 2011"} (Atmospheric Environment, Table 1): a wood chulha and a rocket stove in Indian homes, and the rocket stove and LPG in the laboratory. Smoke rate and daily cooking time come from the paper&rsquo;s equations 2 and 3. <EvidenceTag e="derived" /> The 5,000-kitchen shares and the stove spread draw kitchens from WHO&rsquo;s ranges, and the spread also draws the stove from the paper&rsquo;s ranges. <EvidenceTag e="modeled" /></p>
+          <p><span className="text-ink">Known error.</span> The paper checked the model against real kitchens. It overestimated carbon monoxide 8-fold for charcoal and 3-fold for kerosene in Kenya, and underestimated it by about half for wood stoves in India. WHO notes that clean-fuel kitchens often measure higher than the model, because of other stoves, lamps and outdoor smoke. Our simulated wood-chulha median is about twice the 972 µg/m³ measured on average in solid-fuel kitchens, which fits that warning. The simulator shows what changes the smoke, not what any home breathes. Charcoal, kerosene and open fires outside India are not offered, because no readable source gives their rates.</p>
+        </div>
+        <div className="space-y-5">
+          <p><span className="text-ink">Reproduction.</span> Before being shown, the code is run on each source&rsquo;s own inputs and compared with its published results. Backend tests hold these within stated tolerances.</p>
+          {d ? (
+            <>
+              <table className="tnum w-full text-left text-[13px]">
+                <caption className="pb-1 text-left text-ink-3">Johnson et al. 2011, Table 2: 24-hour kitchen PM2.5 (µg/m³)</caption>
+                <thead><tr className="text-ink-2"><th className={th}>Stove</th><th className={th}>Median: ours / paper</th><th className={th}>≤ 35: ours / paper</th></tr></thead>
+                <tbody>{d.reproduction.johnson.map((r) => <tr key={r.id} className="border-t border-[var(--hair-2)]"><td className="py-1.5 pr-3">{r.label}</td><td>{r.ours_median} / {r.paper_median}</td><td>{r.ours_35}% / {r.paper_35}%</td></tr>)}</tbody>
+              </table>
+              <table className="tnum w-full text-left text-[13px]">
+                <caption className="pb-1 text-left text-ink-3">WHO 2014: share of kitchens meeting each level at WHO&rsquo;s targets</caption>
+                <thead><tr className="text-ink-2"><th className={th}>Target</th><th className={th}>≤ 10: ours / WHO</th><th className={th}>≤ 35: ours / WHO</th></tr></thead>
+                <tbody>{d.reproduction.who.map((r) => <tr key={r.id} className="border-t border-[var(--hair-2)]"><td className="py-1.5 pr-3">{r.label}</td><td>{r.ours_10}% / {r.who_10}%</td><td>{r.ours_35}% / {r.who_35}%</td></tr>)}</tbody>
+              </table>
+              <p className="text-[13px] text-ink-3">The wood stoves in homes run about 13% above the paper, and the lab stoves match. Against WHO, ours is a few points lower at the targets and up to 14 points lower at the intermediate targets. WHO&rsquo;s full method was not readable, so how it shaped its distributions is unknown. Matching published numbers is a software check, not scientific validation.</p>
+            </>
+          ) : <p className="text-ink-3">The reproduction tables load from the data service.</p>}
+        </div>
       </div>
     </Section>
   );

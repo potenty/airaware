@@ -266,6 +266,12 @@ Judgement calls made while building overnight without sign-off. Each one can be 
    
    Still one 2D canvas, redrawn only when the scroll moves, with no animation loop and no new WebGL. Phones and reduced-motion users get each stage stacked, unpinned.
 
+66. **Pre-recording QA pass: fixes from a full sweep of the live site.** Every page was checked at 1456px and at 390px, along with the look-ups, nav menus, simulator, strategy switching and CSV export.
+   - **A missing headcount is no longer a silent zero in allocations.** Need-based rules split units by people without clean cooking. A selected country with no such count (today Cook Islands, which has a WHO share but no population figure) used to get "0 u" with no explanation. It is now flagged with `need_missing` and listed in `summary.not_sized`, and shown as "not sized" on /allocate and /scenarios. A note explains why, and the CSV leaves units blank with a reason. The split itself is unchanged: no share is invented, and the units go to the other selected countries. A test covers this.
+   - **The Evidence page documents the kitchen simulator.** It covers the model and its sources (WHO HOMES, WHO 2014, Johnson et al. 2011), the evidence class of each output, the paper's stated error, and both reproduction tables, loaded live from `/api/kitchen`. Validation status now says that matching published results shows the code matches its sources, not that the model predicts real kitchens.
+   - **Phone layout:** /equity and /evidence were wider than a 390px screen, at 570px and 463px. The cause was grid columns sized by wide tables. The grids now use `minmax(0,1fr)` tracks, and the wide tables scroll inside their own box.
+   - **Tab titles:** country profiles read "<Country> — AirAware" and the country index reads "Countries — AirAware".
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.

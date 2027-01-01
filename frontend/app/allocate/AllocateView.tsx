@@ -58,7 +58,8 @@ export default function AllocateView() {
   const exportCsv = () => {
     if (!res) return;
     downloadCsv(`airaware_allocation_${res.strategy}_${res.year}.csv`, res.allocations.map((a) => ({
-      rank: a.rank, iso3: a.iso3, name: a.name, units: a.units, unit_share: a.unit_share, score: a.score, score_low: a.score_low, score_high: a.score_high,
+      rank: a.rank, iso3: a.iso3, name: a.name, units: a.need_missing ? "" : a.units, unit_share: a.need_missing ? "" : a.unit_share,
+      units_note: a.need_missing ? "not sized: no count of people without clean cooking" : "", score: a.score, score_low: a.score_low, score_high: a.score_high,
       complete_data: a.complete, people_without: a.people_without, deficit_pct: a.deficit_total, vulnerability_quartile: a.vulnerability_quartile ?? "",
       potential_reach_assumption: a.potential_reach ?? "", strategy: res.strategy, weights: JSON.stringify(res.weights), year: res.year, scope: res.scope,
       rule: res.params.rule, evidence: "hypothetical", explanation: a.explanation?.text ?? "",
@@ -125,6 +126,11 @@ export default function AllocateView() {
               <p className="mt-2 text-[12px] text-ink-3">Shading: relative units allocated (brighter = more). Countries not selected (for any reason, including missing data) are dark. Country-level only.</p>
 
               <Section id="results" kicker="Ranked allocation" title="selected countries" aside={<button className="aa-btn text-[13px]" onClick={exportCsv}>Export CSV</button>}>
+                {!!s?.not_sized?.length && (
+                  <Caveat className="mb-4">
+                    {s.not_sized.join(", ")} {s.not_sized.length === 1 ? "is" : "are"} selected but not sized: the data hold no count of people without clean cooking there, and this rule splits units by that count. Missing is not zero, so no share is invented and the units go to the other selected countries. The rule &ldquo;Equal units to each selected country&rdquo; includes {s.not_sized.length === 1 ? "it" : "them"}.
+                  </Caveat>
+                )}
                 <ol className="divide-y divide-[var(--hair-2)]">
                   {res.allocations.map((a) => {
                     const isOpen = open === a.iso3;
@@ -136,14 +142,16 @@ export default function AllocateView() {
                           <span className="relative hidden h-2.5 sm:block" aria-hidden="true">
                             <span className="absolute inset-y-0 left-0 rounded-r-[4px] bg-ember" style={{ width: `${a.unit_share * 100 / Math.max(...res.allocations.map((x) => x.unit_share))}%` }} />
                           </span>
-                          <span className="tnum text-right text-ink">{num(a.units)} <span className="text-ink-3">u</span></span>
+                          {a.need_missing
+                            ? <span className="text-right text-[12px] text-ink-3" title="No count of people without clean cooking, so a need-based split cannot size this country">not sized</span>
+                            : <span className="tnum text-right text-ink">{num(a.units)} <span className="text-ink-3">u</span></span>}
                           <span className="tnum hidden text-right text-[12px] text-ink-3 sm:block">{pct(a.deficit_total)} · {people(a.people_without, { short: true })}</span>
                         </button>
                         {isOpen && (
                           <div className="grid gap-8 px-2 pb-6 pt-1 md:grid-cols-[1.3fr_1fr]">
                             <div>
                               <p className="leading-relaxed text-ink-2">{a.explanation?.text}</p>
-                              <p className="mt-3 text-[12px] text-ink-3">Score {score(a.score)}{a.score_low !== a.score_high && isNum(a.score_low) ? ` (missing-data range ${score(a.score_low)}–${score(a.score_high)})` : ""} · {(a.unit_share * 100).toFixed(1)}% of units{isNum(a.potential_reach) ? ` · up to ${people(a.potential_reach, { short: true })} people under your per-unit assumption` : ""}</p>
+                              <p className="mt-3 text-[12px] text-ink-3">Score {score(a.score)}{a.score_low !== a.score_high && isNum(a.score_low) ? ` (missing-data range ${score(a.score_low)}–${score(a.score_high)})` : ""} · {a.need_missing ? "not sized: the data hold no count of people without clean cooking here, so this rule cannot size a share (equal units would include it)" : `${(a.unit_share * 100).toFixed(1)}% of units`}{isNum(a.potential_reach) ? ` · up to ${people(a.potential_reach, { short: true })} people under your per-unit assumption` : ""}</p>
                               <div className="mt-4 flex gap-3"><Link href={`/country/${a.iso3}`} className="aa-btn text-[13px]">Profile →</Link><Link href={`/equity?focus=${a.iso3}`} className="aa-btn text-[13px]">Sensitivity →</Link></div>
                             </div>
                             <div>
