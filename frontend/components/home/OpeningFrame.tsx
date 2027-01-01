@@ -10,8 +10,6 @@ const SRC = {
   whoHap: "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health",
   whoHapFr: "https://www.who.int/fr/news-room/fact-sheets/detail/household-air-pollution-and-health",
   whoAqg: "https://www.who.int/publications/i/item/9789240034228",
-  whoAmbient: "https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health",
-  ef2024: "https://www.seforall.org/publications/energizing-finance-report-2024",
 };
 
 const MAX = 10; // µg/m³, scale end
@@ -109,35 +107,6 @@ export default function OpeningFrame() {
           </div>
         </Reveal>
 
-        <div className="mt-16 grid gap-10 border-t border-[var(--hair-2)] pt-12 lg:grid-cols-2">
-          <Reveal className="space-y-4 text-ink-2">
-            <div className="grid grid-cols-2 gap-px overflow-hidden" style={{ background: "var(--hair-2)" }} aria-hidden="true">
-              {[["2.9 million", "deaths · household air pollution · 2021", "text-ember-hi"], ["4.5 million", "deaths · outdoor air pollution · 2023", "text-ink"]].map(([n, l, c]) => (
-                <div key={n} className="bg-[var(--bg)] py-4 pr-4">
-                  <p className={`font-display tnum text-[clamp(2rem,4vw,3rem)] font-light leading-none ${c}`}>{n}</p>
-                  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3">{l}</p>
-                </div>
-              ))}
-            </div>
-            <p>
-              Household air pollution was associated with an estimated <span className="tnum text-ink">2.9 million</span> deaths in 2021, including
-              more than <span className="tnum text-ink">309,000</span> children under five. Outdoor air pollution: an estimated{" "}
-              <span className="tnum text-ink">4.5 million</span> in 2023 (<a className={a} href={SRC.whoHap}>WHO</a>, <a className={a} href={SRC.whoAmbient}>WHO</a>).
-              The years differ, but the scale does not: household smoke accounts for roughly two deaths for every three from outdoor air.
-            </p>
-          </Reveal>
-          <Reveal delay={80} className="text-ink-2 lg:pt-2">
-            <p className="kicker mb-3">The money</p>
-            <p>
-              International public finance committed to clean cooking in the 20 countries
-              SEforALL tracks fell from <span className="tnum text-ink">USD 309 million</span> in 2020 to{" "}
-              <span className="tnum text-ink">USD 27 million</span> in 2022. The same report sets this against the IEA&rsquo;s estimate of{" "}
-              <span className="tnum text-ink">USD 8 billion</span> a year needed. The two measure different things (international public
-              commitments to 20 countries, against total investment needed), so this shows the scale, not an exact gap (
-              <a className={a} href={SRC.ef2024}>SEforALL, Energizing Finance 2024</a>). <EvidenceTag e="observed" />
-            </p>
-          </Reveal>
-        </div>
       </div>
     </section>
   );

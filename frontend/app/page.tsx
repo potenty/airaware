@@ -9,6 +9,7 @@ import EveryDot from "@/components/home/EveryDot";
 import HowItWorks from "@/components/home/HowItWorks";
 import Breathing from "@/components/home/Breathing";
 import OpeningFrame from "@/components/home/OpeningFrame";
+import SmokeCost from "@/components/home/SmokeCost";
 import OffTrackTeaser from "@/components/home/OffTrackTeaser";
 import UseIt from "@/components/home/UseIt";
 import AtHome from "@/components/home/AtHome";
@@ -58,6 +59,7 @@ export default function Home() {
       {ov23.data ? <ExposureDots ov={ov23.data} /> : <div className="h-[60vh]"><Loading /></div>}
 
       <OpeningFrame />
+      <SmokeCost />
 
       <EveryDot year={year} vintage={ov.data?.vintage} />
 
