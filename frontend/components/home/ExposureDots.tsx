@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FuelGlyph from "../FuelGlyph";
 import { FUEL_COLOR, FUEL_SHORT } from "@/lib/palette";
 import { people, pct } from "@/lib/format";
@@ -102,7 +102,13 @@ function at(d: Dot, k: number): DotState {
  * two stages, so the reader scrubs the motion rather than triggering it. Dots stagger by column so
  * the change sweeps across. No animation loop: it redraws only when the scroll moves.
  */
-function Grid({ dots, pos, label, starts, counts, blocks }: { dots: Dot[]; pos: number; label: string; starts: number[]; counts: number[]; blocks: Block[] }) {
+/** What hovering a dot reveals: its fuel, and how many dots and people share it. */
+type FuelInfo = Record<string, { n: number; people: number }>;
+
+function Grid({ dots, pos, label, starts, counts, blocks, info, perDot }: { dots: Dot[]; pos: number; label: string; starts: number[]; counts: number[]; blocks: Block[]; info?: FuelInfo; perDot?: number }) {
+  const [hover, setHover] = useState<{ fuel: string; x: number; y: number; left: boolean } | null>(null);
+  const drawn = useRef<Float32Array>(new Float32Array(0));
+  const hoverable = !!info && pos >= 0.8;
   const names = ["clean fuels", "polluting fuels", "no estimate"];
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -119,23 +125,46 @@ function Grid({ dots, pos, label, starts, counts, blocks }: { dots: Dot[]; pos: 
     g.clearRect(0, 0, c.width, c.height);
     g.setTransform(k, 0, 0, k, 0, 0);
     const glow = Math.max(0, pos - 2.3) / 0.7;
+    if (drawn.current.length !== dots.length * 3) drawn.current = new Float32Array(dots.length * 3);
+    const hf = hoverable ? hover?.fuel : undefined;
     for (let i = 0; i < dots.length; i++) {
       const delay = ((i % COLS) / COLS) * 0.35;
       const p = ease(Math.max(0, Math.min(1, (t - delay) / 0.65)));
       const a = A[i], b = B[i];
       const alpha = a.a + (b.a - a.a) * p;
-      if (alpha < 0.01) continue;
       const r = a.r + (b.r - a.r) * p;
-      g.globalAlpha = alpha;
+      const x = a.x + (b.x - a.x) * p, y = a.y + (b.y - a.y) * p;
+      drawn.current[i * 3] = x; drawn.current[i * 3 + 1] = y; drawn.current[i * 3 + 2] = alpha;
+      if (alpha < 0.01) continue;
+      g.globalAlpha = hf && dots[i].fuel !== hf ? alpha * 0.18 : alpha;
       const rgb = `rgb(${(a.c[0] + (b.c[0] - a.c[0]) * p) | 0},${(a.c[1] + (b.c[1] - a.c[1]) * p) | 0},${(a.c[2] + (b.c[2] - a.c[2]) * p) | 0})`;
       g.fillStyle = rgb;
       if (glow > 0 && dots[i].z) { g.shadowColor = rgb; g.shadowBlur = 14 * glow; } else g.shadowBlur = 0;
-      g.beginPath(); g.arc(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p, r, 0, 6.2832); g.fill();
+      g.beginPath(); g.arc(x, y, hf && dots[i].fuel === hf ? r + 1 : r, 0, 6.2832); g.fill();
       if (pos >= 1 && dots[i].fuel === "no_estimate") { g.shadowBlur = 0; g.strokeStyle = RING; g.lineWidth = 1; g.stroke(); }
     }
     g.shadowBlur = 0;
     g.globalAlpha = 1;
-  }, [dots, pos, stops]);
+  }, [dots, pos, stops, hover, hoverable]);
+
+  // nearest drawn dot under the pointer, in the canvas's own coordinates
+  const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!hoverable) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const sc = VBW / rect.width;
+    const mx = (e.clientX - rect.left) * sc, my = (e.clientY - rect.top) * sc;
+    let best = -1, bd = 14 * 14;
+    for (let i = 0; i < dots.length; i++) {
+      if (drawn.current[i * 3 + 2] < 0.3) continue;
+      const dx = drawn.current[i * 3] - mx, dy = drawn.current[i * 3 + 1] - my, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = i; }
+    }
+    if (best < 0) { if (hover) setHover(null); return; }
+    const fuel = dots[best].fuel;
+    const x = drawn.current[best * 3] / sc, y = drawn.current[best * 3 + 1] / sc;
+    if (!hover || hover.fuel !== fuel || Math.abs(hover.x - x) > 0.5 || Math.abs(hover.y - y) > 0.5) setHover({ fuel, x, y, left: x > rect.width * 0.6 });
+  };
+  const tip = hoverable && hover && info?.[hover.fuel];
 
   // size to container (canvas pixels = CSS px × DPR, capped at 2)
   useEffect(() => {
@@ -158,7 +187,16 @@ function Grid({ dots, pos, label, starts, counts, blocks }: { dots: Dot[]; pos: 
   return (
     <>
       <div ref={wrap} className="relative w-full">
-        <canvas ref={cv} role="img" aria-label={label} className="block w-full" />
+        <canvas ref={cv} role="img" aria-label={label} className={`block w-full ${hoverable ? "cursor-crosshair" : ""}`}
+          onPointerMove={onMove} onPointerLeave={() => setHover(null)} />
+        {tip && hover && (
+          <div className="pointer-events-none absolute z-10 w-max max-w-[15rem] rounded-md bg-[#1b1512]/95 px-3 py-2 text-[13px] shadow-lg ring-1 ring-[var(--hair)]"
+            style={{ left: hover.x, top: hover.y, transform: `translate(${hover.left ? "calc(-100% - 12px)" : "12px"}, -50%)` }}>
+            <p className="flex items-center gap-2 text-ink"><span className="h-2.5 w-2.5 rounded-full" style={{ background: FUEL_COLOR[hover.fuel] }} />{FUEL_SHORT[hover.fuel] ?? hover.fuel}</p>
+            <p className="mt-1 text-ink-2">This dot is about <span className="tnum text-ink">{people(perDot ?? 0, { short: true })}</span> people.</p>
+            <p className="text-ink-2"><span className="tnum text-ink">{tip.n}</span> of 1,000 dots · <span className="tnum text-ink">{people(tip.people, { short: true })}</span> people</p>
+          </div>
+        )}
         <div className="relative hidden h-9 md:block" aria-hidden="true">
           {show2 && counts.map((c, i) => {
             if (c <= 0) return null;
@@ -235,6 +273,7 @@ function Loaded({ ov, sc, alloc, dots, starts, counts, blocks }: { ov: Overview;
   const perDot = pop / N;
   const pollutingDots = alloc.filter((a) => a.clean === false).reduce((a, r) => a + r.n, 0);
   const pollutingShare = (ov.dots.polluting_people / pop) * 100;
+  const info: FuelInfo = Object.fromEntries(alloc.map((a) => [a.fuel, { n: a.n, people: a.value }]));
   const yr = ov.dots.year;
   // scroll position → 0..3, holding a little at the end
   const pos = sc.pinned ? Math.min(STAGES - 1, sc.progress * (STAGES - 1) * 1.12) : STAGES - 1;
@@ -251,6 +290,7 @@ function Loaded({ ov, sc, alloc, dots, starts, counts, blocks }: { ov: Overview;
     </div>,
     <div key="1">
       <p className="font-display text-3xl font-light lowercase leading-tight sm:text-4xl">lit by the fuel each household cooks with.</p>
+      <p className="mt-2 text-[13px] text-ink-3">Point at any dot to see its fuel.</p>
       <ul className="mt-5 space-y-1.5 text-[14px]">
         {alloc.map((a) => (
           <li key={a.fuel} className="flex items-center justify-between gap-6 text-ink-2">
@@ -290,7 +330,7 @@ function Loaded({ ov, sc, alloc, dots, starts, counts, blocks }: { ov: Overview;
           {[0, 1, 2, 3].map((s) => (
             <div key={s} className="grid gap-6 md:grid-cols-[1fr_1.4fr]">
               {texts[s]}
-              {s > 0 && <Grid dots={dots} starts={starts} counts={counts} blocks={blocks} pos={s}
+              {s > 0 && <Grid dots={dots} starts={starts} counts={counts} blocks={blocks} pos={s} info={info} perDot={perDot}
                 label={s === 1 ? "Dots coloured by primary cooking fuel" : s === 2 ? "Dots grouped into clean and polluting fuels" : "The polluting-fuel dots, grouped by fuel"} />}
             </div>
           ))}
@@ -308,7 +348,7 @@ function Loaded({ ov, sc, alloc, dots, starts, counts, blocks }: { ov: Overview;
             </div>
           ))}
         </div>
-        <Grid dots={dots} starts={starts} counts={counts} blocks={blocks} pos={pos} label={`${N} dots representing world population; ${pollutingDots} use polluting fuels`} />
+        <Grid dots={dots} starts={starts} counts={counts} blocks={blocks} pos={pos} info={info} perDot={perDot} label={`${N} dots representing world population; ${pollutingDots} use polluting fuels`} />
       </div>
     </Pinned>
   );
