@@ -297,8 +297,8 @@ Judgement calls made while building overnight without sign-off. Each one can be 
    - **Robustness.** Google rewrites text in place, which can make React throw when it later updates that text. A standard guard on removeChild and insertBefore is installed, but only while a translation is active. In a Swahili test, a full home-page scroll, a client-side page change and the At home fuel picker raised no errors.
    - The hand-written French stays behind `FRENCH_ENABLED` (item 46), so French readers also get the machine translation.
 
-71. **Renamed to Hearth.** The project is now called Hearth, not AirAware. The site (titles, logo wordmark, copy, CSV file names), the Python package (`backend/hearth`, so the pipeline runs with `python -m hearth.pipeline.build`), the Vercel service names, the tests and these docs all use the new name. Earlier entries in this file were updated to the new name as well. Git history keeps the old name, and so do three things only the owner can change:
-   - the GitHub repository (`potenty/airaware`), which the Evidence page still links to until it is renamed;
+71. **Renamed to Hearth.** The project is now called Hearth, not AirAware. The site (titles, logo wordmark, copy, CSV file names), the Python package (`backend/hearth`, so the pipeline runs with `python -m hearth.pipeline.build`), the Vercel service names, the tests and these docs all use the new name. Earlier entries in this file were updated to the new name as well. Git history keeps the old name, and so did three things only the owner can change:
+   - the GitHub repository, since renamed by the owner to `potenty/hearth`; the Evidence page links there now;
    - the Vercel project and its address (use-airaware.vercel.app);
    - the local folder.
 

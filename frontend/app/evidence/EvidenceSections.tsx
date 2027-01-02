@@ -4,7 +4,7 @@ import { EvidenceTag, Section } from "@/components/ui";
 import { people } from "@/lib/format";
 import type { Kitchen, Languages, OffTrack, Vintage } from "@/lib/types";
 
-const REPO = "https://github.com/potenty/airaware/blob/main";
+const REPO = "https://github.com/potenty/hearth/blob/main";
 const lk = "underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember";
 
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
