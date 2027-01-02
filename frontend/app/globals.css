@@ -173,3 +173,9 @@ html.gl-ok {
 @media (min-width: 1280px) {
   .atlas-map .maplibregl-ctrl-bottom-right { right: 350px; }
 }
+
+/* Google Translate widget (components/Translate.tsx): keep its own banner, gadget and hover
+   tooltips off screen; our dropdown and notice replace them. */
+.goog-te-banner-frame, iframe.skiptranslate, .goog-te-gadget, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+body { top: 0 !important; }
+font.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q, .goog-text-highlight { background: none !important; box-shadow: none !important; }

@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { scopeLabel, useAppState } from "@/lib/state";
 import CountrySearch from "./CountrySearch";
 import { LangSwitch, useLang } from "@/lib/i18n";
+import Translate from "./Translate";
 
 type L = { href: string; label: string; fr: string };
 /** Five groups. Pages that were top-level before are kept, one click down, under the group they belong to. */
@@ -75,7 +76,7 @@ export default function TopNav() {
         Skip to content
       </a>
       <nav aria-label="Primary" className="mx-auto flex h-14 max-w-[1600px] items-center gap-7 px-4 sm:px-6">
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="AirAware — home">
+        <Link href="/" className="notranslate group flex shrink-0 items-center gap-2.5" aria-label="AirAware — home" translate="no">
           <svg aria-hidden="true" viewBox="0 0 28 28" className="h-7 w-7">
             <circle cx="14" cy="14" r="13" fill="none" stroke="var(--hair)" strokeWidth="1" />
             <path d="M9 20c0-3 3-3.6 3-6.4S10 10 11.5 7" fill="none" stroke="var(--ember)" strokeWidth="1.8" strokeLinecap="round" className="transition-transform duration-500 group-hover:-translate-y-0.5" />
@@ -134,6 +135,7 @@ export default function TopNav() {
             {lang === "fr" ? "Méthodologie" : "Methodology"}
           </Link>
           <LangSwitch />
+          <Translate />
           <button
             className="text-ink-2 lg:hidden"
             aria-expanded={menu}

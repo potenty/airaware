@@ -290,6 +290,13 @@ Judgement calls made while building overnight without sign-off. Each one can be 
    - The 1,000-dot section no longer shows "Computing from the data…" while the API starts up (a cold serverless start can take a few seconds). Until the data arrives, it shows stage 0, the plain grey grid, which needs no data, at the section's full height. The page therefore neither says "loading" nor jumps. No number is shown until it comes from the API.
    - "Who is not on a path" is no longer a pinned scroll. It is one still figure in its final state, with all its captions, at the owner's request.
 
+70. **A language dropdown, by machine translation.** At the owner's request, the top bar has a dropdown that translates the site with Google Translate's website widget.
+   - **Languages.** English first, then the other official languages in the site's own ranking (/api/languages: French, Arabic, Portuguese, Spanish). After those come the main languages of the largest countries outside that ranking: Chinese, Bengali, Amharic, Hindi, Urdu, Swahili, Hausa, Indonesian, Burmese and Pashto. Each is named in its own language.
+   - **Privacy.** Nothing is sent to Google until a reader picks a language other than English. Only then does the script load. Choosing English clears the choice and the script is not loaded again.
+   - **Honesty.** The translations are machine-made and unreviewed. While one is active, a notice stays on screen: "machine translation by Google, not reviewed. Check any figure against the English page", with a one-click way back to English. The brand name is never translated.
+   - **Robustness.** Google rewrites text in place, which can make React throw when it later updates that text. A standard guard on removeChild and insertBefore is installed, but only while a translation is active. In a Swahili test, a full home-page scroll, a client-side page change and the At home fuel picker raised no errors.
+   - The hand-written French stays behind `FRENCH_ENABLED` (item 46), so French readers also get the machine translation.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.
