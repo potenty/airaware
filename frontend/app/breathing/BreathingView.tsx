@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Flame, Molecule } from "@/components/Molecules";
 import { Caveat, ErrorState, EvidenceTag, Loading, Section } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { ChemLevel, ChemRef, Chemistry } from "@/lib/types";
+import type { ChemBody, ChemLevel, ChemRef, Chemistry } from "@/lib/types";
 import { useAsync } from "@/lib/useApi";
 
 const FUEL_HUE: Record<string, string> = { biomass: "#d9722a", charcoal: "#a77be0", coal: "#b49a3a", kerosene: "#c8579a" };
@@ -51,7 +51,7 @@ export default function BreathingView() {
           <p className="kicker">What you&rsquo;re actually breathing</p>
           <h1 className="font-display mt-3 text-[clamp(2rem,4.2vw,3.4rem)] font-extralight lowercase leading-[0.95]">&ldquo;polluting&rdquo; is not one thing</h1>
           <p className="mt-3 max-w-3xl text-[15px] text-ink-2">
-            Burning fuel badly makes a mixture of particles and gases, and which mixture depends on what is burned. Here are the five main compounds, then how each fuel differs.
+            Burning fuel badly makes a mixture of particles and gases, and which mixture depends on what is burned. Here are the five main compounds, what the smoke does to the body, then how each fuel differs.
           </p>
         </div>
       </header>
@@ -77,6 +77,8 @@ export default function BreathingView() {
         <Caveat><span className="text-ink">Descriptive, not scored.</span> {d.not_scored}</Caveat>
         <p className="text-[12px] text-ink-3">Sources read {d.checked}. <EvidenceTag e="observed" className="ml-1" /> statements as published; nothing here is modelled by Hearth. Every statement is tied to a published source.</p>
       </div>
+
+      {d.body && <Body b={d.body} order={order} />}
 
       {/* matrix */}
       <Section id="fuels" kicker="Fuel by fuel" title="the same word, different smoke"
@@ -238,5 +240,45 @@ function ErtChart({ d }: { d: Chemistry }) {
         );
       })}
     </div>
+  );
+}
+
+function Body({ b, order }: { b: ChemBody; order: Record<string, number> }) {
+  return (
+    <Section id="body" kicker="What it does to the body" title="where the 2.9 million deaths come from">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div>
+          <p className="text-[14px] text-ink-2">
+            Share of the {(b.deaths / 1e6).toFixed(1)} million deaths from household air pollution in {b.year}, by cause
+            <Cite refs={[b.split_ref]} order={order} /> <EvidenceTag e={b.evidence} className="ml-1" />
+          </p>
+          <ol className="mt-6 space-y-5">
+            {b.split.map((r) => (
+              <li key={r.cause}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-[15px] text-ink">{r.cause}</span>
+                  <span className="tnum font-display text-2xl font-light text-ink">{r.share}%</span>
+                </div>
+                <div className="mt-1.5 h-2 w-full rounded-full bg-[var(--hair-2)]" aria-hidden>
+                  <div className="h-2 rounded-full bg-ember" style={{ width: `${r.share}%` }} />
+                </div>
+                <p className="mt-2 text-[13px] leading-relaxed text-ink-2">{r.note}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 text-[12px] text-ink-3">{b.rounding} The notes give WHO&rsquo;s share of each disease&rsquo;s total deaths, a different measure from the bars.</p>
+        </div>
+        <div>
+          <p className="kicker">Who breathes it most</p>
+          <ul className="mt-4 space-y-4">
+            {b.people.map((p) => (
+              <li key={p.text} className="border-l-2 border-ember/60 pl-4 text-[15px] leading-relaxed text-ink">
+                {p.text}<Cite refs={[p]} order={order} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Section>
   );
 }

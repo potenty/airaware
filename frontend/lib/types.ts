@@ -174,8 +174,12 @@ export interface ChemFuel {
   id: string; name: string; group: string; who_code: string; summary: string; distinct: ChemStatement[];
   recommendation?: ChemStatement; matrix: Record<string, ChemLevel>; claims: ChemRef[];
 }
+export interface ChemBody {
+  deaths: number; year: number; evidence: Evidence;
+  split: { cause: string; share: number; note: string }[]; split_ref: ChemRef; rounding: string; people: ChemStatement[];
+}
 export interface Chemistry {
-  checked: string; sources: Record<string, ChemSource>; species: ChemSpecies[]; fuels: ChemFuel[];
+  checked: string; sources: Record<string, ChemSource>; species: ChemSpecies[]; body?: ChemBody; fuels: ChemFuel[];
   kerosene: {
     id: string; name: string; who_code: string; perception: ChemStatement; classification: ChemStatement; emits: ChemStatement;
     recommendation: ChemStatement; why_conditional: ChemStatement; safety: ChemStatement[]; matrix: Record<string, ChemLevel>;

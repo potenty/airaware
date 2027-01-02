@@ -31,7 +31,7 @@ SOURCES: dict[str, dict] = {
         "short": "WHO fact sheet 2025",
         "citation": "World Health Organization. Household air pollution. Fact sheet, 16 December 2025.",
         "url": "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health",
-        "read_from": "Web page.",
+        "read_from": "Web page; re-read 2027-01-02 for the deaths-by-disease list and the statements on children and women.",
     },
     "who_gho_712": {
         "short": "WHO GHO, SDG 7.1.2",
@@ -204,6 +204,37 @@ SPECIES = [
     },
 ]
 
+# ------------------------------------------------------------------ the body
+# WHO's split of the 2.9 million household-air-pollution deaths (2021) by cause, and WHO's
+# statements on who bears them. Shares are of the 2.9 million, as WHO lists them; they are
+# rounded by WHO and sum to 101. WHO's per-disease attributable fractions (e.g. "approximately
+# 11% of lung cancer deaths in adults") use different denominators and are kept separate.
+BODY = {
+    "deaths": 2_900_000, "year": 2021, "evidence": "modeled",
+    "split": [
+        {"cause": "Ischaemic heart disease", "share": 32,
+         "note": "About 12% of all deaths from ischaemic heart disease are attributed to household air pollution, over a million a year."},
+        {"cause": "Stroke", "share": 23,
+         "note": "About 12% of all stroke deaths are attributed to daily exposure to household air pollution."},
+        {"cause": "Lower respiratory infection", "share": 21,
+         "note": "Exposure almost doubles the risk of lower respiratory infection in children, and causes 44% of pneumonia deaths in children under 5."},
+        {"cause": "Chronic obstructive pulmonary disease (COPD)", "share": 19,
+         "note": "23% of adult COPD deaths in low- and middle-income countries are due to household air pollution."},
+        {"cause": "Lung cancer", "share": 6,
+         "note": "About 11% of adult lung cancer deaths are attributed to carcinogens in household air pollution."},
+    ],
+    "split_ref": c("who_fs", "Impacts on health: 'Among these 2.9 million deaths…' list; year from Key facts"),
+    "rounding": "WHO's rounded shares sum to 101%.",
+    "people": [
+        {"text": "Exposure is particularly high among women and children, who spend the most time near the domestic hearth.",
+         **c("who_fs", "Overview")},
+        {"text": "Almost half of deaths from lower respiratory infection among children under 5 are caused by inhaling soot from household air pollution.",
+         **c("who_fs", "Impacts on health")},
+        {"text": "In poorly ventilated homes, indoor smoke can carry fine particles at 100 times acceptable levels.",
+         **c("who_fs", "Overview")},
+    ],
+}
+
 # Table 2.1 of WHO 2014 lists these as combustion-derived indoor pollutants with WHO guideline
 # values; that is the basis for 'general' cells below (applies to combustion, not to a named fuel).
 GENERAL_BASIS = c("who2014", "Table 2.1: guideline values for PM and 'all other combustion-derived indoor pollutants reviewed in 2010'")
@@ -215,11 +246,18 @@ FUELS = [
     {
         "id": "wood", "name": "Wood", "group": "biomass", "who_code": "biomass",
         "summary": "The most common polluting fuel. Its smoke carries the full set of incomplete-combustion products.",
-        "distinct": [],
-        "matrix": {"pm25": "general", "co": "general", "formaldehyde": "general", "benzene": "specific", "pah": "general"},
+        "distinct": [
+            {"text": "In a small Tanzanian pilot (3 people per fuel), cooks at open wood fires breathed PM2.5 of 1,574 µg/m³ "
+                     "and PAHs of 5,040 ng/m³ (benzo[a]pyrene-equivalent 767 ng/m³), the highest of the fuels compared; "
+                     "cooks using LPG breathed 14 µg/m³.", **c("titcombe2011", "Abstract")},
+            {"text": "Brushwood burned in village chulha stoves in Haryana, India, emitted benzene among its volatile organic "
+                     "compounds; dung in the same stoves emitted more than twice the PM2.5.", **c("fleming2018", "Abstract; §4")},
+        ],
+        "matrix": {"pm25": "specific", "co": "general", "formaldehyde": "general", "benzene": "specific", "pah": "specific"},
         "claims": [
             c("who2014", "Glossary: solid biomass fuel = 'Wood, animal dung, crop wastes and charcoal'"),
             c("fleming2018", "Brushwood (wood) cookstove emissions measured, incl. benzene"),
+            c("titcombe2011", "Personal PM2.5 and PAH exposure, open wood fires vs charcoal vs LPG"),
         ],
     },
     {
@@ -324,6 +362,6 @@ NOT_SCORED = ("Descriptive only: nothing on this page feeds a priority score. WH
 
 
 def payload() -> dict:
-    return {"checked": CHECKED, "sources": SOURCES, "species": SPECIES, "fuels": FUELS, "kerosene": KEROSENE,
+    return {"checked": CHECKED, "sources": SOURCES, "species": SPECIES, "body": BODY, "fuels": FUELS, "kerosene": KEROSENE,
             "ert": ERT, "general_basis": GENERAL_BASIS, "not_scored": NOT_SCORED, "evidence": "observed",
             "note": "Statements are reported from the cited sources. Where no source was verified, the page says so."}

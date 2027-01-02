@@ -304,6 +304,8 @@ Judgement calls made while building overnight without sign-off. Each one can be 
 
    Saved browser preferences used `airaware:` keys and now use `hearth:` keys, so returning visitors start from the defaults once.
 
+72. **What's in the smoke: what it does to the body, and wood measured.** A new section splits WHO's 2.9 million household-air-pollution deaths (2021) by cause (heart disease 32%, stroke 23%, lower respiratory infection 21%, COPD 19%, lung cancer 6%; WHO's rounding sums to 101%), with WHO's per-disease attributable shares as notes, labelled as a different measure. Bars are drawn to their true percentage, not scaled to the largest. Beside it, WHO's statements on women and children. Wood, which had no fuel-specific lines, now carries the Tanzanian pilot's open-fire measurements (Titcombe & Simcik 2011) and the Haryana chulha benzene finding (Fleming et al. 2018); its PM2.5 and PAH cells become fuel-specific. All from sources the page already cited; the WHO fact sheet was re-read 2027-01-02. Descriptive only, not scored.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.
