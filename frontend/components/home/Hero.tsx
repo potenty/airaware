@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import LookupResult from "./LookupResult";
 import CountrySearch from "../CountrySearch";
-import { people } from "@/lib/format";
 import type { Vintage } from "@/lib/types";
 import VintageNote from "./Vintage";
-import { peopleIn, useLang } from "@/lib/i18n";
+import { EvidenceTag } from "../ui";
+import { useLang } from "@/lib/i18n";
 
-export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: number | null; year: number; vintage?: Vintage }) {
+const WHO_HAP = "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health";
+
+export default function Hero({ vintage }: { vintage?: Vintage }) {
   const fr = useLang().lang === "fr";
   const [iso, setIso] = useState<string | null>(null);
   const result = iso ? <LookupResult iso={iso} onClose={() => setIso(null)} /> : null;
@@ -44,12 +46,11 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
       <div className="mt-10 max-w-2xl">
         <p className="halo text-[15px] leading-relaxed text-ink-2">
           {fr ? <>
-          {peopleWithout ? <>{peopleIn(peopleWithout, "fr")} de personnes</> : <>Environ 2 milliards de personnes</>} cuisinaient principalement au bois, au charbon de bois,
-          au charbon ou au kérosène en {year} (estimations de l&rsquo;OMS). La fumée domestique n&rsquo;est presque jamais mesurée là où elle est respirée. Hearth montre où
+          Plus de 2 milliards de personnes, environ 2,1 milliards selon l&rsquo;<a className="underline decoration-ink-3 underline-offset-2 hover:text-ink" href={WHO_HAP}>OMS</a>, cuisinent principalement au bois, au charbon de bois,
+          au charbon ou au kérosène <EvidenceTag e="modeled" />. La fumée domestique n&rsquo;est presque jamais mesurée là où elle est respirée. Hearth montre où
           l&rsquo;exposition, la vulnérabilité et le manque d&rsquo;accès se superposent, et qui une stratégie d&rsquo;allocation laisserait de côté.
           </> : <>
-          {peopleWithout ? <>{people(peopleWithout)} people</> : <>About 2 billion people</>} cooked mainly with wood, charcoal, coal or kerosene
-          in {year} (WHO estimates). Household smoke is almost never measured where it is breathed. Hearth maps where exposure, vulnerability and
+          Over 2 billion people, around 2.1 billion by <a className="underline decoration-ink-3 underline-offset-2 hover:text-ink" href={WHO_HAP}>WHO&rsquo;s</a> count, cook mainly with wood, charcoal, coal or kerosene <EvidenceTag e="modeled" />. Household smoke is almost never measured where it is breathed. Hearth maps where exposure, vulnerability and
           access gaps overlap — and tests who an allocation strategy would leave out.
           </>}
         </p>

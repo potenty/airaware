@@ -54,7 +54,7 @@ export default function Home() {
 
   return (
     <>
-      <Hero peopleWithout={k?.people_without ?? null} year={year} vintage={ov.data?.vintage} />
+      <Hero vintage={ov.data?.vintage} />
 
       <ExposureDots ov={ov23.data ?? null} />
 
