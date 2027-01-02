@@ -168,7 +168,7 @@ function PassItOn({ iso }: { iso: string | null }) {
   const without = d?.clean.value != null ? Math.round(100 - d.clean.value) : null;
   const msg = d && without != null
     ? `In ${d.name}, about ${without} in 100 people cook mainly with polluting fuels such as wood, charcoal, coal or kerosene (WHO estimate, ${d.year}). The smoke is breathed most by women and children. WHO counts electricity, LPG, natural gas, biogas, solar and ethanol as clean. See the country: ${origin}/country/${d.iso3}`
-    : `Billions of people cook with wood, charcoal, coal or kerosene, and the smoke is breathed most by women and children. WHO counts electricity, LPG, natural gas, biogas, solar and ethanol as clean. Look up your country: ${origin}/at-home`;
+    : `About 2 billion people cook with wood, charcoal, coal or kerosene, and the smoke is breathed most by women and children. WHO counts electricity, LPG, natural gas, biogas, solar and ethanol as clean. Look up your country: ${origin}/at-home`;
   const copy = () => navigator.clipboard?.writeText(msg).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1800); }, () => {});
 
   return (

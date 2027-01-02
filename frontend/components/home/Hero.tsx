@@ -44,11 +44,11 @@ export default function Hero({ peopleWithout, year, vintage }: { peopleWithout: 
       <div className="mt-10 max-w-2xl">
         <p className="halo text-[15px] leading-relaxed text-ink-2">
           {fr ? <>
-          {peopleWithout ? <>{peopleIn(peopleWithout, "fr")} de personnes</> : <>Des milliards de personnes</>} cuisinaient principalement au bois, au charbon de bois,
+          {peopleWithout ? <>{peopleIn(peopleWithout, "fr")} de personnes</> : <>Environ 2 milliards de personnes</>} cuisinaient principalement au bois, au charbon de bois,
           au charbon ou au kérosène en {year} (estimations de l&rsquo;OMS). La fumée domestique n&rsquo;est presque jamais mesurée là où elle est respirée. Hearth montre où
           l&rsquo;exposition, la vulnérabilité et le manque d&rsquo;accès se superposent, et qui une stratégie d&rsquo;allocation laisserait de côté.
           </> : <>
-          {peopleWithout ? <>{people(peopleWithout)} people</> : <>Billions of people</>} cooked mainly with wood, charcoal, coal or kerosene
+          {peopleWithout ? <>{people(peopleWithout)} people</> : <>About 2 billion people</>} cooked mainly with wood, charcoal, coal or kerosene
           in {year} (WHO estimates). Household smoke is almost never measured where it is breathed. Hearth maps where exposure, vulnerability and
           access gaps overlap — and tests who an allocation strategy would leave out.
           </>}
