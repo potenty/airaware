@@ -4,7 +4,7 @@ import { EvidenceTag, Reveal } from "../ui";
 import { useLang } from "@/lib/i18n";
 
 const SRC = {
-  who2022: "https://www.who.int/news/item/04-04-2022-billions-of-people-still-breathe-unhealthy-air-new-who-data",
+  whoAmbient: "https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health",
   epa: "https://www.epa.gov/air-trends/particulate-matter-pm25-trends",
   epaData: "https://www.epa.gov/system/files/documents/2026-06/pm25_national_trends_2025.xlsx",
   whoHap: "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health",
@@ -69,8 +69,8 @@ export default function OpeningFrame() {
           <Reveal>
             <p className="font-display text-6xl font-light tnum">99%</p>
             <p className="mt-2 max-w-md text-ink-2">
-              {fr ? "de la population mondiale respire un air qui dépasse les limites des lignes directrices de l’OMS sur la qualité de l’air." : <>of the world&rsquo;s population breathes air that exceeds WHO&rsquo;s air quality guideline limits.</>}{" "}
-              <a className={a} href={SRC.who2022}>{fr ? "OMS, 2022" : "WHO, 2022"}</a> <EvidenceTag e="modeled" />
+              {fr ? "de la population mondiale vivait en 2023 là où les niveaux des lignes directrices de l’OMS sur la qualité de l’air n’étaient pas respectés." : <>of the world&rsquo;s population lived, in 2023, where WHO&rsquo;s air quality guideline levels were not met.</>}{" "}
+              <a className={a} href={SRC.whoAmbient}>{fr ? "OMS, 2026" : "WHO, 2026"}</a> <EvidenceTag e="modeled" />
             </p>
           </Reveal>
           <Reveal delay={80}>
