@@ -183,11 +183,54 @@ function Grid({ dots, pos, label, starts, counts, blocks }: { dots: Dot[]; pos: 
   );
 }
 
-export default function ExposureDots({ ov }: { ov: Overview }) {
+/**
+ * `ov` is null while the data loads (a cold API can take a few seconds). The section still takes its
+ * full height and shows stage 0 — the plain grey grid, which needs no data — so the page never says
+ * "loading" and does not jump when the numbers arrive. Scrolling on resumes once they are in.
+ */
+export default function ExposureDots({ ov }: { ov: Overview | null }) {
   const sc = useScrolly();
-  const cats = ov.dots.categories;
-  const alloc = useMemo(() => allocateDots(cats.filter((c) => c.people > 0).map((c) => ({ fuel: c.fuel, clean: c.clean, value: c.people }))), [cats]);
+  const alloc = useMemo(() => ov
+    ? allocateDots(ov.dots.categories.filter((c) => c.people > 0).map((c) => ({ fuel: c.fuel, clean: c.clean, value: c.people })))
+    : [{ fuel: "no_estimate", clean: null, value: 0, exact: N, n: N }], [ov]);
   const { dots, starts, counts, blocks } = useMemo(() => layout(alloc), [alloc]);
+  if (!ov) return <Pending sc={sc} dots={dots} starts={starts} counts={counts} blocks={blocks} />;
+  return <Loaded ov={ov} sc={sc} alloc={alloc} dots={dots} starts={starts} counts={counts} blocks={blocks} />;
+}
+
+type Laid = ReturnType<typeof layout>;
+type Sc = ReturnType<typeof useScrolly>;
+
+const INTRO = "1,000 dots: everyone alive.";
+
+function Pending({ sc, dots, starts, counts, blocks }: { sc: Sc } & Laid) {
+  const text = (
+    <div>
+      <p className="kicker">Scale of exposure</p>
+      <p className="font-display mt-4 text-3xl font-light lowercase leading-tight sm:text-4xl">{INTRO}</p>
+      <p className="mt-4 text-ink-2">Each dot stands for one in every thousand people on Earth.</p>
+    </div>
+  );
+  const grid = <Grid dots={dots} starts={starts} counts={counts} blocks={blocks} pos={0} label={`${N} dots representing world population`} />;
+  if (!sc.pinned) {
+    return (
+      <Pinned scrolly={sc} label="Scale of exposure">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-16 sm:px-10 md:grid-cols-[1fr_1.4fr]">{text}{grid}</div>
+      </Pinned>
+    );
+  }
+  return (
+    <Pinned scrolly={sc} label="Scale of exposure" length={340}>
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-14 px-10">
+        <div className="relative min-h-[24rem]">{text}</div>
+        {grid}
+      </div>
+    </Pinned>
+  );
+}
+
+function Loaded({ ov, sc, alloc, dots, starts, counts, blocks }: { ov: Overview; sc: Sc; alloc: ReturnType<typeof allocateDots> } & Laid) {
+  const cats = ov.dots.categories;
   const pop = ov.dots.population;
   const perDot = pop / N;
   const pollutingDots = alloc.filter((a) => a.clean === false).reduce((a, r) => a + r.n, 0);
@@ -202,7 +245,7 @@ export default function ExposureDots({ ov }: { ov: Overview }) {
   const texts = [
     <div key="0">
       <p className="kicker">Scale of exposure · {yr}</p>
-      <p className="font-display mt-4 text-3xl font-light lowercase leading-tight sm:text-4xl">1,000 dots: everyone alive.</p>
+      <p className="font-display mt-4 text-3xl font-light lowercase leading-tight sm:text-4xl">{INTRO}</p>
       <p className="mt-4 text-ink-2">Each dot stands for about <span className="tnum text-ink">{people(perDot)}</span> people — the {people(pop)} living in the {ov.kpis.geographies_total} economies in the data (UN estimates).</p>
       <EvidenceTag e="modeled" className="mt-3" />
     </div>,

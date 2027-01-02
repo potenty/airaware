@@ -285,6 +285,11 @@ Judgement calls made while building overnight without sign-off. Each one can be 
    - **Money, as a bar chart on one linear axis.** Commitments of USD 309 million (2020) and USD 27 million (2022) are shown against the USD 8 billion a year needed. The caveat that these measure different things is kept. The headline "91% fall" is marked **derived**.
    - **Rendering.** It is a single 2D canvas, redrawn only when the scroll moves, with no animation loop and no WebGL. Phones and reduced-motion users get the stages stacked, in their final state.
 
+69. **Home-page order and loading.**
+   - "How it works" moved up, to just after "Who is not on a path". The same explainer is also at the foot of the Allocate page, where a link under the header jumps to it. It explains the ranking, so it belongs with the allocation tool rather than on the At home page.
+   - The 1,000-dot section no longer shows "Computing from the data…" while the API starts up (a cold serverless start can take a few seconds). Until the data arrives, it shows stage 0, the plain grey grid, which needs no data, at the section's full height. The page therefore neither says "loading" nor jumps. No number is shown until it comes from the API.
+   - "Who is not on a path" is no longer a pinned scroll. It is one still figure in its final state, with all its captions, at the owner's request.
+
 ## Not done / next
 - Playwright end-to-end tests (not added, to avoid downloading browser binaries without asking).
 - prefers-reduced-motion was verified in code paths (no pinning, static single particle frame, CSS overrides), not by toggling the OS setting.

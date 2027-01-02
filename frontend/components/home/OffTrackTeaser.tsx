@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { EvidenceTag } from "../ui";
-import { Pinned, stageOf, useScrolly } from "../Scrolly";
 import { api } from "@/lib/api";
 import { countryName } from "@/lib/countryFr";
 import { peopleIn, useLang } from "@/lib/i18n";
@@ -10,10 +9,9 @@ import { useAsync } from "@/lib/useApi";
 import type { OffTrack } from "@/lib/types";
 
 /**
- * Home: the off-track finding as a scroll. Every country is a dot (194). Scrolling regroups them:
- * already past 95% → not yet → of those, missing 2030 at their own rate → the few not moving at all.
- * Counts only: no per-country dates are shown (docs/DECISIONS.md). Reduced motion or narrow screens
- * get the final stage, unpinned.
+ * Home: the off-track finding as one still figure. Every country is a dot (194): already past 95%,
+ * on course for 2030, missing 2030 at their own rate, and the few not moving at all. It was a pinned
+ * scroll; that was removed (docs/DECISIONS.md, item 69). Counts only: no per-country dates are shown.
  */
 type Group = "reached" | "ontrack" | "miss" | "nodate";
 const COLS = 22, GAP = 22, R = 6.5;
@@ -44,11 +42,10 @@ export default function OffTrackTeaser() {
   const { lang } = useLang();
   const fr = lang === "fr";
   const q = useAsync(() => api.offTrack(), []);
-  const scrolly = useScrolly();
   const d = q.data;
   if (!d) return null; // the full page carries the error state
   const { list, n } = groups(d);
-  const stage = scrolly.pinned ? stageOf(scrolly.progress, STAGES) : STAGES - 1;
+  const stage = STAGES - 1;
   const nd = d.no_date;
   const names = (dir: string) => nd.countries.filter((c) => c.direction === dir).map((c) => countryName(c.name, lang)).join(", ");
   const rows = Math.ceil(list.length / COLS);
@@ -65,15 +62,15 @@ export default function OffTrackTeaser() {
 
   return (
     <div className="rule">
-      <Pinned scrolly={scrolly} label={fr ? "Qui n’est pas sur la bonne trajectoire" : "Who is not on a path"} length={260}>
+      <section aria-labelledby="ot-h">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div>
             <p className="kicker">{fr ? "Qui n’est pas sur la bonne trajectoire" : "Who is not on a path"}</p>
             <h2 id="ot-h" className="font-display mt-3 text-[clamp(2rem,4vw,3.2rem)] font-light lowercase leading-[1.02]">
               {fr ? `${nd.count} pays n’avancent pas du tout vers une cuisson propre` : `${nd.count} countries are not moving toward clean cooking at all`}
             </h2>
-            <div className="mt-6 min-h-[8.5rem] max-w-xl text-[17px] leading-relaxed text-ink-2" aria-live="polite">
-              {scrolly.pinned ? captions[stage] : <div className="space-y-3">{captions.slice(1).map((c, i) => <p key={i}>{c}</p>)}</div>}
+            <div className="mt-6 max-w-xl space-y-3 text-[17px] leading-relaxed text-ink-2">
+              {captions.map((c, i) => <p key={i}>{c}</p>)}
             </div>
             <p className="mt-4 flex flex-wrap items-center gap-3 text-[12px] text-ink-3">
               Projections extend each country&rsquo;s own trend: a test of whether current progress is enough, not a forecast. <EvidenceTag e="derived" />
@@ -97,7 +94,7 @@ export default function OffTrackTeaser() {
             </figcaption>
           </figure>
         </div>
-      </Pinned>
+      </section>
     </div>
   );
 }

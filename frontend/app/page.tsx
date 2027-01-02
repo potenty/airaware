@@ -20,7 +20,7 @@ import { BarList, Dumbbell, IntervalTrack } from "@/components/charts/Bars";
 import Scatter from "@/components/charts/Scatter";
 import WorldMap, { stepColor } from "@/components/WorldMap";
 import Legend from "@/components/Legend";
-import { BigNumber, Caveat, ErrorState, EvidenceTag, Loading, Reveal } from "@/components/ui";
+import { BigNumber, Caveat, ErrorState, EvidenceTag, Reveal } from "@/components/ui";
 import { api } from "@/lib/api";
 import { interval, people, peopleParts, pct } from "@/lib/format";
 import { EMBER_RAMP } from "@/lib/palette";
@@ -56,7 +56,7 @@ export default function Home() {
     <>
       <Hero peopleWithout={k?.people_without ?? null} year={year} vintage={ov.data?.vintage} />
 
-      {ov23.data ? <ExposureDots ov={ov23.data} /> : <div className="h-[60vh]"><Loading /></div>}
+      <ExposureDots ov={ov23.data ?? null} />
 
       <OpeningFrame />
       <SmokeCost />
