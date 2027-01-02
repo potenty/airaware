@@ -54,7 +54,10 @@ export default function TopNav() {
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
   }, [open]);
   useEffect(() => {
-    api.meta().then((m) => setFresh(m.retrieved_latest.slice(0, 10)), () => setFresh(null));
+    api.meta().then((m) => {
+      const d = m.vintage?.who_published;
+      setFresh(d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : null);
+    }, () => setFresh(null));
   }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu on navigation
   useEffect(() => { setMenu(false); setOpen(null); }, [path]);
@@ -128,8 +131,8 @@ export default function TopNav() {
             </div>
           )}
           <div className="hidden text-right text-[11px] leading-tight text-ink-3 xl:block" title="Selected year and scope are shared across pages">
-            <div className="tnum">{year} · {scopeLabel(scope)}</div>
-            <div>{fresh ? <>Data retrieved {fresh}</> : "\u00a0"}</div>
+            <div className="tnum">{year} data · {scopeLabel(scope)}</div>
+            <div>{fresh ? <>WHO, published {fresh}</> : "\u00a0"}</div>
           </div>
           <Link href="/evidence#methodology" className="hidden text-[12px] text-ink-2 underline decoration-hair underline-offset-4 hover:text-ink sm:inline">
             {lang === "fr" ? "Méthodologie" : "Methodology"}
@@ -168,7 +171,7 @@ export default function TopNav() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-ink-3">{year} · {scopeLabel(scope)}{fresh ? ` · data retrieved ${fresh}` : ""}</p>
+          <p className="mt-4 text-xs text-ink-3">{year} data · {scopeLabel(scope)}{fresh ? ` · WHO, published ${fresh}` : ""}</p>
         </div>
       )}
     </header>
