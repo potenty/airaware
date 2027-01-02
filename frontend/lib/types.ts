@@ -1,4 +1,4 @@
-// Typed contracts for the AirAware API (backend/airaware/api/app.py).
+// Typed contracts for the Hearth API (backend/hearth/api/app.py).
 
 export type Evidence = "observed" | "modeled" | "derived" | "hypothetical";
 export type PillarId = "exposure" | "reach" | "vulnerability" | "access" | "feasibility";

@@ -5,8 +5,8 @@ import json
 
 import pandas as pd
 
-from airaware.catalog import WB_BASE, WB_INDICATORS
-from airaware.ingest.http import fetch, raw_path, read_meta
+from hearth.catalog import WB_BASE, WB_INDICATORS
+from hearth.ingest.http import fetch, raw_path, read_meta
 
 WB_CODES = [code for _, code, *_ in WB_INDICATORS]
 

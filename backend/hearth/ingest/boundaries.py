@@ -1,8 +1,8 @@
 """Natural Earth boundaries ingestion."""
 from __future__ import annotations
 
-from airaware.catalog import SOURCES
-from airaware.ingest.http import fetch, raw_path, read_meta
+from hearth.catalog import SOURCES
+from hearth.ingest.http import fetch, raw_path, read_meta
 
 
 def download(refresh: bool = False) -> dict[str, dict]:

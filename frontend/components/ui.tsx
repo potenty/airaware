@@ -6,7 +6,7 @@ import type { Evidence } from "@/lib/types";
 const EV: Record<Evidence, { label: string; title: string; cls: string }> = {
   observed: { label: "observed", title: "Reported by the publisher from surveys, records or national accounts", cls: "text-cool" },
   modeled: { label: "modeled", title: "A publisher's model-based estimate (e.g. WHO, UN)", cls: "text-ink-2" },
-  derived: { label: "derived", title: "Computed by AirAware from published data", cls: "text-ember-hi" },
+  derived: { label: "derived", title: "Computed by Hearth from published data", cls: "text-ember-hi" },
   hypothetical: { label: "hypothetical", title: "Output of a user-configured scenario", cls: "text-severe" },
 };
 

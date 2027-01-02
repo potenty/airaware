@@ -7,14 +7,14 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from airaware import catalog
-from airaware.analytics import panel as panel_mod
-from airaware.analytics.engine import Config, all_strategy_ranks, pillars_for_year, run_strategy
-from airaware.analytics.explain import explain
-from airaware.analytics.overview import WHO_REGION_NAMES, agg_value
-from airaware.analytics.scoring import PILLAR_IDS, PILLARS, STRATEGIES
-from airaware.analytics.sensitivity import data_uncertainty
-from airaware.config import NEIGHBORS_PATH
+from hearth import catalog
+from hearth.analytics import panel as panel_mod
+from hearth.analytics.engine import Config, all_strategy_ranks, pillars_for_year, run_strategy
+from hearth.analytics.explain import explain
+from hearth.analytics.overview import WHO_REGION_NAMES, agg_value
+from hearth.analytics.scoring import PILLAR_IDS, PILLARS, STRATEGIES
+from hearth.analytics.sensitivity import data_uncertainty
+from hearth.config import NEIGHBORS_PATH
 
 HEADLINE = ["deficit_total", "people_without", "clean_share_urban", "clean_share_rural", "urban_rural_gap",
             "gap_closed_10y", "population", "rural_pct", "pop_0_14_pct", "poverty_300", "u5_mortality",
@@ -73,7 +73,7 @@ def summary(p: pd.DataFrame, iso: str, year: int) -> list[str]:
     name = r["name"]
     s: list[str] = []
     if pd.isna(r["deficit_total"]):
-        return [f"WHO publishes no clean-cooking estimate for {name} in {year}, so AirAware cannot assess it."]
+        return [f"WHO publishes no clean-cooking estimate for {name} in {year}, so Hearth cannot assess it."]
     interval = ""
     if not pd.isna(r["deficit_total__low"]):
         interval = f" (WHO uncertainty interval {r['deficit_total__low']:.0f}–{r['deficit_total__high']:.0f}%)"

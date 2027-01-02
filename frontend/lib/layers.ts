@@ -36,7 +36,7 @@ export const LAYER_GROUPS: LayerGroup[] = [
     { id: "urban_rural_gap", label: "Urban–rural gap" },
     { id: "gap_closed_10y", label: "Pace of progress (10 yr)" },
     { id: "electricity_access", label: "Electricity access" },
-    { id: "intervention_coverage", label: "Programme coverage", unavailable: "No openly licensed, globally comparable dataset of clean-cooking programme coverage exists. AirAware does not substitute a proxy under this name." },
+    { id: "intervention_coverage", label: "Programme coverage", unavailable: "No openly licensed, globally comparable dataset of clean-cooking programme coverage exists. Hearth does not substitute a proxy under this name." },
   ] },
   { id: "composite", label: "Composite intelligence", layers: [
     { id: "pillar:exposure", label: "Exposure & deficit index" },

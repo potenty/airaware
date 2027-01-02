@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from airaware.analytics.allocation import AllocationParams, allocate, split_units
+from hearth.analytics.allocation import AllocationParams, allocate, split_units
 
 
 def _ranked(n=6):

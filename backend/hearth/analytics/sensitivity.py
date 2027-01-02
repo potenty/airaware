@@ -21,9 +21,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from airaware.analytics import panel as panel_mod
-from airaware.analytics.engine import Config, eligibility, pillars_for_year, run_strategy
-from airaware.analytics.scoring import STRATEGIES, compute_pillars, normalise_weights, rank, strategy_scores
+from hearth.analytics import panel as panel_mod
+from hearth.analytics.engine import Config, eligibility, pillars_for_year, run_strategy
+from hearth.analytics.scoring import STRATEGIES, compute_pillars, normalise_weights, rank, strategy_scores
 
 
 def _ranks_matrix(vals: np.ndarray, avail: np.ndarray, W: np.ndarray, tiebreak: np.ndarray) -> np.ndarray:

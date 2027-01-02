@@ -1,4 +1,4 @@
-# AirAware — working rules
+# Hearth — working rules
 
 ## Git commits
 - Commit as the repository owner. Use the repo's git config for author identity.
@@ -10,7 +10,7 @@
 - Don't browse elsewhere or act in any logged-in session without asking first.
 
 ## Project
-- `backend/` — Python analytical engine + FastAPI (`backend/airaware`). Data pipeline: `python -m airaware.pipeline.build`.
+- `backend/` — Python analytical engine + FastAPI (`backend/hearth`). Data pipeline: `python -m hearth.pipeline.build`.
 - `frontend/` — Next.js (App Router, TypeScript, Tailwind, MapLibre GL).
 - Analytical logic lives in the backend only; the frontend renders API results.
 

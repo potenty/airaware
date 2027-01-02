@@ -123,7 +123,7 @@ export default function ScenariosView() {
             </div>
           </Section>
 
-          <Section id="metrics" kicker="Side by side" title="summary metrics" aside={<button className="aa-btn text-[13px]" onClick={() => downloadCsv(`airaware_scenarios_${year}.csv`, res.scenarios.flatMap((s) => s.allocations.map((a) => ({ scenario: s.name, strategy: s.strategy, weights: JSON.stringify(s.weights), rule: s.params.rule, units_total: s.params.units, year: s.year, scope: s.scope, rank: a.rank, iso3: a.iso3, name: a.name, units: a.need_missing ? "" : a.units, units_note: a.need_missing ? "not sized: no count of people without clean cooking" : "", score: a.score, people_without: a.people_without, evidence: "hypothetical" }))))}>Export CSV</button>}>
+          <Section id="metrics" kicker="Side by side" title="summary metrics" aside={<button className="aa-btn text-[13px]" onClick={() => downloadCsv(`hearth_scenarios_${year}.csv`, res.scenarios.flatMap((s) => s.allocations.map((a) => ({ scenario: s.name, strategy: s.strategy, weights: JSON.stringify(s.weights), rule: s.params.rule, units_total: s.params.units, year: s.year, scope: s.scope, rank: a.rank, iso3: a.iso3, name: a.name, units: a.need_missing ? "" : a.units, units_note: a.need_missing ? "not sized: no count of people without clean cooking" : "", score: a.score, people_without: a.people_without, evidence: "hypothetical" }))))}>Export CSV</button>}>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-[13.5px]">
                 <caption className="sr-only">Summary metrics by scenario</caption>

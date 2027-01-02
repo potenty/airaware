@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from airaware.analytics.scoring import PILLARS, STRATEGIES
+from hearth.analytics.scoring import PILLARS, STRATEGIES
 
 PILLAR_PHRASE = {
     "exposure": "reliance on polluting cooking fuels",

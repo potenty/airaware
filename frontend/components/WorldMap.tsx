@@ -11,7 +11,7 @@ export interface MapValue {
 
 /**
  * Choropleth on a globe. No basemap tiles or glyphs are fetched — only country
- * polygons from the AirAware API — so the particulate field shows through.
+ * polygons from the Hearth API — so the particulate field shows through.
  *
  *  - missing data are hatched, never coloured as a low value
  *  - areas with no matching statistical unit (e.g. Somaliland) are hatched lighter

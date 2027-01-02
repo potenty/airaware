@@ -17,7 +17,7 @@ interface AppState {
 }
 
 const Ctx = createContext<AppState | null>(null);
-const KEY = "airaware:v1";
+const KEY = "hearth:v1";
 export const DEFAULT_YEAR = 2024;
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {

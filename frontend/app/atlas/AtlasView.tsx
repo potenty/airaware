@@ -71,7 +71,7 @@ export default function AtlasView() {
 
   const exportCsv = () => {
     if (!layer.data) return;
-    downloadCsv(`airaware_${layerId.replace(":", "-")}_${year}.csv`, layer.data.values.map((v) => ({
+    downloadCsv(`hearth_${layerId.replace(":", "-")}_${year}.csv`, layer.data.values.map((v) => ({
       iso3: v.iso3, name: v.name, indicator: layerId, year_requested: year, year_used: v.year ?? "", value: v.value ?? "",
       low: v.low ?? "", high: v.high ?? "", unit, evidence: layer.data!.meta.evidence, source: layer.data!.meta.source ?? "",
     })));

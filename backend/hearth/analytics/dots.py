@@ -19,9 +19,9 @@ import numpy as np
 from shapely import contains_xy
 from shapely.geometry import shape
 
-from airaware import catalog
-from airaware.analytics import panel as panel_mod
-from airaware.config import BOUNDARIES_PATH
+from hearth import catalog
+from hearth.analytics import panel as panel_mod
+from hearth.config import BOUNDARIES_PATH
 
 PER_DOT = 100_000
 SEED = 20240601

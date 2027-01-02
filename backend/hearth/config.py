@@ -1,4 +1,4 @@
-"""Filesystem layout for the AirAware data foundation."""
+"""Filesystem layout for the Hearth data foundation."""
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent

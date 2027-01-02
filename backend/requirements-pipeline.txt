@@ -1,4 +1,4 @@
-# Data pipeline (python -m airaware.pipeline.build): downloads raw files and builds data/processed/.
+# Data pipeline (python -m hearth.pipeline.build): downloads raw files and builds data/processed/.
 -r requirements.txt
 geopandas==1.2.1
 pyogrio==0.13.0

@@ -1,9 +1,9 @@
 import numpy as np
 from fastapi.testclient import TestClient
 
-from airaware import chemistry
-from airaware.analytics import dots
-from airaware.api.app import app
+from hearth import chemistry
+from hearth.analytics import dots
+from hearth.api.app import app
 
 client = TestClient(app)
 
@@ -84,7 +84,7 @@ def test_no_encyclopaedia_sources():
 
 
 def test_vintage_from_raw_data():
-    from airaware.analytics import panel, vintage
+    from hearth.analytics import panel, vintage
     v = vintage.clean_fuel_vintage()
     assert v["latest_year"] == panel.YEAR_MAX  # app's year range ends where WHO's series ends
     assert v["who_published"] and v["lag_years"] >= 0
@@ -93,7 +93,7 @@ def test_vintage_from_raw_data():
 
 
 def test_zero_dot_countries_keep_their_interval():
-    from airaware.analytics.dots import dots
+    from hearth.analytics.dots import dots
     d = dots(2024)
     cs = {c["iso3"]: c for c in d["countries"]}
     usa = cs["USA"]  # WHO central estimate 100% clean, interval reaches below it
@@ -142,8 +142,8 @@ def test_lookup_gives_groups_not_years():
 
 
 def test_feasibility_vs_equity_overlap_count():
-    from airaware.analytics import scenarios
-    from airaware.analytics.engine import Config, all_strategy_ranks
+    from hearth.analytics import scenarios
+    from hearth.analytics.engine import Config, all_strategy_ranks
     j = client.get("/api/feasibility-vs-equity?year=2024").json()
     assert [c["n"] for c in j["cutoffs"]] == [10, 15, 20] and j["headline_n"] == 15
     r = all_strategy_ranks(Config(year=2024))

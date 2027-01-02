@@ -12,7 +12,7 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex", subsets: ["latin"], weight
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "AirAware — household air pollution & equitable clean-cooking allocation",
+  title: "Hearth — household air pollution & equitable clean-cooking allocation",
   description:
     "Where household air pollution, vulnerability and clean-cooking access gaps intersect — and how equity-aware allocation changes who is reached. Built on WHO and World Bank open data.",
 };

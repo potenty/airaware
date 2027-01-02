@@ -20,7 +20,7 @@ export default function CountryView({ params }: { params: Promise<{ iso3: string
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => setFocus(iso3), [iso3]);
   const name = prof.data?.name;
-  useEffect(() => { if (name) document.title = `${name} — AirAware`; }, [name]);
+  useEffect(() => { if (name) document.title = `${name} — Hearth`; }, [name]);
   if (prof.loading && !prof.data) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><Loading label="Building the regional profile…" /></div>;
   if (prof.error) return <div className="mx-auto max-w-7xl px-5 pt-28 sm:px-10"><ErrorState error={prof.error.startsWith("no country") ? `No country with code ${iso3}.` : prof.error} /><Link href="/country" className="aa-btn mt-4">Choose another country</Link></div>;
   const p = prof.data!;

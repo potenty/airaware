@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from airaware.analytics.normalize import NormSpec, normalize
+from hearth.analytics.normalize import NormSpec, normalize
 
 
 @dataclass(frozen=True)
@@ -235,4 +235,4 @@ def how_it_works(panel: pd.DataFrame) -> dict:
         strategies[sid] = {"label": STRATEGIES[sid].label, "weights": w,
                            "rank": {r["iso3"]: i for i, r in enumerate(order)}}
     return {"evidence": "derived", "countries": rows, "strategies": strategies,
-            "note": "Ranks are among these six countries only. Equity-first and Exposure-first are two of AirAware's five strategies."}
+            "note": "Ranks are among these six countries only. Equity-first and Exposure-first are two of Hearth's five strategies."}

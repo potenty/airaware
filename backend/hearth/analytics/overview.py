@@ -6,11 +6,11 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from airaware import catalog
-from airaware.analytics import alerts as alerts_mod
-from airaware.analytics import panel as panel_mod
-from airaware.analytics.engine import Config
-from airaware.analytics.scenarios import overlooked
+from hearth import catalog
+from hearth.analytics import alerts as alerts_mod
+from hearth.analytics import panel as panel_mod
+from hearth.analytics.engine import Config
+from hearth.analytics.scenarios import overlooked
 
 WHO_REGION_NAMES = {"AFR": "Africa", "AMR": "Americas", "EMR": "Eastern Mediterranean", "EUR": "Europe",
                     "SEAR": "South-East Asia", "WPR": "Western Pacific", "GLOBAL": "Global"}

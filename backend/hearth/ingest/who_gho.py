@@ -5,8 +5,8 @@ import json
 
 import pandas as pd
 
-from airaware.catalog import GHO_BASE
-from airaware.ingest.http import fetch, raw_path, read_meta
+from hearth.catalog import GHO_BASE
+from hearth.ingest.http import fetch, raw_path, read_meta
 
 GHO_CODES = [
     "PHE_HHAIR_PROP_POP_CLEAN_FUELS",

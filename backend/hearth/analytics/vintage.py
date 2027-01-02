@@ -10,7 +10,7 @@ import json
 from datetime import date
 from functools import lru_cache
 
-from airaware.config import PROCESSED_DIR
+from hearth.config import PROCESSED_DIR
 
 VINTAGE_PATH = PROCESSED_DIR / "vintage.json"
 
@@ -25,8 +25,8 @@ def clean_fuel_vintage() -> dict:
 
 def compute() -> dict:
     """Pipeline only: derive the vintage from the raw GHO download."""
-    from airaware.ingest import who_gho
-    from airaware.ingest.http import raw_path
+    from hearth.ingest import who_gho
+    from hearth.ingest.http import raw_path
 
     df = who_gho.load(CODE)
     latest = int(df["TimeDim"].max())

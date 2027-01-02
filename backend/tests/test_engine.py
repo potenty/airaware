@@ -1,9 +1,9 @@
 """Analytical behaviour on the real processed data (software checks, not scientific validation)."""
 import numpy as np
 
-from airaware.analytics import engine, scenarios, sensitivity
-from airaware.analytics.allocation import AllocationParams
-from airaware.analytics.engine import Config, Scope
+from hearth.analytics import engine, scenarios, sensitivity
+from hearth.analytics.allocation import AllocationParams
+from hearth.analytics.engine import Config, Scope
 
 
 def test_strategies_produce_different_rankings():
@@ -27,14 +27,14 @@ def test_weight_change_moves_rankings():
 
 def test_scope_filter():
     r = engine.run_strategy(Config(scope=Scope("who_region", ("Africa",))))
-    from airaware.analytics.panel import build_panel
+    from hearth.analytics.panel import build_panel
     p = build_panel(2024)
     assert set(p.loc[r["rank"].dropna().index, "who_region"]) == {"Africa"}
 
 
 def test_eligibility_threshold():
     r = engine.run_strategy(Config(min_deficit=50))
-    from airaware.analytics.panel import build_panel
+    from hearth.analytics.panel import build_panel
     p = build_panel(2024)
     assert (p.loc[r["rank"].dropna().index, "deficit_total"] >= 50).all()
 

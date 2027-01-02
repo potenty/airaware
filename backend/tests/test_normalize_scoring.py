@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from airaware.analytics.normalize import NormSpec, normalize, minmax
-from airaware.analytics.scoring import composite, normalise_weights, rank
+from hearth.analytics.normalize import NormSpec, normalize, minmax
+from hearth.analytics.scoring import composite, normalise_weights, rank
 
 
 def test_fixed_minmax_and_direction():

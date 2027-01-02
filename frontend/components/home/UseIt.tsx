@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** Product information: how to take AirAware's numbers somewhere else. */
+/** Product information: how to take Hearth's numbers somewhere else. */
 export default function UseIt() {
   const a = "underline decoration-[var(--hair)] underline-offset-4 hover:decoration-ember";
   const items: [string, React.ReactNode][] = [
@@ -9,7 +9,7 @@ export default function UseIt() {
     ["No login", <>Everything on the site is open. Nothing to sign up for.</>],
   ];
   return (
-    <section aria-label="Using AirAware" className="rule">
+    <section aria-label="Using Hearth" className="rule">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-10 md:grid-cols-[12rem_1fr]">
         <p className="kicker pt-1">Taking it with you</p>
         <ul className="grid gap-6 sm:grid-cols-3">

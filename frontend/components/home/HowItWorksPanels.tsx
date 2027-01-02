@@ -182,7 +182,7 @@ export default function HowItWorksPanels() {
         ) : <div className="mt-12 h-[320px]" aria-hidden />}
         <p className="mt-10 max-w-4xl text-[13px] text-ink-3">
           {nodes.length ? <>{nodes.map((n) => `${n.id} ${n.name}`).join(" · ")}. </> : null}
-          Real 2024 pillar scores; ranks are among these six only, not the global ranking. {L("equity")} and {L("exposure")} are two of AirAware&rsquo;s five
+          Real 2024 pillar scores; ranks are among these six only, not the global ranking. {L("equity")} and {L("exposure")} are two of Hearth&rsquo;s five
           strategies; the full ranking uses five pillars, and the budget here is illustrative. <a className="underline decoration-[var(--hair)] underline-offset-4" href="/allocate">Try all five</a>.
         </p>
         {d && <DataTable d={d} nodes={nodes} />}

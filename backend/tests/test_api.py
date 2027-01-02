@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from airaware.api.app import app
+from hearth.api.app import app
 
 client = TestClient(app)
 

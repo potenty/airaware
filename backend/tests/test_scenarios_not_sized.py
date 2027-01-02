@@ -1,7 +1,7 @@
 """A selected country with no count of people without clean cooking is flagged, never silently sized at zero."""
-from airaware.analytics import scenarios
-from airaware.analytics.allocation import AllocationParams
-from airaware.analytics.engine import Config
+from hearth.analytics import scenarios
+from hearth.analytics.allocation import AllocationParams
+from hearth.analytics.engine import Config
 
 
 def _run(rule):

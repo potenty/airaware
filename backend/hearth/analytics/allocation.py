@@ -1,7 +1,7 @@
 """Allocation of hypothetical resource units.
 
 No comparable cost data exist for clean-cooking interventions across countries,
-so AirAware does not allocate money. It allocates abstract **resource units**
+so Hearth does not allocate money. It allocates abstract **resource units**
 (e.g. "programme slots", or any unit a user defines). Everything returned here
 has evidence class "hypothetical".
 

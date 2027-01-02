@@ -10,11 +10,11 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from airaware.analytics import panel as panel_mod
-from airaware.analytics.allocation import AllocationParams, allocate
-from airaware.analytics.engine import Config, all_strategy_ranks, pillars_for_year, run_strategy
-from airaware.analytics.explain import explain
-from airaware.analytics.scoring import PILLAR_IDS, STRATEGIES
+from hearth.analytics import panel as panel_mod
+from hearth.analytics.allocation import AllocationParams, allocate
+from hearth.analytics.engine import Config, all_strategy_ranks, pillars_for_year, run_strategy
+from hearth.analytics.explain import explain
+from hearth.analytics.scoring import PILLAR_IDS, STRATEGIES
 
 
 @dataclass(frozen=True)

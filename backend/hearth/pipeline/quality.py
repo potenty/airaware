@@ -5,8 +5,8 @@ import json
 
 import pandas as pd
 
-from airaware import catalog
-from airaware.config import QUALITY_PATH
+from hearth import catalog
+from hearth.config import QUALITY_PATH
 
 
 def build_report(obs: pd.DataFrame, countries: pd.DataFrame) -> dict:

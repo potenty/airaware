@@ -1,7 +1,7 @@
 """WHO single-zone kitchen model. Passing these is a software check, not scientific validation."""
 import math
 
-from airaware.analytics import kitchen as k
+from hearth.analytics import kitchen as k
 
 
 def test_steady_state_matches_closed_form():

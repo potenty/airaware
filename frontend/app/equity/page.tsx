@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/ui";
 import EquityView from "./EquityView";
 
-export const metadata = { title: "Equity & vulnerability — AirAware" };
+export const metadata = { title: "Equity & vulnerability — Hearth" };
 
 export default function EquityPage() {
   return (

@@ -1,4 +1,4 @@
-# AirAware
+# Hearth
 
 Decision-support for household air pollution and clean cooking: where exposure, vulnerability and access gaps overlap,
 how different allocation strategies would prioritise countries, and who conventional strategies overlook.
@@ -13,8 +13,8 @@ units because no comparable cost data exist.
 # backend (Python 3.12)
 cd backend
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # runtime + pipeline + tests
-.venv/bin/python -m airaware.pipeline.build          # uses cached raw data; add --refresh to re-download
-.venv/bin/uvicorn airaware.api.app:app --port 8000
+.venv/bin/python -m hearth.pipeline.build          # uses cached raw data; add --refresh to re-download
+.venv/bin/uvicorn hearth.api.app:app --port 8000
 
 # frontend (Node 22+)
 cd frontend
@@ -53,9 +53,9 @@ method. See `/evidence#validation`.
 
 ## Layout
 
-- `backend/airaware/ingest`: cached, checksummed downloads (WHO GHO, World Bank WDI, Natural Earth).
-- `backend/airaware/pipeline`: harmonisation into `data/processed/` (observations, countries, boundaries, manifest, quality).
-- `backend/airaware/analytics`: panel, normalisation, scoring, engine, allocation, sensitivity, explanations, scenarios, alerts, vulnerability, profiles.
-- `backend/airaware/api`: FastAPI.
+- `backend/hearth/ingest`: cached, checksummed downloads (WHO GHO, World Bank WDI, Natural Earth).
+- `backend/hearth/pipeline`: harmonisation into `data/processed/` (observations, countries, boundaries, manifest, quality).
+- `backend/hearth/analytics`: panel, normalisation, scoring, engine, allocation, sensitivity, explanations, scenarios, alerts, vulnerability, profiles.
+- `backend/hearth/api`: FastAPI.
 - `frontend/`: Next.js 16 (App Router), Tailwind 4, MapLibre GL 6, custom SVG charts, WebGL particle field.
 - `docs/AUDIT.md`: initial audit. `docs/DECISIONS.md`: every judgement call, flagged.

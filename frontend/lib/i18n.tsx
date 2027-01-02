@@ -13,7 +13,7 @@ export type Lang = "en" | "fr";
 /** French is built but held until a native speaker has reviewed it. Set to true to release it:
  *  the EN · FR switch appears and saved choices take effect. While false the site is English-only. */
 export const FRENCH_ENABLED = false;
-const KEY = "airaware:lang";
+const KEY = "hearth:lang";
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "en", setLang: () => {} });
 
 export function LangProvider({ children }: { children: React.ReactNode }) {

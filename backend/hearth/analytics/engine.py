@@ -7,8 +7,8 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from airaware.analytics import panel as panel_mod
-from airaware.analytics.scoring import PILLAR_IDS, STRATEGIES, compute_pillars, rank, strategy_scores
+from hearth.analytics import panel as panel_mod
+from hearth.analytics.scoring import PILLAR_IDS, STRATEGIES, compute_pillars, rank, strategy_scores
 
 SCOPE_TYPES = ("all", "who_region", "wb_region", "income_level", "countries")
 

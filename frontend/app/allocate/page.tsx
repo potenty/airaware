@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/ui";
 import AllocateView from "./AllocateView";
 
-export const metadata = { title: "Allocation engine — AirAware" };
+export const metadata = { title: "Allocation engine — Hearth" };
 
 export default function AllocatePage() {
   return (

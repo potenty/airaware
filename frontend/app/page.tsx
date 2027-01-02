@@ -234,7 +234,7 @@ export default function Home() {
           {[
             { href: "/equity", k: "Equity analysis", t: "overlapping disadvantage", d: "Which countries combine high exposure, poverty, weak health systems and slow progress — and which strategies would miss them." },
             { href: "/allocate", k: "Allocation engine", t: "simulate an allocation", d: "Split hypothetical resource units across countries under five strategies and see who is selected, and why." },
-            { href: "/evidence", k: "Evidence centre", t: "how every number is made", d: "Sources, retrieval dates, transformations, missing data, uncertainty and what AirAware cannot tell you." },
+            { href: "/evidence", k: "Evidence centre", t: "how every number is made", d: "Sources, retrieval dates, transformations, missing data, uncertainty and what Hearth cannot tell you." },
           ].map((c) => (
             <Link key={c.href} href={c.href} className="group block">
               <p className="kicker">{c.k}</p>
@@ -246,7 +246,7 @@ export default function Home() {
 
         <footer className="rule py-12 text-[13px] text-ink-3">
           <p className="max-w-3xl">
-            AirAware is a decision-support tool built on modeled national estimates (WHO, UN, World Bank). It does not measure air pollution, predict individual health
+            Hearth is a decision-support tool built on modeled national estimates (WHO, UN, World Bank). It does not measure air pollution, predict individual health
             outcomes, or estimate deaths prevented. Priority scores depend on stated, adjustable assumptions. See the <Link href="/evidence" className="text-ink-2 underline underline-offset-4">Evidence centre</Link>.
           </p>
         </footer>

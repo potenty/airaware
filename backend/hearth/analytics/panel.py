@@ -27,8 +27,8 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from airaware import catalog
-from airaware.config import COUNTRIES_PATH, OBSERVATIONS_PATH, PROCESSED_DIR
+from hearth import catalog
+from hearth.config import COUNTRIES_PATH, OBSERVATIONS_PATH, PROCESSED_DIR
 
 LOOKBACK = {
     # fuel-type vintage ends a year before the clean-fuel series; descriptive use only
@@ -63,7 +63,7 @@ class Derived:
 DERIVED: dict[str, Derived] = {d.id: d for d in [
     Derived("deficit_total", "Clean-cooking deficit (total)", "Clean-cooking deficit", "% of population",
             "exposure", "worse", "100 − clean_share_total",
-            "Share of people without primary reliance on clean cooking. AirAware's headline exposure "
+            "Share of people without primary reliance on clean cooking. Hearth's headline exposure "
             "proxy. Interval: 100 minus the WHO bounds of the clean-fuel share.", True),
     Derived("deficit_urban", "Clean-cooking deficit (urban)", "Urban deficit", "% of urban population",
             "exposure", "worse", "100 − clean_share_urban", "As above, urban population.", True),
@@ -95,7 +95,7 @@ INTERVENTION_COVERAGE_STATUS = {
     "available": False,
     "reason": (
         "No openly licensed, globally comparable dataset of programme coverage (stove distributions, LPG "
-        "subsidies, e-cooking programmes) exists at country level. AirAware does not substitute a proxy "
+        "subsidies, e-cooking programmes) exists at country level. Hearth does not substitute a proxy "
         "under this name. The 'pace of progress' indicator measures change in outcomes, not programme reach."
     ),
 }
@@ -189,8 +189,8 @@ def indicator_meta(ind: str) -> dict:
         return d
     if ind in DERIVED:
         d = DERIVED[ind].to_dict()
-        d["source_id"] = "airaware"
-        d["source"] = "AirAware (derived)"
+        d["source_id"] = "hearth"
+        d["source"] = "Hearth (derived)"
         return d
     raise KeyError(ind)
 

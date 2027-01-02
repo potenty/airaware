@@ -13,7 +13,7 @@ from functools import lru_cache
 
 import pandas as pd
 
-from airaware.config import BACKEND_DIR, OBSERVATIONS_PATH
+from hearth.config import BACKEND_DIR, OBSERVATIONS_PATH
 
 DIR = BACKEND_DIR / "analysis" / "off_track"
 NO_DATE = "no projected date at current rate"

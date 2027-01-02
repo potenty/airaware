@@ -11,7 +11,7 @@ import { JudgementCalls, KitchenMethod, LanguageChoice, OffTrackMethod, Roadmap,
 const CLASSES: { e: Evidence; title: string; body: string; example: string }[] = [
   { e: "observed", title: "Observed", body: "Values reported by a source from a census, survey or registry, used as published.", example: "UN population; World Bank poverty headcount from a household survey year." },
   { e: "modeled", title: "Modeled", body: "Estimates produced by the source’s statistical model, usually interpolating between surveys, with published uncertainty where available.", example: "WHO clean-fuel shares and their WHO uncertainty intervals; fuel-type mix." },
-  { e: "derived", title: "Derived", body: "Computed by AirAware from the above with a stated formula; inherits the inputs’ uncertainty.", example: "Deficit = 100 − clean share; people without = deficit × population; pillar indices." },
+  { e: "derived", title: "Derived", body: "Computed by Hearth from the above with a stated formula; inherits the inputs’ uncertainty.", example: "Deficit = 100 − clean share; people without = deficit × population; pillar indices." },
   { e: "hypothetical", title: "Hypothetical", body: "Outputs of user-chosen assumptions — weights, budgets, rules. They describe consequences of a choice, not the world.", example: "Allocation of resource units; scenario metrics; people-per-unit reach." },
 ];
 
@@ -22,7 +22,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
     name: "OnStove",
     who: "KTH Division of Energy Systems with partners incl. Clean Cooking Alliance and WRI · open source (MIT), Python",
     what: "Raster-based geospatial cost–benefit tool for clean cooking. In each grid cell it picks the stove with the highest net benefit: reduced illness and death, time saved and emissions, minus capital, fuel and operation and maintenance costs. Its documentation calls the results an upper bound on net benefits. Applied to sub-Saharan Africa (Khavari et al., Nature Sustainability, 2023); any study area can be configured.",
-    differs: "OnStove answers ‘which stove, where, at what net benefit’ inside a study area. AirAware answers the step before: which countries to start with, across every country WHO estimates, ranked by need and by whether each country’s own trend is moving at all. The two fit together; cost data from models like OnStove is on the roadmap.",
+    differs: "OnStove answers ‘which stove, where, at what net benefit’ inside a study area. Hearth answers the step before: which countries to start with, across every country WHO estimates, ranked by need and by whether each country’s own trend is moving at all. The two fit together; cost data from models like OnStove is on the roadmap.",
     sources: [
       { label: "OnStove documentation", url: "https://onstove-documentation.readthedocs.io/en/latest/onstove_model.html" },
       { label: "GitHub repository", url: "https://github.com/Open-Source-Spatial-Clean-Cooking-Tool/OnStove" },
@@ -33,7 +33,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
     name: "Energy Access Explorer",
     who: "World Resources Institute with partners · open source",
     what: "Online geospatial platform that combines more than 50 datasets per geography on energy demand, supply and infrastructure, using multi-criteria analysis to support energy planning in selected countries in Africa and Asia, including county- and state-level plans. Its datasets are mostly electricity-related; clean cooking is a stated use case.",
-    differs: "EAE plans within a chosen country, mostly around electricity. AirAware compares countries on cooking alone, so a funder choosing between countries sees the trade-offs between strategies, and the effect of missing data, side by side.",
+    differs: "EAE plans within a chosen country, mostly around electricity. Hearth compares countries on cooking alone, so a funder choosing between countries sees the trade-offs between strategies, and the effect of missing data, side by side.",
     sources: [
       { label: "EAE · About", url: "https://www.energyaccessexplorer.org/about" },
       { label: "WRI initiative page", url: "https://www.wri.org/initiatives/energy-access-explorer" },
@@ -43,7 +43,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
     name: "WHO Household Energy Database & GHO",
     who: "World Health Organization",
     what: "The Household Energy Database compiles nationally representative surveys and censuses on cooking, heating and lighting fuels (available on request). It is the input to WHO’s Global Household Energy Model (a Bayesian hierarchical model, Stoner et al.), whose country estimates of primary reliance on clean fuels, with urban/rural splits and uncertainty intervals, are published in the GHO for SDG indicator 7.1.2. The GHO also publishes deaths and DALYs attributed to household air pollution.",
-    differs: "AirAware’s main data source. AirAware uses the modeled GHO estimates, not the survey database, adds normalisation, prioritisation, allocation and comparison, and never alters WHO estimates.",
+    differs: "Hearth’s main data source. Hearth uses the modeled GHO estimates, not the survey database, adds normalisation, prioritisation, allocation and comparison, and never alters WHO estimates.",
     sources: [
       { label: "WHO Household Energy Database", url: "https://www.who.int/data/gho/data/themes/air-pollution/who-household-energy-db" },
       { label: "GHO indicator 7.1.2", url: "https://www.who.int/data/gho/data/themes/air-pollution/household-air-pollution" },
@@ -54,7 +54,7 @@ const LANDSCAPE: { name: string; who: string; what: string; differs: string; sou
     name: "Tracking SDG7 / ESMAP MTF",
     who: "SDG 7 custodian agencies (IEA, IRENA, UNSD, World Bank, WHO); MTF by ESMAP, World Bank",
     what: "Tracking SDG 7: The Energy Progress Report reports progress on SDG 7 (2024 edition checked). The Multi-Tier Framework uses household surveys in a growing number of countries to measure access beyond binary measures (‘connected or not’, ‘solid versus nonsolid fuels’), including access to modern cooking services.",
-    differs: "Tracking SDG7 reports progress against 2030 from the custodian agencies’ data. AirAware takes the same WHO series down to each country’s own 2000–2024 trajectory and names which countries are not on a path, with the projection method fixed in advance and its spread reported. MTF survey data, where countries were surveyed, is on the roadmap.",
+    differs: "Tracking SDG7 reports progress against 2030 from the custodian agencies’ data. Hearth takes the same WHO series down to each country’s own 2000–2024 trajectory and names which countries are not on a path, with the projection method fixed in advance and its spread reported. MTF survey data, where countries were surveyed, is on the roadmap.",
     sources: [
       { label: "Tracking SDG7 2024 (WHO)", url: "https://www.who.int/publications/m/item/tracking-sdg7--the-energy-progress-report-2024" },
       { label: "ESMAP MTF · About", url: "https://mtfenergyaccess.esmap.org/about/" },
@@ -136,9 +136,9 @@ export default function EvidenceView() {
       <Section id="uncertainty" kicker="What the ranges mean" title="who uncertainty intervals">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-4 text-[14px] leading-relaxed text-ink-2">
-            <p>Every range on clean-cooking access is WHO&rsquo;s own published low and high value, kept unchanged. AirAware labels them <span className="text-ink">&ldquo;WHO uncertainty interval&rdquo;</span> and does not state a confidence level, because the sources for the series in use do not state one.</p>
+            <p>Every range on clean-cooking access is WHO&rsquo;s own published low and high value, kept unchanged. Hearth labels them <span className="text-ink">&ldquo;WHO uncertainty interval&rdquo;</span> and does not state a confidence level, because the sources for the series in use do not state one.</p>
             <ul className="space-y-3">
-              <li><span className="text-ink">The model paper.</span> Stoner et al. report 95% intervals for the model&rsquo;s own output (e.g. figure captions: &ldquo;median and 95% prediction intervals&rdquo;). That paper covers 1990–2017; the WHO series AirAware uses (2000–2024) is a later release, so its intervals cannot be assumed to follow the same definition.</li>
+              <li><span className="text-ink">The model paper.</span> Stoner et al. report 95% intervals for the model&rsquo;s own output (e.g. figure captions: &ldquo;median and 95% prediction intervals&rdquo;). That paper covers 1990–2017; the WHO series Hearth uses (2000–2024) is a later release, so its intervals cannot be assumed to follow the same definition.</li>
               <li><span className="text-ink">WHO&rsquo;s API.</span> Each GHO record carries <span className="font-mono text-[12.5px]">Low</span> and <span className="font-mono text-[12.5px]">High</span> values (e.g. <span className="font-mono text-[12.5px]">&quot;83 [72-91]&quot;</span>); the indicator&rsquo;s metadata gives only its code and name, with no interval definition.</li>
               <li><span className="text-ink">WHO&rsquo;s indicator page.</span> Writes these ranges as &ldquo;[UI 70-77]&rdquo; without a level. &ldquo;Uncertainty interval&rdquo; is therefore WHO&rsquo;s own term, not a hedge introduced here.</li>
             </ul>
@@ -309,7 +309,7 @@ export default function EvidenceView() {
         </ul>
       </Section>
 
-      <Section id="landscape" kicker="Related tools" title="what airaware adds">
+      <Section id="landscape" kicker="Related tools" title="what hearth adds">
         <div className="mb-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-3 text-[15px] leading-relaxed text-ink-2">
             <p className="text-ink">Household air pollution is a specific cause with a specific fix, and only a specific population has it.</p>
@@ -326,7 +326,7 @@ export default function EvidenceView() {
             <li key={t.name} className="grid gap-4 py-6 md:grid-cols-[14rem_1fr_1fr]">
               <div><p className="font-display text-lg font-light">{t.name}</p><p className="text-[12px] text-ink-3">{t.who}</p></div>
               <p className="text-[13.5px] leading-relaxed text-ink-2">{t.what}</p>
-              <div><p className="text-[13.5px] leading-relaxed text-ink-2"><span className="text-ink-3">How AirAware differs: </span>{t.differs}</p>
+              <div><p className="text-[13.5px] leading-relaxed text-ink-2"><span className="text-ink-3">How Hearth differs: </span>{t.differs}</p>
                 <ul className="mt-3 space-y-1 text-[12px]">{t.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-ink-3 underline decoration-[var(--hair)] underline-offset-2 hover:text-ink">{s.label} ↗</a></li>)}</ul></div>
             </li>
           ))}
@@ -346,9 +346,9 @@ export default function EvidenceView() {
             <p><span className="text-ink">The kitchen simulator</span> reproduces the published results of Johnson et al. 2011 and WHO 2014 within the gaps shown in its section above. That shows the code matches its sources, not that the model predicts any real kitchen.</p>
           </div>
           <div className="space-y-3">
-            <Caveat>AirAware is built to inform an allocation decision and make its trade-offs visible; the decision stays with the people accountable for it.</Caveat>
+            <Caveat>Hearth is built to inform an allocation decision and make its trade-offs visible; the decision stays with the people accountable for it.</Caveat>
             <Caveat>Health-burden estimates (HAP death rate) are shown as context only; they are modeled largely from the same fuel-use data and would double-count exposure if scored.</Caveat>
-            <Caveat>WHO clean-fuel and fuel-type series are different model vintages; AirAware uses the clean-fuel series for all scoring and the fuel-type series only descriptively.</Caveat>
+            <Caveat>WHO clean-fuel and fuel-type series are different model vintages; Hearth uses the clean-fuel series for all scoring and the fuel-type series only descriptively.</Caveat>
           </div>
         </div>
       </Section>

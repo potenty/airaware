@@ -1,6 +1,6 @@
 """Dataset registry and indicator catalog.
 
-This module is the single source of truth for *what* every number in AirAware
+This module is the single source of truth for *what* every number in Hearth
 is: its source, unit, evidence class and direction. Nothing here is data —
 values only ever come from the ingested source files.
 
@@ -9,7 +9,7 @@ Evidence classes (shown throughout the UI):
                   surveys or administrative records (e.g. GDP, survey poverty).
   modeled       – a publisher's model-based estimate (e.g. WHO fuel estimates,
                   UN population estimates). Often fills years without surveys.
-  derived       – computed by AirAware from the above (normalised indices,
+  derived       – computed by Hearth from the above (normalised indices,
                   gaps, trends, priority scores).
   hypothetical  – the output of a user-configured scenario (allocations).
 """
@@ -54,7 +54,7 @@ SOURCES: dict[str, Source] = {
                 "WHO compiles nationally representative household surveys and censuses into the "
                 "Household Energy Database, then estimates annual fuel use with a Bayesian hierarchical "
                 "model, the Global Household Energy Model (Stoner et al., 2020). Values for years without a survey are model outputs, "
-                "not observations. WHO publishes low/high uncertainty intervals (written as \"[UI 70-77]\" on its indicator page) without stating a confidence level; AirAware keeps them and labels them \"WHO uncertainty interval\"."
+                "not observations. WHO publishes low/high uncertainty intervals (written as \"[UI 70-77]\" on its indicator page) without stating a confidence level; Hearth keeps them and labels them \"WHO uncertainty interval\"."
             ),
             limitations=[
                 "Modelled between and after surveys: WHO's model fills the years with no survey, which is why "
@@ -91,7 +91,7 @@ SOURCES: dict[str, Source] = {
             ),
             limitations=[
                 "Modeled from the same fuel-use estimates used elsewhere — combining it with fuel reliance "
-                "in a composite would double count exposure, so AirAware shows it as context only.",
+                "in a composite would double count exposure, so Hearth shows it as context only.",
                 "Attributable burden is a counterfactual model quantity, not a count of observed deaths.",
             ],
             license="CC BY-NC-SA 3.0 IGO (WHO default data policy)",
@@ -131,7 +131,7 @@ SOURCES: dict[str, Source] = {
                 "Inequality Platform; electricity access from the SDG7 electrification dataset."
             ),
             limitations=[
-                "Poverty headcounts exist only in survey years; AirAware uses the most recent value "
+                "Poverty headcounts exist only in survey years; Hearth uses the most recent value "
                 "within a look-back window and shows its year.",
                 "WDI does not publish uncertainty intervals for these series.",
                 "Poverty line ($3.00/day, 2021 PPP) changed in 2025; older vintages are not comparable.",
@@ -147,7 +147,7 @@ SOURCES: dict[str, Source] = {
             api="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
             coverage="Global country polygons",
             temporal="Current boundaries (de facto)",
-            methodology="Generalised 1:50m boundaries, further simplified by AirAware for web display.",
+            methodology="Generalised 1:50m boundaries, further simplified by Hearth for web display.",
             limitations=[
                 "Boundaries are de facto and generalised; they do not imply endorsement.",
                 "Areas without a matching statistical unit (e.g. Somaliland, N. Cyprus, Kosovo where "
@@ -181,7 +181,7 @@ class Indicator:
 
 VINTAGE_NOTE = (
     "Published by WHO as a separate model vintage (1990–2023) from the clean-fuel series (2000–2024). "
-    "The two can differ by several percentage points for some countries, so AirAware uses this series "
+    "The two can differ by several percentage points for some countries, so Hearth uses this series "
     "only for the fuel-type breakdown and never mixes it into scores."
 )
 

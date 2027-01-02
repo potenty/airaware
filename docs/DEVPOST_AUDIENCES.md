@@ -35,7 +35,7 @@ Alliance (https://cleancooking.org/about/) is one of the organisations working w
 
 ### The tool · for allocators
 
-**Households need stoves and fuel, not a website.** AirAware is built for the people who decide where the stoves and fuel go.
+**Households need stoves and fuel, not a website.** Hearth is built for the people who decide where the stoves and fuel go.
 
 1. **Ministries of energy** set national clean-cooking targets and decide which fuels, stoves and regions LPG and
    electric-cooking subsidies reach.
@@ -59,7 +59,7 @@ flat or falling, so no date arrives at all. *(derived)* See who is off track (/o
   *(kept on the site as a short practical note)*
 - The route in runs through the Clean Cooking Alliance (https://cleancooking.org/about/), which supports governments in
   designing clean-cooking policy, and through the community using WHO's CHEST toolkit
-  (https://www.who.int/tools/clean-household-energy-solutions-toolkit). CHEST helps a country plan a programme; AirAware adds
+  (https://www.who.int/tools/clean-household-energy-solutions-toolkit). CHEST helps a country plan a programme; Hearth adds
   the step before it, which countries to start with.
 - Published in English. French comes next: it is the working language of the governments behind 18% of the people in the
   data, second only to English, from DR Congo to Senegal. The French version is prepared and goes live after review by a

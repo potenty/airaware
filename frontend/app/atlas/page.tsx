@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/ui";
 import AtlasView from "./AtlasView";
 
-export const metadata = { title: "Geographic atlas — AirAware" };
+export const metadata = { title: "Geographic atlas — Hearth" };
 
 export default function AtlasPage() {
   return (

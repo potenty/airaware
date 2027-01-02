@@ -58,7 +58,7 @@ export default function AllocateView() {
 
   const exportCsv = () => {
     if (!res) return;
-    downloadCsv(`airaware_allocation_${res.strategy}_${res.year}.csv`, res.allocations.map((a) => ({
+    downloadCsv(`hearth_allocation_${res.strategy}_${res.year}.csv`, res.allocations.map((a) => ({
       rank: a.rank, iso3: a.iso3, name: a.name, units: a.need_missing ? "" : a.units, unit_share: a.need_missing ? "" : a.unit_share,
       units_note: a.need_missing ? "not sized: no count of people without clean cooking" : "", score: a.score, score_low: a.score_low, score_high: a.score_high,
       complete_data: a.complete, people_without: a.people_without, deficit_pct: a.deficit_total, vulnerability_quartile: a.vulnerability_quartile ?? "",
@@ -71,7 +71,7 @@ export default function AllocateView() {
     <>
     <div className="mx-auto max-w-7xl px-5 sm:px-10">
       <PageHeader kicker="Allocation engine" title={<>where would<br />units go?</>}>
-        Choose a strategy, scope and rule, and AirAware distributes a hypothetical budget of resource units across the highest-priority countries.
+        Choose a strategy, scope and rule, and Hearth distributes a hypothetical budget of resource units across the highest-priority countries.
         Units are abstract — no intervention cost data is integrated — so results describe <em>relative</em> priority, not money, households reached or lives saved.
         <a href="#how" className="mt-3 block text-[14px] text-ink-2 underline decoration-hair underline-offset-4 hover:decoration-ember">How the ranking works ↓</a>
       </PageHeader>

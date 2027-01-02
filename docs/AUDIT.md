@@ -1,4 +1,4 @@
-# AirAware: initial audit
+# Hearth: initial audit
 
 ## Repository at start
 An empty repository (one README line). Everything was built from scratch: a Python analytical engine plus FastAPI
@@ -16,7 +16,7 @@ An empty repository (one README line). Everything was built from scratch: a Pyth
 
 ## Not available, and shown as unavailable
 - **Intervention / programme coverage**: no openly licensed, globally comparable dataset exists. It is listed as an unavailable layer and never substituted.
-- **Intervention costs**: none comparable, so AirAware allocates abstract units.
+- **Intervention costs**: none comparable, so Hearth allocates abstract units.
 - **Household PM2.5 exposure** as an open country series: not published openly; fuel reliance is the exposure proxy.
 - **Subnational data**: the DHS/MICS APIs have regional cooking indicators for some countries, but they are not integrated. Everything is national.
 

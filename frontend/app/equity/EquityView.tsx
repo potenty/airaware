@@ -202,7 +202,7 @@ export default function EquityView() {
                 </li>
               ))}
             </ol>
-            <button className="aa-btn mt-6 text-[13px]" onClick={() => downloadCsv(`airaware_overlooked_${year}.csv`, cmp.data!.overlooked.map((o) => ({ iso3: o.iso3, name: o.name, deficit_pct: o.deficit_total, people_without: o.people_without, ...Object.fromEntries(STRATEGY_ORDER.map((s) => [`rank_${s}`, o.ranks[s]])), explanation: o.explanation.text })))}>Export overlooked list (CSV)</button>
+            <button className="aa-btn mt-6 text-[13px]" onClick={() => downloadCsv(`hearth_overlooked_${year}.csv`, cmp.data!.overlooked.map((o) => ({ iso3: o.iso3, name: o.name, deficit_pct: o.deficit_total, people_without: o.people_without, ...Object.fromEntries(STRATEGY_ORDER.map((s) => [`rank_${s}`, o.ranks[s]])), explanation: o.explanation.text })))}>Export overlooked list (CSV)</button>
           </>
         )}
       </Section>

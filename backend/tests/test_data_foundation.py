@@ -4,9 +4,9 @@ import json
 import geopandas as gpd
 import pandas as pd
 
-from airaware import catalog
-from airaware.analytics import panel
-from airaware.config import BOUNDARIES_PATH, MANIFEST_PATH
+from hearth import catalog
+from hearth.analytics import panel
+from hearth.config import BOUNDARIES_PATH, MANIFEST_PATH
 
 
 def test_no_aggregates_in_observations():

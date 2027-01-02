@@ -1,6 +1,6 @@
-"""Build the processed AirAware data foundation from cached raw files.
+"""Build the processed Hearth data foundation from cached raw files.
 
-    python -m airaware.pipeline.build [--refresh]
+    python -m hearth.pipeline.build [--refresh]
 
 Outputs (data/processed/):
   observations.parquet  long table: iso3, year, indicator, value, low, high
@@ -26,12 +26,12 @@ from datetime import datetime, timezone
 import geopandas as gpd
 import pandas as pd
 
-from airaware import catalog
-from airaware.analytics import vintage
-from airaware.config import (BOUNDARIES_PATH, COUNTRIES_PATH, MANIFEST_PATH, NEIGHBORS_PATH,
+from hearth import catalog
+from hearth.analytics import vintage
+from hearth.config import (BOUNDARIES_PATH, COUNTRIES_PATH, MANIFEST_PATH, NEIGHBORS_PATH,
                              OBSERVATIONS_PATH, PROCESSED_DIR)
-from airaware.ingest import boundaries, who_gho, worldbank
-from airaware.pipeline import quality
+from hearth.ingest import boundaries, who_gho, worldbank
+from hearth.pipeline import quality
 
 AREA = {"RESIDENCEAREATYPE_TOTL": "total", "RESIDENCEAREATYPE_URB": "urban", "RESIDENCEAREATYPE_RUR": "rural"}
 FUEL = {f"HOUSEHOLDCOOKINGFUEL_FUEL_{c.upper()}": c for c, _, _ in catalog.FUELS}

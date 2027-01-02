@@ -125,7 +125,7 @@ function Spread({ s, pinned }: { s: NonNullable<Kitchen["stove_spread"]>; pinned
 }
 
 /**
- * One kitchen, simulated with WHO's single-zone model (backend: airaware/analytics/kitchen.py).
+ * One kitchen, simulated with WHO's single-zone model (backend: hearth/analytics/kitchen.py).
  * Hypothetical: a model kitchen, never a measurement of a real home. No stove is named, because
  * WHO's per-stove emission rates were not readable; WHO's own targets are marked instead.
  */

@@ -75,7 +75,7 @@ export default function BreathingView() {
 
       <div className="-mt-6 mb-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
         <Caveat><span className="text-ink">Descriptive, not scored.</span> {d.not_scored}</Caveat>
-        <p className="text-[12px] text-ink-3">Sources read {d.checked}. <EvidenceTag e="observed" className="ml-1" /> statements as published; nothing here is modelled by AirAware. Every statement is tied to a published source.</p>
+        <p className="text-[12px] text-ink-3">Sources read {d.checked}. <EvidenceTag e="observed" className="ml-1" /> statements as published; nothing here is modelled by Hearth. Every statement is tied to a published source.</p>
       </div>
 
       {/* matrix */}
@@ -194,7 +194,7 @@ export default function BreathingView() {
               <li>IARC&rsquo;s per-agent evaluation chapters (Group 1 status is cited to the Monograph volumes that review Group 1 agents) and the 2010 WHO selected-pollutants guideline itself (values are taken from its reproduction in WHO 2014).</li>
             </ul>
           </div>
-          <Caveat>Fuel use (who burns what) comes from WHO&rsquo;s fuel-type series, which merges wood, dung and crop residue into &ldquo;biomass&rdquo;. AirAware therefore cannot say how many people use dung or crop residue specifically. <Link href="/evidence#dots" className="underline underline-offset-2">See the derivation</Link>.</Caveat>
+          <Caveat>Fuel use (who burns what) comes from WHO&rsquo;s fuel-type series, which merges wood, dung and crop residue into &ldquo;biomass&rdquo;. Hearth therefore cannot say how many people use dung or crop residue specifically. <Link href="/evidence#dots" className="underline underline-offset-2">See the derivation</Link>.</Caveat>
         </div>
       </Section>
     </div>

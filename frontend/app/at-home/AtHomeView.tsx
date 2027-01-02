@@ -42,7 +42,7 @@ const FUELS: Record<string, Fuel> = {
     say: "WHO discourages kerosene in the home. Kerosene lamps give off very high levels of fine particles, and children swallowing kerosene by accident is the leading cause of childhood poisoning." },
   none: { id: "none", label: "We don’t use any", verdict: "none", say: "Nothing burned for this, so nothing to add." },
   other: { id: "other", label: "Something else", verdict: "unknown",
-    say: "AirAware’s WHO sources don’t classify it, so this page doesn’t either." },
+    say: "Hearth’s WHO sources don’t classify it, so this page doesn’t either." },
 };
 
 const USES: { id: "cook" | "light" | "heat"; q: string; options: string[] }[] = [
@@ -247,7 +247,7 @@ export default function AtHomeView() {
         <p className="mt-10 max-w-3xl text-[13px] text-ink-3">
           Sources: WHO, <a className={a} href={WHO_HAP} target="_blank" rel="noreferrer">Household air pollution fact sheet</a> (December 2025), and WHO,{" "}
           <a className={a} href={WHO_GL} target="_blank" rel="noreferrer">Guidelines for indoor air quality: household fuel combustion</a> (2014). Tips such as cooking
-          outdoors or drying wood are not listed because these sources do not make them, and AirAware repeats only what its sources say. For what the smoke contains, see{" "}
+          outdoors or drying wood are not listed because these sources do not make them, and Hearth repeats only what its sources say. For what the smoke contains, see{" "}
           <Link className={a} href="/breathing">what&rsquo;s in the smoke</Link>.
         </p>
       </section>

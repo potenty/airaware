@@ -16,7 +16,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from airaware.analytics import panel as panel_mod
+from hearth.analytics import panel as panel_mod
 
 # Official or working language of the national government (ISO3). Covers every country where one of
 # these five is such a language; not limited to countries with a deficit.

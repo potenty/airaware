@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from airaware.analytics import panel as panel_mod
+from hearth.analytics import panel as panel_mod
 
 RULES = {
     "rising_numbers": "People without clean cooking rose over 10 years even though the deficit share fell "

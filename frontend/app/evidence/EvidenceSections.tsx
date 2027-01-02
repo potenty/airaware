@@ -27,15 +27,15 @@ export function VintageStrip({ v }: { v?: Vintage | null }) {
 const SCOPE: { title: string; body: React.ReactNode }[] = [
   {
     title: "Country level",
-    body: <>Country level is where clean-cooking policy is set: national targets, LPG and electric-cooking subsidies, and the SDG 7.1.2 reporting itself. That is why AirAware works there. Subnational resolution needs household-survey microdata (DHS, MICS) or WHO&rsquo;s <Ext href="https://www.who.int/data/gho/data/themes/air-pollution/who-household-energy-db">Household Energy Database</Ext>, which WHO shares on request rather than as open data. Both are on the roadmap below.</>,
+    body: <>Country level is where clean-cooking policy is set: national targets, LPG and electric-cooking subsidies, and the SDG 7.1.2 reporting itself. That is why Hearth works there. Subnational resolution needs household-survey microdata (DHS, MICS) or WHO&rsquo;s <Ext href="https://www.who.int/data/gho/data/themes/air-pollution/who-household-energy-db">Household Energy Database</Ext>, which WHO shares on request rather than as open data. Both are on the roadmap below.</>,
   },
   {
     title: "Modelled estimates, with WHO's intervals kept",
-    body: <>WHO publishes country estimates from its Global Household Energy Model, which fills the years between surveys. AirAware presents them as modelled estimates, never as measurements, and keeps WHO&rsquo;s uncertainty interval beside every value rather than collapsing it to a single number.</>,
+    body: <>WHO publishes country estimates from its Global Household Energy Model, which fills the years between surveys. Hearth presents them as modelled estimates, never as measurements, and keeps WHO&rsquo;s uncertainty interval beside every value rather than collapsing it to a single number.</>,
   },
   {
     title: "Household air, not ambient air",
-    body: <>Household and ambient air pollution are distinct categories with different causes, exposures and remedies, and WHO reports them separately (<Ext href="https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health">household</Ext>, <Ext href="https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health">ambient</Ext>). AirAware covers household air: the smoke from what is burned for cooking. For current US outdoor air quality, see <Ext href="https://www.airnow.gov/">AirNow</Ext>.</>,
+    body: <>Household and ambient air pollution are distinct categories with different causes, exposures and remedies, and WHO reports them separately (<Ext href="https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health">household</Ext>, <Ext href="https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health">ambient</Ext>). Hearth covers household air: the smoke from what is burned for cooking. For current US outdoor air quality, see <Ext href="https://www.airnow.gov/">AirNow</Ext>.</>,
   },
   {
     title: "Where the coverage is",
@@ -43,17 +43,17 @@ const SCOPE: { title: string; body: React.ReactNode }[] = [
   },
   {
     title: "Counted by primary reliance",
-    body: <>SDG 7.1.2 measures <span className="text-ink">primary reliance</span> on clean fuels: the main fuel a household cooks with, not exclusive use. Households that adopt LPG or electricity often keep cooking some meals on wood or charcoal, because of fuel cost, cooking needs or unreliable supply. This is stove stacking. A review of eleven clean-cooking programmes in low- and middle-income countries found stacking with traditional stoves in every case, from 28% to 100% of households, and notes that national surveys focusing on the primary stove miss it (<Ext href="https://doi.org/10.1016/j.enpol.2020.111468">Shankar et al., <em>Energy Policy</em> 2020</Ext>). In Peru&rsquo;s national LPG programme, more than 95% of surveyed households reported stacking (<Ext href="https://doi.org/10.1016/j.esd.2018.06.001">Pollard et al., <em>Energy Sustain Dev</em> 2018</Ext>). Health benefits depend on near-exclusive use, so a household counted as relying on clean fuels can still be substantially exposed. The figures here therefore understate the exposed population, by an amount no global dataset yet measures. This is a property of the best global indicator available, which AirAware uses as defined.</>,
+    body: <>SDG 7.1.2 measures <span className="text-ink">primary reliance</span> on clean fuels: the main fuel a household cooks with, not exclusive use. Households that adopt LPG or electricity often keep cooking some meals on wood or charcoal, because of fuel cost, cooking needs or unreliable supply. This is stove stacking. A review of eleven clean-cooking programmes in low- and middle-income countries found stacking with traditional stoves in every case, from 28% to 100% of households, and notes that national surveys focusing on the primary stove miss it (<Ext href="https://doi.org/10.1016/j.enpol.2020.111468">Shankar et al., <em>Energy Policy</em> 2020</Ext>). In Peru&rsquo;s national LPG programme, more than 95% of surveyed households reported stacking (<Ext href="https://doi.org/10.1016/j.esd.2018.06.001">Pollard et al., <em>Energy Sustain Dev</em> 2018</Ext>). Health benefits depend on near-exclusive use, so a household counted as relying on clean fuels can still be substantially exposed. The figures here therefore understate the exposed population, by an amount no global dataset yet measures. This is a property of the best global indicator available, which Hearth uses as defined.</>,
   },
   {
     title: "Fuel as the exposure measure",
-    body: <>Fuel reliance is the exposure measure that exists for every country. Household PM2.5 is measured in individual studies, not published as an open country series, so AirAware does not estimate concentrations.</>,
+    body: <>Fuel reliance is the exposure measure that exists for every country. Household PM2.5 is measured in individual studies, not published as an open country series, so Hearth does not estimate concentrations.</>,
   },
 ];
 
 export function Scope() {
   return (
-    <Section id="scope" kicker="What AirAware covers, and why" title="scope">
+    <Section id="scope" kicker="What Hearth covers, and why" title="scope">
       <dl className="grid gap-x-12 gap-y-8 md:grid-cols-2">
         {SCOPE.map((s) => (
           <div key={s.title}>
@@ -169,7 +169,7 @@ export function LanguageChoice({ d }: { d: Languages | null }) {
     <Section id="languages" kicker="Chosen from the data" title="languages">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="space-y-3 text-[14px] leading-relaxed text-ink-2">
-          <p>The people who allocate clean-cooking funding work in their government&rsquo;s working language, so the languages AirAware publishes in were chosen by ranking governments&rsquo; working languages by the people without clean cooking behind them. <EvidenceTag e="derived" /></p>
+          <p>The people who allocate clean-cooking funding work in their government&rsquo;s working language, so the languages Hearth publishes in were chosen by ranking governments&rsquo; working languages by the people without clean cooking behind them. <EvidenceTag e="derived" /></p>
           <p>{d.rule} The language table is recorded in the code and in <Ext href={`${REPO}/docs/DECISIONS.md`}>DECISIONS.md</Ext>.</p>
           <p><span className="text-ink">Live:</span> {d.published.join(", ")} ({pct(d.share_published)} of people without clean cooking). <span className="text-ink">Prepared and held for native-speaker review:</span> {d.prepared.join(", ")}; with it, {pct(d.share_published_and_prepared)}. Technical terms follow the UN and WHO official French where it exists; terms WHO publishes no French for stay in English with a gloss. <span className="text-ink">Next by the data:</span> {d.ranking.find((r) => !d.published.includes(r.language) && !d.prepared.includes(r.language))?.language}.</p>
           <p className="text-ink-3">The remaining {pct(d.other.share)} sit behind governments working in other languages, led by {d.other.largest.slice(0, 4).map((c) => c.name).join(", ")}.</p>

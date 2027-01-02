@@ -14,9 +14,9 @@ from pathlib import Path
 
 import requests
 
-from airaware.config import RAW_DIR
+from hearth.config import RAW_DIR
 
-USER_AGENT = "AirAware-data-pipeline/0.1 (research; open data ingestion)"
+USER_AGENT = "Hearth-data-pipeline/0.1 (research; open data ingestion)"
 
 
 def _meta_path(path: Path) -> Path:

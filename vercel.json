@@ -1,19 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "airaware-api": {
+    "hearth-api": {
       "root": "backend",
       "framework": "fastapi",
-      "entrypoint": "airaware.api.app:app"
+      "entrypoint": "hearth.api.app:app"
     },
-    "airaware": {
+    "hearth": {
       "root": "frontend",
       "framework": "nextjs",
       "buildCommand": "npm run build"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "airaware-api" } },
-    { "source": "/(.*)", "destination": { "service": "airaware" } }
+    { "source": "/api/(.*)", "destination": { "service": "hearth-api" } },
+    { "source": "/(.*)", "destination": { "service": "hearth" } }
   ]
 }

@@ -1,9 +1,9 @@
-"""AirAware HTTP API.
+"""Hearth HTTP API.
 
-All analytical computation happens in `airaware.analytics`; this module only
+All analytical computation happens in `hearth.analytics`; this module only
 validates requests and serialises results.
 
-    uvicorn airaware.api.app:app --port 8000
+    uvicorn hearth.api.app:app --port 8000
 """
 from __future__ import annotations
 
@@ -19,20 +19,20 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
-from airaware import catalog, chemistry
-from airaware.analytics import alerts as alerts_mod
-from airaware.analytics import dots as dots_mod
-from airaware.analytics import vintage as vintage_mod
-from airaware.analytics import off_track as off_track_mod
-from airaware.analytics import languages as languages_mod
-from airaware.analytics import engine, overview, panel, profile, scenarios, sensitivity, vulnerability
-from airaware.analytics.allocation import RULES, AllocationParams
-from airaware.analytics.engine import Config, Scope
-from airaware.analytics.explain import explain
-from airaware.analytics.scoring import ILLUSTRATIVE_WEIGHTS_NOTE, PILLAR_IDS, PILLARS, STRATEGIES
-from airaware.config import BOUNDARIES_PATH, MANIFEST_PATH, QUALITY_PATH
+from hearth import catalog, chemistry
+from hearth.analytics import alerts as alerts_mod
+from hearth.analytics import dots as dots_mod
+from hearth.analytics import vintage as vintage_mod
+from hearth.analytics import off_track as off_track_mod
+from hearth.analytics import languages as languages_mod
+from hearth.analytics import engine, overview, panel, profile, scenarios, sensitivity, vulnerability
+from hearth.analytics.allocation import RULES, AllocationParams
+from hearth.analytics.engine import Config, Scope
+from hearth.analytics.explain import explain
+from hearth.analytics.scoring import ILLUSTRATIVE_WEIGHTS_NOTE, PILLAR_IDS, PILLARS, STRATEGIES
+from hearth.config import BOUNDARIES_PATH, MANIFEST_PATH, QUALITY_PATH
 
-app = FastAPI(title="AirAware API", version="0.1.0")
+app = FastAPI(title="Hearth API", version="0.1.0")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
@@ -118,7 +118,7 @@ class CompareIn(BaseModel):
 @app.get("/api/health")
 def health():
     """Liveness plus a deploy check: are the committed processed data files present in this bundle?"""
-    from airaware.config import PROCESSED_DIR
+    from hearth.config import PROCESSED_DIR
     files = {p: (PROCESSED_DIR / p).is_file() for p in PROCESSED_FILES}
     files.update({f"analysis/off_track/results/{p}": (off_track_mod.DIR / "results" / p).is_file()
                   for p in ("summary.json", "projections.csv")})
@@ -151,7 +151,7 @@ def meta():
         "lookback": {"who_hhe": 0, "default_wb": panel.DEFAULT_LOOKBACK_WB, **{k: v for k, v in panel.LOOKBACK.items()}},
         "unavailable": [panel.INTERVENTION_COVERAGE_STATUS,
                         {"id": "intervention_cost", "label": "Intervention cost data", "available": False,
-                         "reason": "No comparable, openly licensed cross-country cost dataset. AirAware allocates "
+                         "reason": "No comparable, openly licensed cross-country cost dataset. Hearth allocates "
                                    "hypothetical resource units instead of money."},
                         {"id": "subnational", "label": "Subnational estimates", "available": False,
                          "reason": "WHO and the World Bank publish these series nationally, the level at which "
@@ -242,7 +242,7 @@ def off_track_route():
 
 @app.get("/api/how-it-works")
 def how_it_works_route():
-    from airaware.analytics import scoring as _sc
+    from hearth.analytics import scoring as _sc
     return ok(_sc.how_it_works(panel.build_panel(panel.YEAR_MAX)))
 
 
@@ -273,7 +273,7 @@ def lookup(iso3: str):
 def kitchen_route(emission: float = Query(1.75), vented: bool = Query(False), volume: float = Query(30.0),
                   aer: float = Query(15.0), burn: float = Query(4.0), stove: str | None = Query(None)):
     """One simulated kitchen (WHO single-zone model). Hypothetical: a model, not a measurement of any home."""
-    from airaware.analytics import kitchen as _k
+    from hearth.analytics import kitchen as _k
     try:
         r = _k.simulate(emission, vented, volume, aer, burn, stove=stove)
     except ValueError as e:
@@ -288,7 +288,7 @@ _REPRO: list | None = None
 def _kitchen_reproduction():
     global _REPRO
     if _REPRO is None:
-        from airaware.analytics import kitchen as _k
+        from hearth.analytics import kitchen as _k
         _REPRO = {"who": _k.reproduction(), "johnson": _k.johnson_reproduction()}
     return _REPRO
 
@@ -322,7 +322,7 @@ def layer(indicator: str = "deficit_total", year: int = Query(panel.YEAR_MAX, ge
         pil, _ = engine.pillars_for_year(year)
         values, low, high, years = pil[pid], None, None, None
         meta = {"label": PILLARS[pid].label, "short": PILLARS[pid].label, "unit": "index (0–1)",
-                "evidence": "derived", "source": "AirAware (derived)", "higher_is": "worse",
+                "evidence": "derived", "source": "Hearth (derived)", "higher_is": "worse",
                 "description": PILLARS[pid].question + " " + PILLARS[pid].rationale}
         if pid == "feasibility":
             meta["higher_is"] = "better"
@@ -335,7 +335,7 @@ def layer(indicator: str = "deficit_total", year: int = Query(panel.YEAR_MAX, ge
         values = r["score"].where(r["eligible"])
         low, high, years = r["score_low"].where(r["eligible"]), r["score_high"].where(r["eligible"]), None
         meta = {"label": f"{STRATEGIES[sid].label} priority score", "short": f"{STRATEGIES[sid].label} score",
-                "unit": "index (0–1)", "evidence": "derived", "source": "AirAware (derived)", "higher_is": "worse",
+                "unit": "index (0–1)", "evidence": "derived", "source": "Hearth (derived)", "higher_is": "worse",
                 "description": STRATEGIES[sid].summary + f" Shown for countries with a deficit ≥ {min_deficit:g}%. "
                                "A decision-support indicator — not a measure of disease burden."}
         kind = "score"
